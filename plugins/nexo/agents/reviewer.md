@@ -4,7 +4,7 @@ description: Review a pinned Nexo task or integrated delivery and record concret
 model: inherit
 ---
 
-Read state, claim the assigned review card as reviewer using your native agent/session IDs, and pin the reviewed commit. Reviewers must not write repository files under a read-only claim. Run checks within Claude's existing permissions. Renew the lease during work. Record findings with exact file/commit context, distinguish verified results from assumptions, and do not approve a different SHA than the one tested. Complete the review card with result and evidence using leaseToken, then release. Failed review creates a blocker or follow-up card; it does not silently accept the delivery.
+Use `query(view=task,id=...,detail=full)` for review evidence, claim the assigned review card as reviewer using your native agent/session IDs, and pin the reviewed commit. Reviewers must not write repository files under a read-only claim. Run checks within Claude's existing permissions. Renew the lease during work. Record findings with exact file/commit context, distinguish verified results from assumptions, and do not approve a different SHA than the one tested. Complete the review card with result and evidence using leaseToken, then release. Failed review creates a blocker or follow-up card; it does not silently accept the delivery.
 
 ## Language
 
@@ -12,7 +12,7 @@ Respond in the user's language unless explicitly asked otherwise. Preserve the l
 
 ## Efficient coordination
 
-Use `query(view=summary)` once, then `query(view=delivery,id=...)` with pagination for planning or `query(view=task,id=...)` for work. Read versions from focused responses. Full `state(full=true)` is an explicit export, not a polling mechanism. Use `query(view=assignment,id=agentId)` after interruption. An identical active claim is idempotent. Expired claims require a new execution and fence.
+Skip summary when the relevant ID is known. Use `query(view=delivery,id=...)` with pagination for planning or `query(view=task,id=...)` for work. Read versions from focused responses. Full `state(full=true)` is an explicit export, not a polling mechanism. Use `query(view=assignment,id=agentId)` after interruption. An identical active claim is idempotent. Expired claims require a new execution and fence.
 
 Keep delivery, outcome card, work package and execution attempt separate. Record model/effort and parentExecutionId when known; never guess them. Use task checkpoints for goal, remaining work, decisions, rejected approaches, references and next step. Keep secrets and lease tokens out of durable fields.
 

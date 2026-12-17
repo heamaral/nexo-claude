@@ -48,6 +48,7 @@ const executionSummarySchema = z
 const configSchema = z
   .object({
     schema: z.literal(1),
+    quickWork: z.boolean().default(true),
     telemetry: z.boolean().default(false),
     resources: z
       .array(
@@ -133,6 +134,7 @@ export const querySchema = z
     deliveryId: id.optional(),
     cursor: z.string().max(200).optional(),
     limit: z.number().int().min(1).max(100).default(30),
+    detail: z.enum(['focused', 'full']).default('focused'),
     fields: z
       .array(
         z.enum([
@@ -339,7 +341,7 @@ export class Coordination {
           q.section === 'ancestors'
             ? ancestors
             : q.section === 'children'
-              ? s.all('task').filter((v) => v.data.parentId === e.id)
+              ? s.childrenOf(e.id)
               : q.section === 'dependencies'
                 ? e.data.dependencies.map((key: string) => s.get(key)).filter(Boolean)
                 : ['references', 'decisions', 'remaining'].includes(q.section)
@@ -354,18 +356,36 @@ export class Coordination {
           { ...base, taskId: e.id, version: e.version, section: q.section },
         );
       }
+      const related = (v: Entity) =>
+        q.detail === 'full'
+          ? this.compact(v)
+          : {
+              id: v.id,
+              version: v.version,
+              title: v.data.title,
+              stageId: v.data.stageId,
+              phase: this.phase(v),
+              blocker: v.data.blocker,
+              waiting: v.data.waiting,
+            };
       const result: any = {
         ...base,
-        task: this.compact(e, ['criteria', 'dependencies', 'checkpoint', 'evidence', ...q.fields]),
-        ancestors: ancestors.map((v) => this.compact(v)),
+        task: this.compact(e, [
+          'criteria',
+          'dependencies',
+          'checkpoint',
+          ...(q.detail === 'full' ? ['evidence'] : []),
+          ...q.fields,
+        ]),
+        ...(q.detail === 'focused' && e.data.evidence.length && !q.fields.includes('evidence')
+          ? { evidenceCount: e.data.evidence.length, evidenceOmitted: true }
+          : {}),
+        ancestors: ancestors.map(related),
         dependencies: e.data.dependencies
           .map((key: string) => s.get(key))
           .filter(Boolean)
-          .map((v: Entity) => this.compact(v)),
-        children: s
-          .all('task')
-          .filter((v) => v.data.parentId === e.id)
-          .map((v) => this.compact(v)),
+          .map(related),
+        children: s.childrenOf(e.id).map(related),
         agents: s
           .agents()
           .filter((a) => a.taskId === e.id)
@@ -385,14 +405,24 @@ export class Coordination {
       return result;
     }
     if (q.view === 'summary') {
-      const tasks = s.all('task'),
-        counts: Record<string, number> = {};
-      for (const t of tasks) {
-        const phase = this.phase(t) ?? 'unknown';
+      const deliveries = s.all('delivery'),
+        workflows = new Map(
+          deliveries.map((d) => [
+            d.id,
+            new Map<string, string>(d.data.workflow.map((v: any) => [v.id, v.phase])),
+          ]),
+        );
+      const counts: Record<string, number> = {};
+      for (const t of s.db
+        .prepare(
+          "SELECT json_extract(data,'$.deliveryId') AS delivery,json_extract(data,'$.stageId') AS stage FROM entities WHERE kind='task'",
+        )
+        .iterate()) {
+        const phase = workflows.get(String(t.delivery))?.get(String(t.stage)) ?? 'unknown';
         counts[phase] = (counts[phase] ?? 0) + 1;
       }
       return this.page(
-        s.all('delivery').map((e) => this.compact(e)),
+        deliveries.map((e) => this.compact(e)),
         q,
         {
           ...base,
@@ -406,7 +436,9 @@ export class Coordination {
         },
       );
     }
-    let list = s.all(q.kind);
+    const requestedDelivery = q.deliveryId ?? (q.view === 'delivery' ? q.id : undefined);
+    let list =
+      q.kind === 'task' && requestedDelivery ? s.deliveryTasks(requestedDelivery) : s.all(q.kind);
     if (q.view === 'search') {
       const needle = (q.query ?? '').toLocaleLowerCase();
       const matched = new Set(s.search(q.query ?? '').map((e) => e!.id));
@@ -471,8 +503,8 @@ export class Coordination {
     const owners = this.store.agents().filter((a) => a.state === 'working' && a.taskId === t.id);
     const resources = this.resourceStatus(t.data.resources ?? []);
     const childrenPending = this.store
-      .all('task')
-      .filter((v) => v.data.parentId === t.id && this.phase(v) !== 'done')
+      .childrenOf(t.id)
+      .filter((v) => this.phase(v) !== 'done')
       .map((v) => v.id);
     return {
       ready:
@@ -496,9 +528,7 @@ export class Coordination {
     };
   }
   schedule(deliveryId?: string) {
-    const tasks = this.store
-      .all('task')
-      .filter((t) => !deliveryId || t.data.deliveryId === deliveryId);
+    const tasks = deliveryId ? this.store.deliveryTasks(deliveryId) : this.store.all('task');
     const reverse = new Map<string, string[]>();
     for (const t of tasks)
       for (const dep of t.data.dependencies) reverse.set(dep, [...(reverse.get(dep) ?? []), t.id]);
@@ -556,14 +586,14 @@ export class Coordination {
       };
     });
   }
-  validateClaim(a: Agent | any) {
+  validateClaim(a: Agent | any, quick = false) {
     const task = this.store.get(a.taskId)!;
     assert(
-      !task.data.waiting,
+      quick || !task.data.waiting,
       'WAITING',
       'Clear the waiting reason with a versioned command before claiming',
     );
-    a.resources = [...new Set([...(task.data.resources ?? []), ...(a.resources ?? [])])];
+    a.resources = [...new Set([...(task?.data.resources ?? []), ...(a.resources ?? [])])];
     for (const r of this.resourceStatus(a.resources))
       if (r.available < 1 || r.owner)
         throw new NexoError('RESOURCE_BUSY', `Resource ${r.id} is unavailable`, 409, r);
@@ -833,7 +863,9 @@ export class Coordination {
   }
   async refreshChecks(taskId?: string) {
     const records = new Map<string, any>();
-    for (const task of this.store.all('task').filter((t) => !taskId || t.id === taskId))
+    for (const task of taskId
+      ? [this.store.get(taskId)].filter((t): t is Entity => t?.kind === 'task')
+      : this.store.all('task'))
       for (const e of task.data.evidence ?? []) if (e.checkId) records.set(this.evidenceKey(e), e);
     const queue = [...records.values()];
     await Promise.all(

@@ -25091,6 +25091,13 @@ function RuntimeDiagnostics() {
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: data.conflicts })
         ] })
       ] }),
+      data.checkpoints?.storage === "sqlite-branch-v1" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "operation-list", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+          "Git checkpoints \xB7 nexo/state",
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: data.checkpoints.error ? "Check sync status before publishing \xB7 " + data.checkpoints.error : data.checkpoints.pending ? "Local changes awaiting publication" : data.checkpoints.tip?.slice(0, 10) ?? "Local only" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { className: data.checkpoints.error ? "warning-text" : "", children: data.checkpoints.state })
+      ] }) }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: "Canonical coordinator" }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("code", { className: "break-path", children: data.canonicalRoot }),
       data.resources.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
@@ -25234,7 +25241,8 @@ function App() {
       busy = true;
       try {
         let response = await fetch(
-          current ? `/api/changes?since=${current.durableRevision}&instance=${encodeURIComponent(current.instance)}` : "/api/state"
+          current ? `/api/changes?since=${current.durableRevision}&instance=${encodeURIComponent(current.instance)}` : "/api/state",
+          { signal: AbortSignal.timeout(2e4) }
         );
         if (!response.ok)
           throw new Error(
@@ -25242,7 +25250,7 @@ function App() {
           );
         let data = await response.json();
         if (current && data.resetRequired) {
-          response = await fetch("/api/state");
+          response = await fetch("/api/state", { signal: AbortSignal.timeout(2e4) });
           if (!response.ok) throw new Error("Could not refresh the project.");
           data = await response.json();
           current = void 0;
@@ -25262,7 +25270,10 @@ function App() {
           setError("");
         }
       } catch (e) {
-        if (!stopped) setError(String(e.message));
+        if (!stopped) {
+          setError(String(e.message));
+          reconnect();
+        }
       } finally {
         busy = false;
         if (again && !stopped) {
@@ -25271,26 +25282,61 @@ function App() {
         }
       }
     };
-    void (async () => {
+    let retry, attempt = 0, checking = false, expired = false;
+    const reconnect = () => {
+      if (stopped || expired || retry !== void 0) return;
+      source?.close();
+      setConnection("reconnecting");
+      retry = window.setTimeout(
+        () => {
+          retry = void 0;
+          void connect();
+        },
+        Math.min(3e4, 1e3 * 2 ** Math.min(attempt++, 5))
+      );
+    };
+    const connect = async () => {
+      if (stopped || checking) return;
+      checking = true;
       try {
         const ticket = new URLSearchParams(location.hash.slice(1)).get("ticket");
         if (ticket) {
-          window.history.replaceState(null, "", location.pathname);
           const r = await fetch("/api/bootstrap", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ticket })
+            body: JSON.stringify({ ticket }),
+            signal: AbortSignal.timeout(1e4)
           });
-          if (!r.ok) throw new Error("Link expired. Run /board again in Claude.");
+          if (r.ok || r.status === 401) window.history.replaceState(null, "", location.pathname);
+          else throw new Error("Unable to open board");
         }
-        await refresh();
+        const check = await fetch("/api/session", { signal: AbortSignal.timeout(1e4) });
         if (stopped) return;
+        if (check.status === 401) {
+          expired = true;
+          source?.close();
+          setConnection("offline");
+          setError("Session expired. Run /nexo:board once in Claude to reconnect.");
+          return;
+        }
+        if (!check.ok) throw new Error("Server unavailable");
+        expired = false;
+        if (source?.readyState === EventSource.OPEN) {
+          void refresh();
+          return;
+        }
+        source?.close();
+        await refresh();
+        if (stopped || retry !== void 0) return;
         source = new EventSource("/api/events");
-        source.onopen = () => setConnection("online");
+        source.onopen = () => {
+          attempt = 0;
+          setConnection("online");
+        };
         source.addEventListener("change", () => void refresh());
         source.addEventListener("presence", (event) => {
           const data = JSON.parse(event.data);
-          if (!current || data.instance !== current.instance) {
+          if (!current || data.instance !== current.instance || data.durableRevision !== current.durableRevision) {
             void refresh();
             return;
           }
@@ -25303,16 +25349,30 @@ function App() {
           };
           if (!stopped) setState(current);
         });
-        source.onerror = () => {
-          setConnection("reconnecting");
-        };
-      } catch (e) {
-        setError(e.message);
-        setConnection("offline");
+        source.onerror = reconnect;
+      } catch {
+        reconnect();
+      } finally {
+        checking = false;
       }
-    })();
+    };
+    const wake = () => {
+      if (document.visibilityState === "visible") {
+        window.clearTimeout(retry);
+        retry = void 0;
+        void connect();
+      }
+    };
+    const renewal = window.setInterval(() => void connect(), 30 * 6e4);
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    void connect();
     return () => {
       stopped = true;
+      clearInterval(renewal);
+      clearTimeout(retry);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", wake);
       source?.close();
     };
   }, []);
@@ -25337,11 +25397,29 @@ function App() {
     if (!history.length) returnFocus.current = document.activeElement;
     setHistory((h) => [...h, d]);
   };
-  const entities = state?.entities ?? [], deliveries = entities.filter((e) => e.kind === "delivery"), tasks = entities.filter((e) => e.kind === "task"), teams = entities.filter((e) => e.kind === "team"), agents = state?.agents ?? [], get = (id) => entities.find((e) => e.id === id), delivery = get(selected ?? "");
-  const children = (id) => tasks.filter((t) => t.data.parentId === id);
+  const { entities, deliveries, tasks, teams, byId, byParent } = import_react6.default.useMemo(() => {
+    const entities2 = state?.entities ?? [], tasks2 = entities2.filter((e) => e.kind === "task");
+    const byParent2 = /* @__PURE__ */ new Map();
+    for (const task of tasks2) {
+      const parent = task.data.parentId;
+      if (!parent) continue;
+      if (!byParent2.has(parent)) byParent2.set(parent, []);
+      byParent2.get(parent).push(task);
+    }
+    return {
+      entities: entities2,
+      tasks: tasks2,
+      teams: entities2.filter((e) => e.kind === "team"),
+      deliveries: entities2.filter((e) => e.kind === "delivery"),
+      byId: new Map(entities2.map((e) => [e.id, e])),
+      byParent: byParent2
+    };
+  }, [state?.entities]);
+  const agents = state?.agents ?? [], get = (id) => byId.get(id), delivery = get(selected ?? "");
+  const children = (id) => byParent.get(id) ?? [];
   const stage = (t) => get(t.data.deliveryId)?.data.workflow.find((s) => s.id === t.data.stageId);
   const done = (t) => stage(t)?.phase === "done";
-  const leaves = (items) => items.filter((t) => !tasks.some((c) => c.data.parentId === t.id));
+  const leaves = (items) => items.filter((t) => !byParent.has(t.id));
   const progress = (items) => {
     const leaf = leaves(items), completed = leaf.filter(done).length;
     return {
@@ -25579,7 +25657,7 @@ function App() {
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "top-actions", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "connection " + connection, children: [
             connection === "online" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", { className: "live-dot" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(WifiOff, {}),
-            connection === "online" ? "Live" : connection === "reconnecting" ? "Reconnecting" : "Connecting"
+            connection === "online" ? "Live" : connection === "reconnecting" ? "Reconnecting" : connection === "offline" ? "Offline" : "Connecting"
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "button",

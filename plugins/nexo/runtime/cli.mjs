@@ -237,10 +237,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema2) {
   return mergeDefs(schema2._zod.def);
 }
-function getElementAtPath(obj, path10) {
-  if (!path10)
+function getElementAtPath(obj, path11) {
+  if (!path11)
     return obj;
-  return path10.reduce((acc, key) => acc?.[key], obj);
+  return path11.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -499,11 +499,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path10, issues) {
+function prefixIssues(path11, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path10);
+    iss.path.unshift(path11);
     return iss;
   });
 }
@@ -1036,16 +1036,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path10 = []) => {
+  const processError = (error63, path11 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path10, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path11, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
       } else {
-        const fullpath = [...path10, ...issue2.path];
+        const fullpath = [...path11, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1084,17 +1084,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path10 = []) => {
+  const processError = (error63, path11 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path10, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path11, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
       } else {
-        const fullpath = [...path10, ...issue2.path];
+        const fullpath = [...path11, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1133,8 +1133,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path10 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path10) {
+  const path11 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path11) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -1581,13 +1581,13 @@ var init_checks = __esm({
     };
     $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst, def) => {
       $ZodCheck.init(inst, def);
-      const origin = numericOriginMap[typeof def.value];
+      const origin2 = numericOriginMap[typeof def.value];
       inst._zod.check = (payload) => {
         if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
           return;
         }
         payload.issues.push({
-          origin: numericOriginMap[typeof payload.value] ?? origin,
+          origin: numericOriginMap[typeof payload.value] ?? origin2,
           code: "too_big",
           maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
           input: payload.value,
@@ -1599,13 +1599,13 @@ var init_checks = __esm({
     });
     $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", (inst, def) => {
       $ZodCheck.init(inst, def);
-      const origin = numericOriginMap[typeof def.value];
+      const origin2 = numericOriginMap[typeof def.value];
       inst._zod.check = (payload) => {
         if (def.inclusive ? payload.value >= def.value : payload.value > def.value) {
           return;
         }
         payload.issues.push({
-          origin: numericOriginMap[typeof payload.value] ?? origin,
+          origin: numericOriginMap[typeof payload.value] ?? origin2,
           code: "too_small",
           minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
           input: payload.value,
@@ -1640,14 +1640,14 @@ var init_checks = __esm({
       $ZodCheck.init(inst, def);
       def.format = def.format || "float64";
       const isInt = def.format?.includes("int");
-      const origin = isInt ? "int" : "number";
+      const origin2 = isInt ? "int" : "number";
       const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
       inst._zod.check = (payload) => {
         const input2 = payload.value;
         if (isInt) {
           if (!Number.isInteger(input2)) {
             payload.issues.push({
-              expected: origin,
+              expected: origin2,
               format: def.format,
               code: "invalid_type",
               continue: false,
@@ -1664,7 +1664,7 @@ var init_checks = __esm({
                 maximum: Number.MAX_SAFE_INTEGER,
                 note: "Integers must be within the safe integer range.",
                 inst,
-                origin,
+                origin: origin2,
                 inclusive: true,
                 continue: !def.abort
               });
@@ -1675,7 +1675,7 @@ var init_checks = __esm({
                 minimum: Number.MIN_SAFE_INTEGER,
                 note: "Integers must be within the safe integer range.",
                 inst,
-                origin,
+                origin: origin2,
                 inclusive: true,
                 continue: !def.abort
               });
@@ -1807,9 +1807,9 @@ var init_checks = __esm({
         const length = typeof input2 === "string" && units > def.maximum ? codePointLength(input2) : units;
         if (length <= def.maximum)
           return;
-        const origin = getLengthableOrigin(input2);
+        const origin2 = getLengthableOrigin(input2);
         payload.issues.push({
-          origin,
+          origin: origin2,
           code: "too_big",
           maximum: def.maximum,
           inclusive: true,
@@ -1829,9 +1829,9 @@ var init_checks = __esm({
         const length = typeof input2 === "string" && units >= def.minimum && units < def.minimum * 2 ? codePointLength(input2) : units;
         if (length >= def.minimum)
           return;
-        const origin = getLengthableOrigin(input2);
+        const origin2 = getLengthableOrigin(input2);
         payload.issues.push({
-          origin,
+          origin: origin2,
           code: "too_small",
           minimum: def.minimum,
           inclusive: true,
@@ -1851,10 +1851,10 @@ var init_checks = __esm({
         const length = typeof input2 === "string" && units >= def.length && units <= def.length * 2 ? codePointLength(input2) : units;
         if (length === def.length)
           return;
-        const origin = getLengthableOrigin(input2);
+        const origin2 = getLengthableOrigin(input2);
         const tooBig = length > def.length;
         payload.issues.push({
-          origin,
+          origin: origin2,
           ...tooBig ? { code: "too_big", maximum: def.length } : { code: "too_small", minimum: def.length },
           inclusive: true,
           exact: true,
@@ -4845,8 +4845,8 @@ var init_ar = __esm({
         set: { unit: "\u0639\u0646\u0635\u0631", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
         map: { unit: "\u0639\u0646\u0635\u0631", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0645\u062F\u062E\u0644",
@@ -4963,8 +4963,8 @@ var init_az = __esm({
         set: { unit: "element", verb: "olmal\u0131d\u0131r" },
         map: { unit: "element", verb: "olmal\u0131d\u0131r" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -5130,8 +5130,8 @@ var init_be = __esm({
           verb: "\u043C\u0435\u0446\u044C"
         }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0443\u0432\u043E\u0434",
@@ -5255,8 +5255,8 @@ var init_bg = __esm({
         set: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
         map: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0445\u043E\u0434",
@@ -5387,8 +5387,8 @@ var init_bn = __esm({
         set: { unit: "\u0986\u0987\u099F\u09C7\u09AE", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
         map: { unit: "\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0987\u09A8\u09AA\u09C1\u099F",
@@ -5507,8 +5507,8 @@ var init_ca = __esm({
         set: { unit: "elements", verb: "contenir" },
         map: { unit: "elements", verb: "contenir" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "entrada",
@@ -5627,8 +5627,8 @@ var init_ckb = __esm({
         set: { unit: "\u062F\u0627\u0646\u06D5", verb: "\u0628\u06CE\u062A" },
         map: { unit: "\u062F\u0627\u0646\u06D5", verb: "\u0628\u06CE\u062A" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regex",
@@ -5766,8 +5766,8 @@ var init_cs = __esm({
         set: { unit: "prvk\u016F", verb: "m\xEDt" },
         map: { unit: "prvk\u016F", verb: "m\xEDt" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regul\xE1rn\xED v\xFDraz",
@@ -5889,8 +5889,8 @@ var init_da = __esm({
         set: { unit: "elementer", verb: "indeholdt" },
         map: { unit: "elementer", verb: "indeholdt" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -5954,19 +5954,19 @@ var init_da = __esm({
           case "too_big": {
             const adj = issue2.inclusive ? "<=" : "<";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing)
-              return `For stor: forventede ${origin ?? "value"} ${sizing.verb} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
-            return `For stor: forventede ${origin ?? "value"} havde ${adj} ${issue2.maximum.toString()}`;
+              return `For stor: forventede ${origin2 ?? "value"} ${sizing.verb} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
+            return `For stor: forventede ${origin2 ?? "value"} havde ${adj} ${issue2.maximum.toString()}`;
           }
           case "too_small": {
             const adj = issue2.inclusive ? ">=" : ">";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing) {
-              return `For lille: forventede ${origin} ${sizing.verb} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+              return `For lille: forventede ${origin2} ${sizing.verb} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
             }
-            return `For lille: forventede ${origin} havde ${adj} ${issue2.minimum.toString()}`;
+            return `For lille: forventede ${origin2} havde ${adj} ${issue2.minimum.toString()}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -6016,8 +6016,8 @@ var init_de = __esm({
         set: { unit: "Elemente", verb: "zu haben" },
         map: { unit: "Elemente", verb: "zu haben" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "Eingabe",
@@ -6136,8 +6136,8 @@ var init_el = __esm({
         set: { unit: "\u03C3\u03C4\u03BF\u03B9\u03C7\u03B5\u03AF\u03B1", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
         map: { unit: "\u03BA\u03B1\u03C4\u03B1\u03C7\u03C9\u03C1\u03AE\u03C3\u03B5\u03B9\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u03B5\u03AF\u03C3\u03BF\u03B4\u03BF\u03C2",
@@ -6255,8 +6255,8 @@ var init_en = __esm({
         set: { unit: "items", verb: "to have" },
         map: { unit: "entries", verb: "to have" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -6386,8 +6386,8 @@ var init_eo = __esm({
         set: { unit: "elementojn", verb: "havi" },
         map: { unit: "elementojn", verb: "havi" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "enigo",
@@ -6506,8 +6506,8 @@ var init_es = __esm({
         array: { unit: "elementos", verb: "tener" },
         set: { unit: "elementos", verb: "tener" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "entrada",
@@ -6588,19 +6588,19 @@ var init_es = __esm({
           case "too_big": {
             const adj = issue2.inclusive ? "<=" : "<";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing)
-              return `Demasiado grande: se esperaba que ${origin ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
-            return `Demasiado grande: se esperaba que ${origin ?? "valor"} fuera ${adj}${issue2.maximum.toString()}`;
+              return `Demasiado grande: se esperaba que ${origin2 ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
+            return `Demasiado grande: se esperaba que ${origin2 ?? "valor"} fuera ${adj}${issue2.maximum.toString()}`;
           }
           case "too_small": {
             const adj = issue2.inclusive ? ">=" : ">";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing) {
-              return `Demasiado peque\xF1o: se esperaba que ${origin} tuviera ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+              return `Demasiado peque\xF1o: se esperaba que ${origin2} tuviera ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
             }
-            return `Demasiado peque\xF1o: se esperaba que ${origin} fuera ${adj}${issue2.minimum.toString()}`;
+            return `Demasiado peque\xF1o: se esperaba que ${origin2} fuera ${adj}${issue2.minimum.toString()}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -6650,8 +6650,8 @@ var init_fa = __esm({
         set: { unit: "\u0622\u06CC\u062A\u0645", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
         map: { unit: "\u0622\u06CC\u062A\u0645", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0648\u0631\u0648\u062F\u06CC",
@@ -6780,8 +6780,8 @@ var init_fi = __esm({
         int: { unit: "", subject: "kokonaisluvun" },
         date: { unit: "", subject: "p\xE4iv\xE4m\xE4\xE4r\xE4n" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "s\xE4\xE4nn\xF6llinen lauseke",
@@ -6899,8 +6899,8 @@ var init_fr = __esm({
         array: { unit: "\xE9l\xE9ments", verb: "avoir" },
         set: { unit: "\xE9l\xE9ments", verb: "avoir" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "expression r\xE9guli\xE8re",
@@ -7036,8 +7036,8 @@ var init_fr_CA = __esm({
         set: { unit: "\xE9l\xE9ments", verb: "avoir" },
         map: { unit: "\xE9l\xE9ments", verb: "avoir" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "entr\xE9e",
@@ -7155,8 +7155,8 @@ var init_gu = __esm({
         set: { unit: "\u0A86\u0A87\u0A9F\u0AAE", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
         map: { unit: "\u0A8F\u0AA8\u0ACD\u0A9F\u0ACD\u0AB0\u0AC0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0A87\u0AA8\u0AAA\u0AC1\u0A9F",
@@ -7309,10 +7309,10 @@ var init_he = __esm({
         const gender = e?.gender ?? "m";
         return gender === "f" ? "\u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA" : "\u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA";
       };
-      const getSizing = (origin) => {
-        if (!origin)
+      const getSizing = (origin2) => {
+        if (!origin2)
           return null;
-        return Sizable[origin] ?? null;
+        return Sizable[origin2] ?? null;
       };
       const FormatDictionary = {
         regex: { label: "\u05E7\u05DC\u05D8", gender: "m" },
@@ -7483,8 +7483,8 @@ var init_hi = __esm({
         set: { unit: "\u0924\u0924\u094D\u0935", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
         map: { unit: "\u092A\u094D\u0930\u0935\u093F\u0937\u094D\u091F\u093F\u092F\u093E\u0901", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0907\u0928\u092A\u0941\u091F",
@@ -7600,8 +7600,8 @@ var init_hr = __esm({
         array: { unit: "stavki", verb: "imati" },
         set: { unit: "stavki", verb: "imati" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "unos",
@@ -7672,19 +7672,19 @@ var init_hr = __esm({
           case "too_big": {
             const adj = issue2.inclusive ? "<=" : "<";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing)
-              return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemenata"}`;
-            return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} bude ${adj}${issue2.maximum.toString()}`;
+              return `Preveliko: o\u010Dekivano da ${origin2 ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemenata"}`;
+            return `Preveliko: o\u010Dekivano da ${origin2 ?? "vrijednost"} bude ${adj}${issue2.maximum.toString()}`;
           }
           case "too_small": {
             const adj = issue2.inclusive ? ">=" : ">";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing) {
-              return `Premalo: o\u010Dekivano da ${origin} ima ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+              return `Premalo: o\u010Dekivano da ${origin2} ima ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
             }
-            return `Premalo: o\u010Dekivano da ${origin} bude ${adj}${issue2.minimum.toString()}`;
+            return `Premalo: o\u010Dekivano da ${origin2} bude ${adj}${issue2.minimum.toString()}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -7734,8 +7734,8 @@ var init_hu = __esm({
         set: { unit: "elem", verb: "legyen" },
         map: { unit: "elem", verb: "legyen" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "bemenet",
@@ -7894,8 +7894,8 @@ var init_hy = __esm({
           verb: "\u0578\u0582\u0576\u0565\u0576\u0561\u056C"
         }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0574\u0578\u0582\u057F\u0584",
@@ -8019,8 +8019,8 @@ var init_id = __esm({
         set: { unit: "item", verb: "memiliki" },
         map: { unit: "item", verb: "memiliki" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -8137,8 +8137,8 @@ var init_is = __esm({
         set: { unit: "hluti", verb: "a\xF0 hafa" },
         map: { unit: "hluti", verb: "a\xF0 hafa" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "gildi",
@@ -8258,8 +8258,8 @@ var init_it = __esm({
         set: { unit: "elementi", verb: "avere" },
         map: { unit: "elementi", verb: "avere" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -8378,8 +8378,8 @@ var init_ja = __esm({
         set: { unit: "\u8981\u7D20", verb: "\u3067\u3042\u308B" },
         map: { unit: "\u8981\u7D20", verb: "\u3067\u3042\u308B" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u5165\u529B\u5024",
@@ -8497,8 +8497,8 @@ var init_ka = __esm({
         set: { unit: "\u10D4\u10DA\u10D4\u10DB\u10D4\u10DC\u10E2\u10D8", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
         map: { unit: "\u10D4\u10DA\u10D4\u10DB\u10D4\u10DC\u10E2\u10D8", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u10E8\u10D4\u10E7\u10D5\u10D0\u10DC\u10D0",
@@ -8621,8 +8621,8 @@ var init_km = __esm({
         set: { unit: "\u1792\u17B6\u178F\u17BB", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
         map: { unit: "\u1792\u17B6\u178F\u17BB", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u1791\u17B7\u1793\u17D2\u1793\u1793\u17D0\u1799\u1794\u1789\u17D2\u1785\u17BC\u179B",
@@ -8753,8 +8753,8 @@ var init_kn = __esm({
         set: { unit: "\u0CB5\u0CB8\u0CCD\u0CA4\u0CC1\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
         map: { unit: "entries", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0C87\u0CA8\u0CCD\u0CAA\u0CC1\u0C9F\u0CCD",
@@ -8875,8 +8875,8 @@ var init_ko = __esm({
         set: { unit: "\uAC1C", verb: "to have" },
         map: { unit: "\uAC1C", verb: "to have" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\uC785\uB825",
@@ -9000,8 +9000,8 @@ var capitalizeFirstCharacter, error33;
 var init_lt = __esm({
   "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js"() {
     init_util();
-    capitalizeFirstCharacter = (text2) => {
-      return text2.charAt(0).toUpperCase() + text2.slice(1);
+    capitalizeFirstCharacter = (text3) => {
+      return text3.charAt(0).toUpperCase() + text3.slice(1);
     };
     error33 = () => {
       const Sizable = {
@@ -9074,8 +9074,8 @@ var init_lt = __esm({
           }
         }
       };
-      function getSizing(origin, unitType, inclusive, targetShouldBe) {
-        const result = Sizable[origin] ?? null;
+      function getSizing(origin2, unitType, inclusive, targetShouldBe) {
+        const result = Sizable[origin2] ?? null;
         if (result === null)
           return result;
         return {
@@ -9146,20 +9146,20 @@ var init_lt = __esm({
               return `Privalo b\u016Bti ${stringifyPrimitive(issue2.values[0])}`;
             return `Privalo b\u016Bti vienas i\u0161 ${joinValues(issue2.values, "|")} pasirinkim\u0173`;
           case "too_big": {
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.maximum)), issue2.inclusive ?? false, "smaller");
             if (sizing?.verb)
-              return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.maximum.toString()} ${sizing.unit ?? "element\u0173"}`;
+              return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.maximum.toString()} ${sizing.unit ?? "element\u0173"}`;
             const adj = issue2.inclusive ? "ne didesnis kaip" : "ma\u017Eesnis kaip";
-            return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing?.unit}`;
+            return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing?.unit}`;
           }
           case "too_small": {
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.minimum)), issue2.inclusive ?? false, "bigger");
             if (sizing?.verb)
-              return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.minimum.toString()} ${sizing.unit ?? "element\u0173"}`;
+              return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.minimum.toString()} ${sizing.unit ?? "element\u0173"}`;
             const adj = issue2.inclusive ? "ne ma\u017Eesnis kaip" : "didesnis kaip";
-            return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing?.unit}`;
+            return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing?.unit}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -9183,8 +9183,8 @@ var init_lt = __esm({
           case "invalid_union":
             return "Klaidinga \u012Fvestis";
           case "invalid_element": {
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-            return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi klaiding\u0105 \u012Fvest\u012F`;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
+            return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi klaiding\u0105 \u012Fvest\u012F`;
           }
           default:
             return "Klaidinga \u012Fvestis";
@@ -9212,8 +9212,8 @@ var init_mk = __esm({
         set: { unit: "\u0441\u0442\u0430\u0432\u043A\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
         map: { unit: "\u0441\u0442\u0430\u0432\u043A\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u043D\u0435\u0441",
@@ -9333,8 +9333,8 @@ var init_ms = __esm({
         set: { unit: "elemen", verb: "mempunyai" },
         map: { unit: "elemen", verb: "mempunyai" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -9452,8 +9452,8 @@ var init_ne = __esm({
         set: { unit: "\u0924\u0924\u094D\u0935", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
         map: { unit: "\u092A\u094D\u0930\u0935\u093F\u0937\u094D\u091F\u093F", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0907\u0928\u092A\u0941\u091F",
@@ -9570,8 +9570,8 @@ var init_nl = __esm({
         set: { unit: "elementen", verb: "heeft" },
         map: { unit: "elementen", verb: "heeft" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "invoer",
@@ -9692,8 +9692,8 @@ var init_nn = __esm({
         set: { unit: "element", verb: "\xE5 innehalde" },
         map: { unit: "element", verb: "\xE5 innehalde" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -9812,8 +9812,8 @@ var init_no = __esm({
         set: { unit: "elementer", verb: "\xE5 inneholde" },
         map: { unit: "elementer", verb: "\xE5 inneholde" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -9932,8 +9932,8 @@ var init_ota = __esm({
         set: { unit: "unsur", verb: "olmal\u0131d\u0131r" },
         map: { unit: "unsur", verb: "olmal\u0131d\u0131r" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "giren",
@@ -10053,8 +10053,8 @@ var init_ps = __esm({
         set: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
         map: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0648\u0631\u0648\u062F\u064A",
@@ -10179,8 +10179,8 @@ var init_pl = __esm({
         set: { unit: "element\xF3w", verb: "mie\u0107" },
         map: { unit: "element\xF3w", verb: "mie\u0107" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "wyra\u017Cenie",
@@ -10300,8 +10300,8 @@ var init_pt = __esm({
         set: { unit: "elementos" },
         map: { unit: "entradas" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "a entrada",
@@ -10450,8 +10450,8 @@ var init_pt_BR = __esm({
         set: { unit: "elementos" },
         map: { unit: "entradas" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "a entrada",
@@ -10601,8 +10601,8 @@ var init_ro = __esm({
         set: { unit: "elemente", verb: "s\u0103 aib\u0103" },
         map: { unit: "intr\u0103ri", verb: "s\u0103 aib\u0103" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "intrare",
@@ -10780,8 +10780,8 @@ var init_ru = __esm({
           verb: "\u0438\u043C\u0435\u0442\u044C"
         }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0432\u043E\u0434",
@@ -10905,8 +10905,8 @@ var init_sk = __esm({
         set: { unit: "prvkov", verb: "ma\u0165" },
         map: { unit: "polo\u017Eiek", verb: "ma\u0165" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regul\xE1rny v\xFDraz",
@@ -11028,8 +11028,8 @@ var init_sl = __esm({
         set: { unit: "elementov", verb: "imeti" },
         map: { unit: "elementov", verb: "imeti" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "vnos",
@@ -11149,8 +11149,8 @@ var init_sv = __esm({
         set: { unit: "objekt", verb: "att inneh\xE5lla" },
         map: { unit: "objekt", verb: "att inneh\xE5lla" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regulj\xE4rt uttryck",
@@ -11271,8 +11271,8 @@ var init_ta = __esm({
         set: { unit: "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
         map: { unit: "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0B89\u0BB3\u0BCD\u0BB3\u0BC0\u0B9F\u0BC1",
@@ -11393,8 +11393,8 @@ var init_tg = __esm({
         set: { unit: "\u0443\u043D\u0441\u0443\u0440", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
         map: { unit: "\u0441\u0430\u0431\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0443\u0440\u0443\u0434",
@@ -11516,8 +11516,8 @@ var init_th = __esm({
         set: { unit: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
         map: { unit: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E35\u0E48\u0E1B\u0E49\u0E2D\u0E19",
@@ -11638,8 +11638,8 @@ var init_tk = __esm({
         set: { unit: "elementler", verb: "bolmaly" },
         map: { unit: "elementler", verb: "bolmaly" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "giri\u015F",
@@ -11752,8 +11752,8 @@ var init_tr = __esm({
         set: { unit: "\xF6\u011Fe", verb: "olmal\u0131" },
         map: { unit: "\xF6\u011Fe", verb: "olmal\u0131" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "girdi",
@@ -11869,8 +11869,8 @@ var init_uk = __esm({
         set: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
         map: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0445\u0456\u0434\u043D\u0456 \u0434\u0430\u043D\u0456",
@@ -11999,8 +11999,8 @@ var init_ur = __esm({
         set: { unit: "\u0622\u0626\u0679\u0645\u0632", verb: "\u06C1\u0648\u0646\u0627" },
         map: { unit: "\u0622\u0626\u0679\u0645\u0632", verb: "\u06C1\u0648\u0646\u0627" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0627\u0646 \u067E\u0679",
@@ -12121,8 +12121,8 @@ var init_uz = __esm({
         set: { unit: "element", verb: "bo\u2018lishi kerak" },
         map: { unit: "yozuv", verb: "bo\u2018lishi kerak" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "kirish",
@@ -12241,8 +12241,8 @@ var init_vi = __esm({
         set: { unit: "ph\u1EA7n t\u1EED", verb: "c\xF3" },
         map: { unit: "ph\u1EA7n t\u1EED", verb: "c\xF3" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0111\u1EA7u v\xE0o",
@@ -12361,8 +12361,8 @@ var init_zh_CN = __esm({
         set: { unit: "\u9879", verb: "\u5305\u542B" },
         map: { unit: "\u9879", verb: "\u5305\u542B" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u8F93\u5165",
@@ -12482,8 +12482,8 @@ var init_zh_TW = __esm({
         set: { unit: "\u9805\u76EE", verb: "\u64C1\u6709" },
         map: { unit: "\u9805\u76EE", verb: "\u64C1\u6709" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u8F38\u5165",
@@ -12601,8 +12601,8 @@ var init_yo = __esm({
         set: { unit: "nkan", verb: "n\xED" },
         map: { unit: "nkan", verb: "n\xED" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u1EB9\u0300r\u1ECD \xECb\xE1w\u1ECDl\xE9",
@@ -15873,7 +15873,7 @@ function foldIntersection(json2) {
     if (Object.keys(union2).length !== 1)
       return;
     const rest = allOf.filter((m) => m !== union2);
-    const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
+    const branches = union2[keyword].map((branch2) => foldObjects([...rest, branch2]));
     if (branches.some((b) => !b))
       return;
     folded = { [keyword]: branches };
@@ -16171,8 +16171,8 @@ function stringifyKeyNames(bySchema, json2, visited) {
     const branches = json2[keyword];
     if (!Array.isArray(branches))
       continue;
-    const mapped = branches.map((branch) => stringifyKeyNames(bySchema, branch, visited));
-    if (mapped.some((branch, i) => branch !== branches[i]))
+    const mapped = branches.map((branch2) => stringifyKeyNames(bySchema, branch2, visited));
+    if (mapped.some((branch2, i) => branch2 !== branches[i]))
       json2 = { ...json2, [keyword]: mapped };
   }
   const types = Array.isArray(json2.type) ? json2.type : [json2.type];
@@ -19166,13 +19166,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path10 = ref.slice(1).split("/").filter(Boolean);
-  if (path10.length === 0) {
+  const path11 = ref.slice(1).split("/").filter(Boolean);
+  if (path11.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path10[0] === defsKey) {
-    const key = path10[1] === void 0 ? void 0 : decodeJSONPointerSegment(path10[1]);
+  if (path11[0] === defsKey) {
+    const key = path11[1] === void 0 ? void 0 : decodeJSONPointerSegment(path11[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -20427,7 +20427,7 @@ var init_zod = __esm({
 function assert2(ok, code, message, status = 409) {
   if (!ok) throw new NexoError(code, message, status);
 }
-var id, text, stageSchema, workflowSchema, defaultWorkflow, deliverySchema, taskSchema, teamSchema, kinds, commandSchema, claimSchema, NexoError;
+var id, text, stageSchema, workflowSchema, defaultWorkflow, deliverySchema, taskSchema, teamSchema, kinds, commandSchema, claimSchema, quickSchema, NexoError;
 var init_model = __esm({
   "src/model.ts"() {
     "use strict";
@@ -20553,6 +20553,15 @@ var init_model = __esm({
       model: external_exports.string().max(100).optional(),
       effort: external_exports.enum(["low", "medium", "high", "max"]).optional()
     }).strict();
+    quickSchema = claimSchema.pick({
+      agentId: true,
+      sessionId: true,
+      name: true,
+      scopes: true,
+      workspaceId: true,
+      activity: true,
+      ttlSeconds: true
+    }).extend({ sessionId: external_exports.string().min(1).max(200) }).strict();
     NexoError = class extends Error {
       constructor(code, message, status = 409, details) {
         super(message);
@@ -20580,12 +20589,14 @@ function syncDirectory(dir) {
     fs.closeSync(fd);
   }
 }
-async function replaceFile(source, target, onRetry, timeoutMs = 3e3) {
+async function replaceFile(source, target, onRetry, timeoutMs = 3e3, beforeReplace = () => {
+}) {
   const deadline = Date.now() + timeoutMs;
   let attempt = 0;
   for (; ; ) {
     attempt++;
     try {
+      beforeReplace();
       await fs.promises.rename(source, target);
       syncDirectory(path.dirname(target));
       return attempt;
@@ -20730,6 +20741,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
   );
   const config2 = {
     schemaVersion: 1,
+    ...options.legacyHistory ? {} : { history: "sqlite-v1" },
     id: crypto.randomUUID(),
     name: name ?? path2.basename(root),
     maxAgents: 8,
@@ -20748,7 +20760,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
     path2.join(dir, ".gitattributes"),
     "project.sqlite binary\nevents/*.json text eol=lf\n"
   );
-  fs2.mkdirSync(path2.join(dir, "events"), { recursive: true });
+  if (!config2.history) fs2.mkdirSync(path2.join(dir, "events"), { recursive: true });
   const command = path2.join(root, ".claude", "commands", "board.md");
   if (!fs2.existsSync(command))
     atomicWrite(
@@ -20759,7 +20771,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
   if (!fs2.existsSync(rule))
     atomicWrite(
       rule,
-      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. Use focused Nexo MCP query context before starting work.\nUse `nexo:planner` to organize new implementation requests before execution.\nNew requests after an accepted delivery create a new delivery. Preserve accepted history.\nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n"
+      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. A new chat is not a new delivery. Answer questions, inspect files with read tools and report status without creating records. Reuse a related open card first. For an isolated minor edit or shell inspection use quick with narrow scopes and release it when done. Never use quick to bypass tracked work, blockers, evidence, gates, delegation or an explicit tracking request. If quick is disabled, follow the project policy. Create a task only for work needing independent ownership, verification or follow-up. Create a delivery only for a separately acceptable outcome. Preserve accepted history.\nUse nexo:planner for complex plans. \nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n"
     );
   return { root, config: config2, created: true };
 }
@@ -20794,11 +20806,453 @@ var init_project = __esm({
     init_files();
     configSchema = external_exports.object({
       schemaVersion: external_exports.literal(1),
+      history: external_exports.enum(["sqlite-v1", "sqlite-branch-v1"]).optional(),
       id: external_exports.string().uuid(),
       name: external_exports.string().min(1).max(200),
       maxAgents: external_exports.number().int().min(1).max(128),
       maxTeamsPerDelivery: external_exports.number().int().min(1).max(32)
     }).strict();
+  }
+});
+
+// src/locks.ts
+import fs3 from "node:fs";
+import path3 from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import crypto2 from "node:crypto";
+import { setTimeout as delay2 } from "node:timers/promises";
+function tryLock(root, name) {
+  const file2 = path3.join(localDir(root), name + ".sqlite");
+  if (fs3.existsSync(file2))
+    assert2(!fs3.lstatSync(file2).isSymbolicLink(), "UNSAFE_PATH", "Lock cannot be a symlink");
+  const db = new DatabaseSync(file2, { timeout: 0 });
+  try {
+    db.exec("BEGIN IMMEDIATE");
+  } catch (e) {
+    db.close();
+    const code = Number(e.errcode) & 255;
+    if (code === 5 || code === 6) return;
+    throw e;
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    try {
+      db.exec("ROLLBACK");
+    } finally {
+      db.close();
+    }
+  };
+}
+function acquireWriter(root) {
+  const release = tryLock(root, "writer");
+  if (!release)
+    throw new NexoError(
+      "WRITER_BUSY",
+      "Another Nexo writer owns this directory. Use the registered service; a live owner is never replaced by a timeout.",
+      503
+    );
+  return release;
+}
+async function acquireStartup(root) {
+  const deadline = Date.now() + 3e4;
+  let release;
+  while (!(release = tryLock(root, "startup"))) {
+    if (Date.now() >= deadline)
+      throw new NexoError(
+        "STARTUP_BUSY",
+        "Another client is starting or upgrading Nexo. No live lock was stolen.",
+        503
+      );
+    await delay2(100);
+  }
+  const dir = path3.join(localDir(root), "startup.lock");
+  const file2 = path3.join(dir, "owner.json");
+  const instance = crypto2.randomUUID();
+  let timer;
+  let owned = false;
+  try {
+    for (; ; ) {
+      try {
+        fs3.mkdirSync(dir);
+        owned = true;
+        break;
+      } catch (e) {
+        if (e.code !== "EEXIST") throw e;
+      }
+      assert2(
+        !fs3.lstatSync(dir).isSymbolicLink(),
+        "UNSAFE_PATH",
+        "Startup guard cannot be a symlink"
+      );
+      try {
+        const owner = JSON.parse(fs3.readFileSync(file2, "utf8"));
+        if (owner.protocol === 2 && owner.root === root) {
+          fs3.rmSync(file2);
+          fs3.rmdirSync(dir);
+          continue;
+        }
+      } catch (e) {
+        if (!["ENOENT", "ENOTEMPTY"].includes(e.code ?? "")) throw e;
+      }
+      if (Date.now() >= deadline)
+        throw new NexoError(
+          "LEGACY_STARTUP_BUSY",
+          "A legacy Nexo startup lock has no verified owner. Finish/reload that client; it was not removed by age.",
+          503
+        );
+      await delay2(100);
+    }
+    fs3.writeFileSync(file2, JSON.stringify({ protocol: 2, root, instance, pid: process.pid }), {
+      flag: "wx",
+      mode: 384
+    });
+    timer = setInterval(() => {
+      try {
+        const now = /* @__PURE__ */ new Date();
+        fs3.utimesSync(dir, now, now);
+      } catch {
+      }
+    }, 5e3);
+    timer.unref();
+    return () => {
+      clearInterval(timer);
+      try {
+        if (JSON.parse(fs3.readFileSync(file2, "utf8")).instance === instance) {
+          fs3.rmSync(file2);
+          fs3.rmdirSync(dir);
+        }
+      } catch {
+      }
+      release();
+    };
+  } catch (e) {
+    if (owned) {
+      try {
+        fs3.rmSync(file2, { force: true });
+        fs3.rmdirSync(dir);
+      } catch {
+      }
+    }
+    release();
+    throw e;
+  }
+}
+var init_locks = __esm({
+  "src/locks.ts"() {
+    "use strict";
+    init_model();
+    init_project();
+  }
+});
+
+// src/registry.ts
+var registry_exports = {};
+__export(registry_exports, {
+  probeRegistry: () => probeRegistry,
+  processAlive: () => processAlive,
+  readRegistry: () => readRegistry
+});
+import fs4 from "node:fs";
+import path4 from "node:path";
+function readRegistry(root) {
+  let raw;
+  try {
+    raw = fs4.readFileSync(path4.join(localDir(root), "server.json"), "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return;
+    throw e;
+  }
+  const r = JSON.parse(raw);
+  assert2(
+    r.root === root && r.version === 1 && Number.isInteger(r.pid) && r.pid > 0 && Number.isInteger(r.port) && r.port > 0 && r.port <= 65535 && typeof r.instance === "string" && typeof r.token === "string",
+    "REGISTRY_INVALID",
+    "Nexo registry identity is invalid; no second writer was started.",
+    503
+  );
+  return r;
+}
+async function probeRegistry(r) {
+  try {
+    const response = await fetch(`http://127.0.0.1:${r.port}/api/health`, {
+      headers: { Connection: "close" },
+      signal: AbortSignal.timeout(1e3)
+    });
+    const health = await response.json();
+    if (response.ok && health.instance === r.instance && typeof health.version === "string")
+      return { ...r, runtimeVersion: health.version, draining: health.draining === true };
+  } catch {
+  }
+}
+function processAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== "ESRCH";
+  }
+}
+var init_registry = __esm({
+  "src/registry.ts"() {
+    "use strict";
+    init_project();
+    init_model();
+  }
+});
+
+// src/history.ts
+import fs6 from "node:fs";
+import crypto3 from "node:crypto";
+import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
+function stamp(file2) {
+  const st = fs6.lstatSync(file2);
+  assert2(st.isFile() && !st.isSymbolicLink(), "INVALID_HISTORY", "Expected a regular file");
+  return [st.ino, st.size, st.mtimeMs, st.ctimeMs].join(":");
+}
+function validateEvent(event, projectId) {
+  const { hash: hash3, ...body } = event;
+  assert2(
+    typeof event.id === "string" && loose.test(event.id + ".json") && event.schema === 1 && event.projectId === projectId && Array.isArray(event.parents) && event.parents.every((p) => typeof p === "string") && crypto3.createHash("sha256").update(JSON.stringify(body)).digest("hex") === hash3,
+    "INVALID_EVENT",
+    "Invalid event integrity or project"
+  );
+  commandSchema.parse(event.command);
+  return event;
+}
+function looseEvent(file2, projectId) {
+  stamp(file2);
+  assert2(fs6.statSync(file2).size < 1024 * 1024, "INVALID_EVENT", "Invalid event file");
+  const e = validateEvent(JSON.parse(fs6.readFileSync(file2, "utf8")), projectId);
+  assert2(file2.endsWith(e.id + ".json"), "INVALID_EVENT", "Event filename mismatch");
+  return e;
+}
+function readHistory(file2, projectId) {
+  const before = stamp(file2);
+  const db = new DatabaseSync2(file2, { readOnly: true, allowExtension: false });
+  try {
+    db.exec("PRAGMA trusted_schema=OFF;PRAGMA query_only=ON;BEGIN");
+    const meta3 = (key) => db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
+    const generation = meta3("generation");
+    assert2(
+      meta3("schema") === "1" && meta3("project") === projectId && typeof generation === "string" && /^[0-9a-f-]{36}$/.test(generation),
+      "INVALID_HISTORY",
+      "Snapshot identity mismatch"
+    );
+    assert2(
+      db.prepare("PRAGMA quick_check").get()?.quick_check === "ok",
+      "INVALID_HISTORY",
+      "Corrupt snapshot"
+    );
+    const events = /* @__PURE__ */ new Map();
+    const digest3 = crypto3.createHash("sha256");
+    for (const row of db.prepare("SELECT id,event FROM events ORDER BY id").iterate()) {
+      const e = validateEvent(JSON.parse(String(row.event)), projectId);
+      assert2(row.id === e.id && !events.has(e.id), "INVALID_HISTORY", "Duplicate or invalid event");
+      events.set(e.id, e);
+      digest3.update(e.hash);
+    }
+    const resolutions = db.prepare("SELECT event_id FROM resolutions ORDER BY event_id").all().map((r) => String(r.event_id));
+    assert2(
+      digest3.update(JSON.stringify(resolutions)).digest("hex") === meta3("digest") && before === stamp(file2),
+      "INVALID_HISTORY",
+      "Incomplete or changing history"
+    );
+    return { events, resolutions, generation, stamp: before };
+  } finally {
+    db.close();
+  }
+}
+var loose;
+var init_history = __esm({
+  "src/history.ts"() {
+    "use strict";
+    init_model();
+    loose = /^[0-9a-f-]{36}\.json$/;
+  }
+});
+
+// src/snapshots.ts
+import fs7 from "node:fs";
+var Snapshots;
+var init_snapshots = __esm({
+  "src/snapshots.ts"() {
+    "use strict";
+    init_model();
+    init_files();
+    Snapshots = class {
+      constructor(target, stage, beforeReplace = () => {
+      }, afterReplace = () => {
+      }) {
+        this.target = target;
+        this.stage = stage;
+        this.beforeReplace = beforeReplace;
+        this.afterReplace = afterReplace;
+      }
+      target;
+      stage;
+      beforeReplace;
+      afterReplace;
+      generation = 0;
+      publishedGeneration = -1;
+      job;
+      timer;
+      dirtySince = Date.now();
+      automatic = false;
+      failures = 0;
+      stopped = false;
+      artifactStamp = "";
+      info = {
+        status: "pending",
+        dirty: true,
+        generation: 0,
+        publishedGeneration: -1,
+        attempts: 0,
+        publications: 0,
+        lastSuccessAt: null,
+        lastError: null
+      };
+      onChange = () => {
+      };
+      state() {
+        return {
+          ...this.info,
+          generation: this.generation,
+          publishedGeneration: this.publishedGeneration,
+          dirty: this.publishedGeneration < this.generation
+        };
+      }
+      get busy() {
+        return !!this.job;
+      }
+      restored() {
+        this.publishedGeneration = this.generation;
+        this.artifactStamp = this.stamp();
+        this.info.status = "ready";
+      }
+      start() {
+        this.automatic = true;
+        if (this.state().dirty) this.schedule(0);
+      }
+      pause() {
+        this.automatic = false;
+        clearTimeout(this.timer);
+      }
+      stamp() {
+        try {
+          const s = fs7.lstatSync(this.target);
+          return s.isFile() ? [s.dev, s.ino, s.size, s.mtimeMs, s.ctimeMs].join(":") : "";
+        } catch {
+          return "";
+        }
+      }
+      verify() {
+        if (!this.job && this.publishedGeneration >= 0 && this.stamp() !== this.artifactStamp) {
+          this.publishedGeneration = -1;
+          this.info.status = "pending";
+          this.schedule(0);
+          this.onChange();
+        }
+      }
+      markDirty() {
+        if (this.publishedGeneration === this.generation) this.dirtySince = Date.now();
+        this.generation++;
+        if (!this.job && !this.info.lastError) this.info.status = "pending";
+        if (this.failures) return;
+        this.schedule(Math.min(500, Math.max(0, 5e3 - (Date.now() - this.dirtySince))));
+      }
+      schedule(ms) {
+        if (!this.automatic || this.stopped) return;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+          void this.flush().catch(() => {
+          });
+        }, ms);
+        this.timer.unref();
+      }
+      async flush(requested = this.generation) {
+        if (this.stopped) throw new Error("Snapshot publisher is closed");
+        this.verify();
+        if (this.publishedGeneration >= requested && !this.job) return;
+        clearTimeout(this.timer);
+        if (!this.job) {
+          const captured = this.generation;
+          this.job = this.publish(captured).finally(() => {
+            this.job = void 0;
+            if (this.publishedGeneration < this.generation)
+              this.schedule(
+                this.failures ? Math.min(3e4, 1e3 * 2 ** Math.min(this.failures - 1, 5)) : 0
+              );
+          });
+        }
+        await this.job;
+        if (this.publishedGeneration < requested) await this.flush(requested);
+      }
+      async publish(captured) {
+        let temp;
+        this.info.status = "publishing";
+        this.info.attempts = 0;
+        this.onChange();
+        try {
+          temp = await this.stage();
+          this.info.attempts = await replaceFile(
+            temp,
+            this.target,
+            (code, attempt) => {
+              this.info.status = "retrying";
+              this.info.attempts = attempt;
+              this.info.lastError = {
+                code,
+                message: "Snapshot replacement is waiting for a file handle to be released.",
+                operation: "replace",
+                at: (/* @__PURE__ */ new Date()).toISOString()
+              };
+              this.onChange();
+            },
+            3e3,
+            this.beforeReplace
+          );
+          this.afterReplace();
+          this.artifactStamp = this.stamp();
+          this.publishedGeneration = captured;
+          this.info.status = this.generation === captured ? "ready" : "pending";
+          this.info.lastSuccessAt = (/* @__PURE__ */ new Date()).toISOString();
+          this.info.lastError = null;
+          this.info.publications++;
+          this.failures = 0;
+        } catch (e) {
+          const err = e;
+          this.failures++;
+          this.info.status = "error";
+          this.info.lastError = {
+            code: err.code ?? "SNAPSHOT_FAILED",
+            message: err.message,
+            operation: temp ? "replace" : "stage",
+            at: (/* @__PURE__ */ new Date()).toISOString()
+          };
+          const recovery = ["EPERM", "EACCES", "EBUSY"].includes(this.info.lastError.code) ? "Close readers of .nexo/project.sqlite, check file permissions and retry before committing it." : "Inspect snapshot.lastError and filesystem health, then retry before committing it.";
+          throw new NexoError(
+            "SNAPSHOT_PENDING",
+            "The live database and event outbox are preserved. Snapshot publication failed (" + this.info.lastError.code + "). " + recovery,
+            503
+          );
+        } finally {
+          if (temp) {
+            try {
+              await fs7.promises.rm(temp, { force: true });
+            } catch {
+            }
+          }
+          this.onChange();
+        }
+      }
+      /** Called only after in-flight publication has settled, while ownership is held. */
+      stop() {
+        if (this.job) throw new Error("Wait for the snapshot publisher before closing its owner");
+        this.stopped = true;
+        clearTimeout(this.timer);
+      }
+    };
   }
 });
 
@@ -20813,9 +21267,9 @@ __export(coordination_exports, {
   usageSchema: () => usageSchema,
   workspaceSchema: () => workspaceSchema
 });
-import fs7 from "node:fs";
+import fs8 from "node:fs";
 import path6 from "node:path";
-import crypto3 from "node:crypto";
+import crypto4 from "node:crypto";
 import { execFile, spawn as spawn2 } from "node:child_process";
 import { promisify } from "node:util";
 async function gitRead(cwd, args) {
@@ -20845,7 +21299,7 @@ CREATE TABLE IF NOT EXISTS hook_seen(id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS check_runs(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTEGER NOT NULL, bytes INTEGER NOT NULL, latency_ms REAL NOT NULL);
 `;
-    digest = (v) => crypto3.createHash("sha256").update(v).digest("hex");
+    digest = (v) => crypto4.createHash("sha256").update(v).digest("hex");
     executeFile = promisify(execFile);
     executionSummarySchema = external_exports.object({
       schema: external_exports.literal(1),
@@ -20862,6 +21316,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
     }).strict();
     configSchema2 = external_exports.object({
       schema: external_exports.literal(1),
+      quickWork: external_exports.boolean().default(true),
       telemetry: external_exports.boolean().default(false),
       resources: external_exports.array(
         external_exports.object({
@@ -20917,6 +21372,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
       deliveryId: id.optional(),
       cursor: external_exports.string().max(200).optional(),
       limit: external_exports.number().int().min(1).max(100).default(30),
+      detail: external_exports.enum(["focused", "full"]).default("focused"),
       fields: external_exports.array(
         external_exports.enum([
           "description",
@@ -20977,14 +21433,14 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
       prepared = /* @__PURE__ */ new Map();
       config() {
         const file2 = path6.join(this.store.root, ".nexo", "coordination.json");
-        if (!fs7.existsSync(file2)) return configSchema2.parse({ schema: 1 });
+        if (!fs8.existsSync(file2)) return configSchema2.parse({ schema: 1 });
         assert2(
-          !fs7.lstatSync(file2).isSymbolicLink(),
+          !fs8.lstatSync(file2).isSymbolicLink(),
           "SYMLINK_DENIED",
           "Coordination config cannot be a symlink"
         );
-        assert2(fs7.statSync(file2).size <= 262144, "CONFIG_LIMIT", "Coordination config exceeds 256 KiB");
-        const cfg = configSchema2.parse(JSON.parse(fs7.readFileSync(file2, "utf8")));
+        assert2(fs8.statSync(file2).size <= 262144, "CONFIG_LIMIT", "Coordination config exceeds 256 KiB");
+        const cfg = configSchema2.parse(JSON.parse(fs8.readFileSync(file2, "utf8")));
         for (const key of ["resources", "repositories", "checks", "adapters"])
           assert2(
             new Set(cfg[key].map((v) => v.id)).size === cfg[key].length,
@@ -21085,7 +21541,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
             p = parent.data.parentId;
           }
           if (q.section) {
-            const values = q.section === "ancestors" ? ancestors : q.section === "children" ? s.all("task").filter((v) => v.data.parentId === e.id) : q.section === "dependencies" ? e.data.dependencies.map((key) => s.get(key)).filter(Boolean) : ["references", "decisions", "remaining"].includes(q.section) ? e.data.checkpoint?.[q.section] ?? [] : e.data[q.section] ?? [];
+            const values = q.section === "ancestors" ? ancestors : q.section === "children" ? s.childrenOf(e.id) : q.section === "dependencies" ? e.data.dependencies.map((key) => s.get(key)).filter(Boolean) : ["references", "decisions", "remaining"].includes(q.section) ? e.data.checkpoint?.[q.section] ?? [] : e.data[q.section] ?? [];
             return this.page(
               values.map((v, index) => ({
                 id: String(index).padStart(8, "0"),
@@ -21095,12 +21551,28 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
               { ...base, taskId: e.id, version: e.version, section: q.section }
             );
           }
+          const related = (v) => q.detail === "full" ? this.compact(v) : {
+            id: v.id,
+            version: v.version,
+            title: v.data.title,
+            stageId: v.data.stageId,
+            phase: this.phase(v),
+            blocker: v.data.blocker,
+            waiting: v.data.waiting
+          };
           const result = {
             ...base,
-            task: this.compact(e, ["criteria", "dependencies", "checkpoint", "evidence", ...q.fields]),
-            ancestors: ancestors.map((v) => this.compact(v)),
-            dependencies: e.data.dependencies.map((key) => s.get(key)).filter(Boolean).map((v) => this.compact(v)),
-            children: s.all("task").filter((v) => v.data.parentId === e.id).map((v) => this.compact(v)),
+            task: this.compact(e, [
+              "criteria",
+              "dependencies",
+              "checkpoint",
+              ...q.detail === "full" ? ["evidence"] : [],
+              ...q.fields
+            ]),
+            ...q.detail === "focused" && e.data.evidence.length && !q.fields.includes("evidence") ? { evidenceCount: e.data.evidence.length, evidenceOmitted: true } : {},
+            ancestors: ancestors.map(related),
+            dependencies: e.data.dependencies.map((key) => s.get(key)).filter(Boolean).map(related),
+            children: s.childrenOf(e.id).map(related),
             agents: s.agents().filter((a) => a.taskId === e.id).map((a) => this.publicAgent(a)),
             checks: this.checks(e),
             nextAction: this.readiness(e)
@@ -21115,13 +21587,21 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           return result;
         }
         if (q.view === "summary") {
-          const tasks = s.all("task"), counts = {};
-          for (const t of tasks) {
-            const phase = this.phase(t) ?? "unknown";
+          const deliveries = s.all("delivery"), workflows = new Map(
+            deliveries.map((d) => [
+              d.id,
+              new Map(d.data.workflow.map((v) => [v.id, v.phase]))
+            ])
+          );
+          const counts = {};
+          for (const t of s.db.prepare(
+            "SELECT json_extract(data,'$.deliveryId') AS delivery,json_extract(data,'$.stageId') AS stage FROM entities WHERE kind='task'"
+          ).iterate()) {
+            const phase = workflows.get(String(t.delivery))?.get(String(t.stage)) ?? "unknown";
             counts[phase] = (counts[phase] ?? 0) + 1;
           }
           return this.page(
-            s.all("delivery").map((e) => this.compact(e)),
+            deliveries.map((e) => this.compact(e)),
             q,
             {
               ...base,
@@ -21134,7 +21614,8 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
             }
           );
         }
-        let list = s.all(q.kind);
+        const requestedDelivery = q.deliveryId ?? (q.view === "delivery" ? q.id : void 0);
+        let list = q.kind === "task" && requestedDelivery ? s.deliveryTasks(requestedDelivery) : s.all(q.kind);
         if (q.view === "search") {
           const needle = (q.query ?? "").toLocaleLowerCase();
           const matched = new Set(s.search(q.query ?? "").map((e) => e.id));
@@ -21186,7 +21667,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         });
         const owners = this.store.agents().filter((a) => a.state === "working" && a.taskId === t.id);
         const resources = this.resourceStatus(t.data.resources ?? []);
-        const childrenPending = this.store.all("task").filter((v) => v.data.parentId === t.id && this.phase(v) !== "done").map((v) => v.id);
+        const childrenPending = this.store.childrenOf(t.id).filter((v) => this.phase(v) !== "done").map((v) => v.id);
         return {
           ready: this.phase(t) !== "done" && !t.data.blocker && !t.data.waiting && !dependencies.length && !owners.length && !childrenPending.length && resources.every((r) => r.available > 0 && !r.owner),
           dependencies,
@@ -21202,7 +21683,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         };
       }
       schedule(deliveryId) {
-        const tasks = this.store.all("task").filter((t) => !deliveryId || t.data.deliveryId === deliveryId);
+        const tasks = deliveryId ? this.store.deliveryTasks(deliveryId) : this.store.all("task");
         const reverse = /* @__PURE__ */ new Map();
         for (const t of tasks)
           for (const dep of t.data.dependencies) reverse.set(dep, [...reverse.get(dep) ?? [], t.id]);
@@ -21251,21 +21732,21 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           };
         });
       }
-      validateClaim(a) {
+      validateClaim(a, quick = false) {
         const task = this.store.get(a.taskId);
         assert2(
-          !task.data.waiting,
+          quick || !task.data.waiting,
           "WAITING",
           "Clear the waiting reason with a versioned command before claiming"
         );
-        a.resources = [.../* @__PURE__ */ new Set([...task.data.resources ?? [], ...a.resources ?? []])];
+        a.resources = [.../* @__PURE__ */ new Set([...task?.data.resources ?? [], ...a.resources ?? []])];
         for (const r of this.resourceStatus(a.resources))
           if (r.available < 1 || r.owner)
             throw new NexoError("RESOURCE_BUSY", `Resource ${r.id} is unavailable`, 409, r);
         if (a.workspaceId) {
           const w = this.workspace(a.workspaceId);
           assert2(
-            w && fs7.existsSync(w.path),
+            w && fs8.existsSync(w.path),
             "WORKSPACE_MISSING",
             "Register a valid workspace before claiming"
           );
@@ -21280,7 +21761,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         const prior = this.store.db.prepare("SELECT id FROM executions WHERE id=?").get(a.executionId);
         assert2(!prior, "EXECUTION_EXISTS", "Use a new executionId for a new lease");
         assert2(
-          !fs7.existsSync(path6.join(this.store.root, ".nexo", "executions", a.executionId + ".json")),
+          !fs8.existsSync(path6.join(this.store.root, ".nexo", "executions", a.executionId + ".json")),
           "EXECUTION_EXISTS",
           "This execution ID already belongs to exported project history"
         );
@@ -21326,14 +21807,14 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           return e;
         });
         const folder = path6.join(this.store.root, ".nexo", "executions");
-        if (!fs7.existsSync(folder)) return local;
+        if (!fs8.existsSync(folder)) return local;
         assert2(
-          !fs7.lstatSync(folder).isSymbolicLink(),
+          !fs8.lstatSync(folder).isSymbolicLink(),
           "SYMLINK_DENIED",
           "Execution history cannot be a symlink"
         );
         const records = new Map(local.map((e) => [e.id, e]));
-        const names = fs7.readdirSync(folder).filter((name) => /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\.json$/.test(name));
+        const names = fs8.readdirSync(folder).filter((name) => /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\.json$/.test(name));
         assert2(
           names.length <= 1e4,
           "HISTORY_LIMIT",
@@ -21342,11 +21823,11 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         for (const name of names) {
           const file2 = path6.join(folder, name);
           assert2(
-            !fs7.lstatSync(file2).isSymbolicLink() && fs7.statSync(file2).size <= 16384,
+            !fs8.lstatSync(file2).isSymbolicLink() && fs8.statSync(file2).size <= 16384,
             "HISTORY_LIMIT",
             "Invalid execution summary"
           );
-          const e = executionSummarySchema.parse(JSON.parse(fs7.readFileSync(file2, "utf8")));
+          const e = executionSummarySchema.parse(JSON.parse(fs8.readFileSync(file2, "utf8")));
           assert2(
             e.projectId === this.store.config.id && name === e.id + ".json",
             "PROJECT_MISMATCH",
@@ -21360,11 +21841,11 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
       exportExecutions() {
         const folder = path6.join(this.store.root, ".nexo", "executions");
         assert2(
-          !fs7.existsSync(folder) || !fs7.lstatSync(folder).isSymbolicLink(),
+          !fs8.existsSync(folder) || !fs8.lstatSync(folder).isSymbolicLink(),
           "SYMLINK_DENIED",
           "Execution folder cannot be a symlink"
         );
-        fs7.mkdirSync(folder, { recursive: true });
+        fs8.mkdirSync(folder, { recursive: true });
         let count = 0;
         for (const e of this.executions().filter((e2) => e2.status !== "working")) {
           const safe = {
@@ -21381,7 +21862,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
             status: e.status
           };
           const file2 = path6.join(folder, e.id + ".json");
-          if (!fs7.existsSync(file2)) {
+          if (!fs8.existsSync(file2)) {
             atomicWrite(file2, JSON.stringify(safe, null, 2) + "\n");
             count++;
           }
@@ -21399,7 +21880,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           "PROJECT_MISMATCH",
           "Choose the intended coordinator project identity"
         );
-        const absolute = fs7.realpathSync.native(path6.resolve(this.store.root, v.path));
+        const absolute = fs8.realpathSync.native(path6.resolve(this.store.root, v.path));
         const prior = this.workspace(v.id);
         if (prior && this.store.agents().some((a) => a.state === "working" && a.workspaceId === v.id))
           assert2(
@@ -21407,7 +21888,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
             "WORKSPACE_ACTIVE",
             "Release active workspace claims before changing its path or coordination mode"
           );
-        const common = async (cwd) => fs7.realpathSync.native(
+        const common = async (cwd) => fs8.realpathSync.native(
           path6.resolve(cwd, await gitRead(cwd, ["rev-parse", "--git-common-dir"]))
         );
         const [checkoutCommon, coordinatorCommon] = await Promise.all([
@@ -21420,8 +21901,8 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           "Workspace is not a worktree of this repository"
         );
         const localConfig = path6.join(absolute, ".nexo", "project.json");
-        if (absolute !== this.store.root && fs7.existsSync(localConfig)) {
-          const other = JSON.parse(fs7.readFileSync(localConfig, "utf8"));
+        if (absolute !== this.store.root && fs8.existsSync(localConfig)) {
+          const other = JSON.parse(fs8.readFileSync(localConfig, "utf8"));
           assert2(
             v.coordination === "independent" || other.id === this.store.config.id,
             "SPLIT_BOARD",
@@ -21435,7 +21916,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         );
         if (v.coordination === "independent")
           assert2(
-            fs7.existsSync(localConfig) && JSON.parse(fs7.readFileSync(localConfig, "utf8")).id !== this.store.config.id,
+            fs8.existsSync(localConfig) && JSON.parse(fs8.readFileSync(localConfig, "utf8")).id !== this.store.config.id,
             "INDEPENDENT_BOARD_REQUIRED",
             "Initialize an independent board with a distinct project identity first. Existing history is never overwritten automatically."
           );
@@ -21464,14 +21945,14 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         }
         if (absolute !== this.store.root && v.coordination === "independent") {
           const link = path6.join(gitDirectory(absolute), "nexo-coordinator.json");
-          if (fs7.existsSync(link)) {
-            const prior2 = JSON.parse(fs7.readFileSync(link, "utf8"));
+          if (fs8.existsSync(link)) {
+            const prior2 = JSON.parse(fs8.readFileSync(link, "utf8"));
             assert2(
               prior2.projectId === this.store.config.id,
               "COORDINATOR_MISMATCH",
               "Explicitly unlink the other coordinator first"
             );
-            fs7.unlinkSync(link);
+            fs8.unlinkSync(link);
           }
         }
         return data;
@@ -21501,7 +21982,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
       }
       async refreshChecks(taskId) {
         const records = /* @__PURE__ */ new Map();
-        for (const task of this.store.all("task").filter((t) => !taskId || t.id === taskId))
+        for (const task of taskId ? [this.store.get(taskId)].filter((t) => t?.kind === "task") : this.store.all("task"))
           for (const e of task.data.evidence ?? []) if (e.checkId) records.set(this.evidenceKey(e), e);
         const queue = [...records.values()];
         await Promise.all(
@@ -21537,25 +22018,25 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           "CHECK_NOT_PASS",
           "Integrated PASS evidence with commit, runId and fingerprint required"
         );
-        const root = fs7.realpathSync.native(path6.resolve(this.store.root, repo.path));
-        const git = (args) => gitRead(root, args);
+        const root = fs8.realpathSync.native(path6.resolve(this.store.root, repo.path));
+        const git2 = (args) => gitRead(root, args);
         assert2(
           /^[a-f0-9]{40,64}$/.test(e.commit),
           "FULL_COMMIT_REQUIRED",
           "Verified checks require a full commit ID"
         );
         assert2(
-          await git(["rev-parse", "--verify", `${e.commit}^{commit}`]) === e.commit,
+          await git2(["rev-parse", "--verify", `${e.commit}^{commit}`]) === e.commit,
           "COMMIT_MISSING",
           "Commit does not exist in the configured repository"
         );
         assert2(
-          await git(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) === e.commit,
+          await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) === e.commit,
           "STALE_CHECK",
           "Evidence does not match the current integrated ref"
         );
         assert2(
-          !await git(["status", "--porcelain", "--untracked-files=no"]),
+          !await git2(["status", "--porcelain", "--untracked-files=no"]),
           "DIRTY_INTEGRATION",
           "Integrated repository has tracked changes"
         );
@@ -21565,13 +22046,13 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           "ARTIFACT_SCOPE",
           "Configured artifact must be inside its repository"
         );
-        const real = fs7.realpathSync.native(artifact);
+        const real = fs8.realpathSync.native(artifact);
         assert2(
-          real === artifact && fs7.statSync(real).size <= 1048576,
+          real === artifact && fs8.statSync(real).size <= 1048576,
           "ARTIFACT_SCOPE",
           "Artifact must be a regular, bounded file without symlink traversal"
         );
-        const bytes = fs7.readFileSync(real);
+        const bytes = fs8.readFileSync(real);
         assert2(digest(bytes) === e.fingerprint, "FINGERPRINT_MISMATCH", "Check artifact changed");
         assert2(
           this.store.db.prepare("SELECT id FROM check_runs WHERE id=? AND fingerprint=?").get(e.runId, e.fingerprint),
@@ -21628,11 +22109,11 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
             "RESOURCE_REQUIRED",
             "Claim the check resource before running"
           );
-        const root = fs7.realpathSync.native(path6.resolve(this.store.root, repo.path));
-        const git = (args) => gitRead(root, args);
-        const commit = await git(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]);
+        const root = fs8.realpathSync.native(path6.resolve(this.store.root, repo.path));
+        const git2 = (args) => gitRead(root, args);
+        const commit = await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]);
         assert2(
-          !await git(["status", "--porcelain", "--untracked-files=no"]),
+          !await git2(["status", "--porcelain", "--untracked-files=no"]),
           "DIRTY_INTEGRATION",
           "Commit tracked changes before integrated checks"
         );
@@ -21644,19 +22125,19 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         );
         const folder = path6.dirname(artifact);
         for (let p = folder; p !== path6.dirname(p); p = path6.dirname(p))
-          if (fs7.existsSync(p))
+          if (fs8.existsSync(p))
             assert2(
-              !fs7.lstatSync(p).isSymbolicLink(),
+              !fs8.lstatSync(p).isSymbolicLink(),
               "SYMLINK_DENIED",
               "Check artifact ancestors cannot be symlinks"
             );
-        fs7.mkdirSync(folder, { recursive: true });
+        fs8.mkdirSync(folder, { recursive: true });
         assert2(
-          fs7.realpathSync.native(folder) === folder && (!fs7.existsSync(artifact) || !fs7.lstatSync(artifact).isSymbolicLink()),
+          fs8.realpathSync.native(folder) === folder && (!fs8.existsSync(artifact) || !fs8.lstatSync(artifact).isSymbolicLink()),
           "SYMLINK_DENIED",
           "Check artifacts cannot traverse symlinks"
         );
-        const runId = crypto3.randomUUID(), startedAt = Date.now();
+        const runId = crypto4.randomUUID(), startedAt = Date.now();
         const code = await new Promise((resolve, reject) => {
           const child = spawn2(check2.executable, check2.args, {
             cwd: root,
@@ -21686,7 +22167,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           });
         });
         const stillOwned = this.store.agents().some((a) => a.token === input2.token && a.state === "working");
-        const same = commit === await git(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) && !await git(["status", "--porcelain", "--untracked-files=no"]);
+        const same = commit === await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) && !await git2(["status", "--porcelain", "--untracked-files=no"]);
         const status = !stillOwned || !same ? "STALE" : code === 0 ? "PASS" : "FAIL";
         const record2 = {
           schema: 1,
@@ -21812,11 +22293,11 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
         assert2(adapter, "ADAPTER_MISSING", "Configure this manifest adapter explicitly");
         const file2 = path6.resolve(this.store.root, adapter.path), relative = path6.relative(this.store.root, file2);
         assert2(
-          !relative.startsWith("..") && !path6.isAbsolute(relative) && fs7.realpathSync.native(file2) === file2 && fs7.statSync(file2).size <= 10485760,
+          !relative.startsWith("..") && !path6.isAbsolute(relative) && fs8.realpathSync.native(file2) === file2 && fs8.statSync(file2).size <= 10485760,
           "ADAPTER_SCOPE",
           "Manifest must be a bounded file inside this project without symlinks"
         );
-        const bytes = fs7.readFileSync(file2), raw = JSON.parse(bytes.toString("utf8"));
+        const bytes = fs8.readFileSync(file2), raw = JSON.parse(bytes.toString("utf8"));
         const tasks = external_exports.array(
           external_exports.object({ id: external_exports.string().min(1).max(200), status: external_exports.string().max(100) }).passthrough()
         ).max(1e4).parse(Array.isArray(raw) ? raw : raw.tasks);
@@ -21950,7 +22431,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           projectId: s.config.id,
           snapshot: s.snapshots.state(),
           conflicts: s.conflicts().length,
-          workspaces: workspaces.map((w) => ({ ...w, missing: !fs7.existsSync(w.path) })),
+          workspaces: workspaces.map((w) => ({ ...w, missing: !fs8.existsSync(w.path) })),
           staleAssignments: s.agents().filter((a) => a.state !== "working").map((a) => this.publicAgent(a)),
           resources: this.resourceStatus(cfg.resources.map((r) => r.id)),
           checks,
@@ -21988,8 +22469,1540 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
   }
 });
 
-// src/cli.ts
+// src/store.ts
+var store_exports = {};
+__export(store_exports, {
+  Store: () => Store
+});
+import { Worker } from "node:worker_threads";
+import fs9 from "node:fs";
+import path7 from "node:path";
+import crypto5 from "node:crypto";
+import { DatabaseSync as DatabaseSync3 } from "node:sqlite";
+function normalizeScope(scope) {
+  const s = scope.replaceAll("\\", "/").replace(/\/$/, "");
+  assert2(
+    s === "." || s.length > 0 && !s.split("/").some((p) => p === "." || !p) && !s.startsWith("/") && !s.includes(":") && !s.split("/").includes("..") && !s.includes("*"),
+    "INVALID_SCOPE",
+    "Use explicit relative paths without .. or globs",
+    400
+  );
+  return s;
+}
+function overlap(a, b) {
+  if (process.platform === "win32") {
+    a = a.toLowerCase();
+    b = b.toLowerCase();
+  }
+  return a === "." || b === "." || a === b || a.startsWith(b + "/") || b.startsWith(a + "/");
+}
+function assertAcyclic(start, next, message) {
+  const states = /* @__PURE__ */ new Map(), stack = [[start, false]];
+  while (stack.length) {
+    const [node2, leave] = stack.pop();
+    if (leave) {
+      states.set(node2, 2);
+      continue;
+    }
+    assert2(states.get(node2) !== 1, "CYCLE", message);
+    if (states.get(node2) === 2) continue;
+    states.set(node2, 1);
+    stack.push([node2, true]);
+    for (const child of next(node2)) stack.push([child, false]);
+  }
+}
+var schema, hash2, parse3, schemaFor, Store;
+var init_store = __esm({
+  "src/store.ts"() {
+    "use strict";
+    init_history();
+    init_model();
+    init_project();
+    init_locks();
+    init_snapshots();
+    init_coordination();
+    schema = `PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS entities(kind TEXT NOT NULL,id TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS entity_kind ON entities(kind);
+CREATE INDEX IF NOT EXISTS entity_parent ON entities(json_extract(data,'$.parentId')) WHERE kind='task';
+CREATE INDEX IF NOT EXISTS entity_delivery ON entities(json_extract(data,'$.deliveryId')) WHERE kind='task';
+CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,command_id TEXT NOT NULL,event TEXT NOT NULL,exported INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS event_command ON events(command_id);
+CREATE INDEX IF NOT EXISTS event_outbox ON events(exported) WHERE exported=0;
+CREATE TABLE IF NOT EXISTS conflicts(event_id TEXT PRIMARY KEY,reason TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS resolutions(event_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS agents(agent_id TEXT PRIMARY KEY,task_id TEXT NOT NULL,token TEXT UNIQUE NOT NULL,fence INTEGER NOT NULL,data TEXT NOT NULL,expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS agent_task ON agents(task_id,expires_at);
+CREATE TABLE IF NOT EXISTS fences(task_id TEXT PRIMARY KEY,value INTEGER NOT NULL);
+CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(id UNINDEXED,title,description,tokenize='unicode61');`;
+    hash2 = (e) => crypto5.createHash("sha256").update(JSON.stringify(e)).digest("hex");
+    parse3 = (r) => ({
+      kind: r.kind,
+      id: r.id,
+      version: r.version,
+      data: JSON.parse(r.data),
+      updatedAt: r.updated_at
+    });
+    schemaFor = (kind) => kind === "delivery" ? deliverySchema : kind === "task" ? taskSchema : teamSchema;
+    Store = class {
+      constructor(root, options = {}) {
+        this.root = root;
+        this.config = loadConfig(root);
+        this.dir = localDir(root);
+        this.eventsDir = this.config.history ? path7.join(root, ".nexo", "events") : safeEventsDir(root);
+        this.releaseWriter = acquireWriter(root);
+        try {
+          this.db = new DatabaseSync3(path7.join(this.dir, "state.sqlite"), { timeout: 5e3 });
+          this.db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
+          this.db.exec(schema);
+          this.db.exec(coordinationTables);
+          this.coordination = new Coordination(this);
+          const version2 = this.db.prepare("SELECT value FROM meta WHERE key=?").get("schema");
+          assert2(
+            !version2 || version2.value === "1",
+            "SCHEMA_VERSION",
+            "Unsupported database version. Update Nexo."
+          );
+          this.db.prepare("INSERT OR IGNORE INTO meta VALUES(?,?)").run("schema", "1");
+          this.snapshots = new Snapshots(
+            this.artifact,
+            () => this.stageSnapshot(),
+            () => this.guardHistory(),
+            () => this.published()
+          );
+          if (!this.meta("generation")) this.put("generation", crypto5.randomUUID());
+          assert2(
+            !this.meta("projectId") || this.meta("projectId") === this.config.id,
+            "PROJECT_CHANGED",
+            "Local database belongs to a different project"
+          );
+          this.put("projectId", this.config.id);
+          assert2(
+            this.config.history || !this.meta("sqliteHistory"),
+            "HISTORY_FORMAT",
+            "Restore the SQLite history configuration or use a separate checkout for legacy branches."
+          );
+          if (this.config.history) {
+            this.restoreHistory(options.mergeCurrent, options.importing);
+            this.put("sqliteHistory", "1");
+          } else this.sync();
+          if (!this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")) {
+            const events = this.events(), frontier = new Set(events.map((e) => e.id));
+            for (const e of events) for (const p of e.parents) frontier.delete(p);
+            this.db.prepare("INSERT INTO meta VALUES(?,?)").run("frontier", JSON.stringify([...frontier].sort()));
+          }
+        } catch (e) {
+          try {
+            this.db?.close();
+          } finally {
+            this.releaseWriter();
+          }
+          throw e;
+        }
+      }
+      root;
+      db;
+      config;
+      dir;
+      eventsDir;
+      revision = 0;
+      durableRevision = 0;
+      changeFloor = 0;
+      changeLog = /* @__PURE__ */ new Map();
+      versions = /* @__PURE__ */ new Map();
+      transactionDepth = 0;
+      batching = false;
+      coordination;
+      onChange = (_durable) => {
+      };
+      snapshots;
+      releaseWriter;
+      closed = false;
+      directoryStamp = "";
+      files = /* @__PURE__ */ new Map();
+      publishedStamp = "";
+      stagedGeneration = "";
+      stagedIdentity = "";
+      // rename may already have completed on disk while its JS callback is queued.
+      // A rename can change ctime, but preserves the file ID, size and mtime.
+      fileIdentity(file2) {
+        const stat = fs9.lstatSync(file2, { bigint: true });
+        assert2(
+          stat.isFile() && !stat.isSymbolicLink(),
+          "INVALID_HISTORY",
+          "Expected a regular snapshot"
+        );
+        return [stat.dev, stat.ino, stat.size, stat.mtimeNs].join(":");
+      }
+      get artifact() {
+        return this.config.history === "sqlite-branch-v1" ? path7.join(this.dir, "project.sqlite") : path7.join(this.root, ".nexo", "project.sqlite");
+      }
+      meta(key) {
+        return this.db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
+      }
+      put(key, value) {
+        this.db.prepare("INSERT OR REPLACE INTO meta VALUES(?,?)").run(key, value);
+      }
+      guardHistory() {
+        const config2 = loadConfig(this.root);
+        assert2(
+          config2.id === this.config.id && config2.history === this.config.history,
+          "PROJECT_CHANGED",
+          "Project configuration changed. Restart the coordinator."
+        );
+        if (!this.config.history) return;
+        const current = fs9.existsSync(this.artifact) ? stamp(this.artifact) : "";
+        assert2(
+          current === this.publishedStamp || current !== "" && this.snapshots.busy && this.stagedIdentity !== "" && this.fileIdentity(this.artifact) === this.stagedIdentity,
+          "HISTORY_CHANGED",
+          "The versioned database changed outside Nexo. Stop and reconcile before resuming."
+        );
+      }
+      published() {
+        assert2(
+          this.fileIdentity(this.artifact) === this.stagedIdentity,
+          "HISTORY_CHANGED",
+          "Snapshot was replaced during publication"
+        );
+        this.stagedIdentity = "";
+        this.publishedStamp = stamp(this.artifact);
+        this.put("published", this.stagedGeneration);
+      }
+      restoreHistory(reconcile = false, importing = false) {
+        const published = this.meta("published"), generation = this.meta("generation");
+        if (!fs9.existsSync(this.artifact)) {
+          assert2(
+            this.config.history !== "sqlite-branch-v1" || importing,
+            "CHECKPOINT_REQUIRED",
+            "Run sync pull to restore the Nexo state branch before starting this checkout."
+          );
+          assert2(
+            !published,
+            "MISSING_HISTORY",
+            "Restore the missing project.sqlite before continuing."
+          );
+          return;
+        }
+        const history = readHistory(this.artifact, this.config.id);
+        this.publishedStamp = history.stamp;
+        if (history.generation === generation) {
+          this.put("published", history.generation);
+          this.snapshots.restored();
+          return;
+        }
+        if (history.generation === published) return;
+        assert2(
+          reconcile || !this.db.prepare("SELECT 1 FROM events LIMIT 1").get() || generation === published,
+          "HISTORY_DIVERGED",
+          "Local changes are pending. Restore the previous snapshot or merge histories offline."
+        );
+        if (reconcile) return;
+        this.transaction(() => {
+          this.replay(history.events);
+          this.db.exec("DELETE FROM resolutions");
+          for (const id2 of history.resolutions)
+            this.db.prepare("INSERT INTO resolutions VALUES(?)").run(id2);
+          this.put("generation", history.generation);
+          this.put("published", history.generation);
+        });
+        this.snapshots.restored();
+      }
+      close() {
+        if (!this.closed) {
+          this.snapshots.stop();
+          this.db.close();
+          this.closed = true;
+          this.releaseWriter();
+        }
+      }
+      get(id2) {
+        const r = this.db.prepare("SELECT * FROM entities WHERE id=?").get(id2);
+        return r ? parse3(r) : void 0;
+      }
+      deliveryTasks(id2) {
+        return this.db.prepare(
+          "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.deliveryId')=? ORDER BY id"
+        ).all(id2).map(parse3);
+      }
+      childrenOf(id2) {
+        return this.db.prepare(
+          "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.parentId')=? ORDER BY id"
+        ).all(id2).map(parse3);
+      }
+      all(kind) {
+        return (kind ? this.db.prepare("SELECT * FROM entities WHERE kind=? ORDER BY id").all(kind) : this.db.prepare("SELECT * FROM entities ORDER BY id").all()).map(parse3);
+      }
+      events() {
+        return this.db.prepare("SELECT event FROM events ORDER BY id").all().map((r) => JSON.parse(r.event));
+      }
+      conflicts() {
+        return this.db.prepare("SELECT * FROM conflicts WHERE event_id NOT IN (SELECT event_id FROM resolutions)").all();
+      }
+      transaction(fn) {
+        const depth = this.transactionDepth;
+        const nested = depth > 0;
+        const name = `nexo_${depth + 1}`;
+        this.db.exec(nested ? `SAVEPOINT ${name}` : "BEGIN IMMEDIATE");
+        this.transactionDepth = depth + 1;
+        try {
+          const value = fn();
+          this.db.exec(nested ? `RELEASE ${name}` : "COMMIT");
+          return value;
+        } catch (e) {
+          this.db.exec(nested ? `ROLLBACK TO ${name}` : "ROLLBACK");
+          if (nested) this.db.exec(`RELEASE ${name}`);
+          throw e;
+        } finally {
+          this.transactionDepth = depth;
+        }
+      }
+      changed(durable = true, touched) {
+        if (this.batching) return;
+        this.revision++;
+        if (durable) {
+          this.durableRevision++;
+          const current = touched ?? this.all();
+          const ids = new Set(current.map((e) => e.id));
+          if (!touched && [...this.versions.keys()].some((key) => !ids.has(key))) {
+            this.changeFloor = this.durableRevision;
+            this.changeLog.clear();
+            this.versions.clear();
+          }
+          for (const e of current) {
+            const stamp2 = crypto5.createHash("sha256").update(JSON.stringify([e.version, e.updatedAt, e.data])).digest("hex");
+            if (this.versions.get(e.id) !== stamp2) this.changeLog.set(e.id, this.durableRevision);
+            this.versions.set(e.id, stamp2);
+          }
+          if (this.changeLog.size > 1e4) {
+            this.changeFloor = this.durableRevision;
+            this.changeLog.clear();
+          }
+          this.snapshots.markDirty();
+        }
+        this.onChange(durable);
+      }
+      validate(command) {
+        const current = this.get(command.id);
+        assert2(
+          command.op === "create" ? !current : current,
+          "NOT_FOUND",
+          command.op === "create" ? "ID already exists" : "Entity not found"
+        );
+        assert2(
+          (current?.version ?? 0) === command.expectedVersion,
+          "VERSION_CONFLICT",
+          "Version changed. Read state and replan."
+        );
+        assert2(
+          !current || current.kind === command.kind,
+          "KIND_MISMATCH",
+          "Entity kind does not match"
+        );
+        const input2 = { ...current?.data ?? {}, ...command.data, id: command.id };
+        const data = schemaFor(command.kind).parse(input2);
+        if (current && command.kind !== "delivery") {
+          assert2(
+            data.deliveryId === current.data.deliveryId,
+            "IMMUTABLE_SCOPE",
+            "Do not move cards or teams between deliveries"
+          );
+        }
+        if (command.kind === "delivery") {
+          assert2(
+            current?.data.status !== "accepted",
+            "ACCEPTED_DELIVERY",
+            "Accepted deliveries are immutable. Create a new delivery."
+          );
+          assert2(
+            command.op === "accept" || data.status !== "accepted",
+            "ACCEPT_REQUIRED",
+            "Use accept to accept the delivery"
+          );
+          if (data.revisionOf) {
+            const previous = this.get(data.revisionOf);
+            assert2(
+              previous?.kind === "delivery",
+              "INVALID_REVISION",
+              "Previous delivery does not exist"
+            );
+          }
+          const tasks = current ? this.deliveryTasks(data.id) : [];
+          for (const t of tasks)
+            assert2(
+              data.workflow.some((s) => s.id === t.data.stageId),
+              "STAGE_IN_USE",
+              "A stage in use cannot be removed"
+            );
+          if (current) {
+            for (const t of tasks) {
+              const old = current.data.workflow.find((s) => s.id === t.data.stageId);
+              const next = data.workflow.find((s) => s.id === t.data.stageId);
+              assert2(
+                old?.phase === next?.phase,
+                "STAGE_IN_USE",
+                "Do not change the meaning of a stage in use; create another stage"
+              );
+            }
+          }
+          if (command.op === "accept") {
+            assert2(
+              tasks.length && tasks.every(
+                (t) => data.workflow.find((s) => s.id === t.data.stageId)?.phase === "done"
+              ),
+              "INCOMPLETE_DELIVERY",
+              "All cards must be completed"
+            );
+            assert2(data.result?.trim(), "RESULT_REQUIRED", "Record the delivery result");
+            assert2(
+              !this.agents().some((a) => tasks.some((t) => t.id === a.taskId) && a.state === "working"),
+              "ACTIVE_AGENTS",
+              "Release the agents before accepting"
+            );
+            data.status = "accepted";
+          }
+        } else {
+          const delivery = this.get(data.deliveryId);
+          assert2(delivery?.kind === "delivery", "INVALID_DELIVERY", "Delivery not found");
+          assert2(
+            delivery.data.status !== "accepted",
+            "ACCEPTED_DELIVERY",
+            "Accepted deliveries are immutable"
+          );
+          assert2(command.op !== "accept", "INVALID_OPERATION", "Use update for cards and teams");
+          if (command.kind === "task") {
+            assert2(
+              delivery.data.workflow.some((s) => s.id === data.stageId),
+              "INVALID_STAGE",
+              "Stage does not exist in the delivery"
+            );
+            if (data.teamId) {
+              const team = this.get(data.teamId);
+              assert2(
+                team?.kind === "team" && team.data.deliveryId === data.deliveryId,
+                "INVALID_TEAM",
+                "Team does not belong to the delivery"
+              );
+            }
+            if (data.parentId) {
+              const parent = this.get(data.parentId);
+              assert2(
+                parent?.kind === "task" && parent.data.deliveryId === data.deliveryId,
+                "INVALID_PARENT",
+                "Parent card does not belong to the delivery"
+              );
+              assert2(
+                this.get(parent.data.deliveryId)?.data.workflow.find(
+                  (s) => s.id === parent.data.stageId
+                )?.phase !== "done",
+                "PARENT_DONE",
+                "Reopen the parent before changing its composition"
+              );
+            }
+            assert2(
+              new Set(data.dependencies).size === data.dependencies.length,
+              "DUPLICATE_DEPENDENCY",
+              "Duplicate dependencies"
+            );
+            for (const dep of data.dependencies)
+              assert2(this.get(dep)?.kind === "task", "INVALID_DEPENDENCY", "Dependency does not exist");
+            const tasks = /* @__PURE__ */ new Map([[data.id, data]]);
+            const taskData = (id2) => {
+              if (!tasks.has(id2)) tasks.set(id2, this.get(id2)?.data);
+              return tasks.get(id2);
+            };
+            const childData = (id2) => {
+              const list = this.db.prepare(
+                "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.parentId')=?"
+              ).all(id2).map(parse3).filter((t) => t.id !== data.id).map((t) => t.data);
+              if (data.parentId === id2) list.push(data);
+              return list;
+            };
+            const graphChanged = current ? current.data.parentId !== data.parentId || JSON.stringify(current.data.dependencies) !== JSON.stringify(data.dependencies) : !!data.parentId;
+            if (graphChanged) {
+              assertAcyclic(
+                data.id,
+                (node2) => taskData(node2)?.parentId ? [taskData(node2).parentId] : [],
+                "Cycle in hierarchy or dependencies"
+              );
+              assertAcyclic(
+                data.id,
+                (node2) => taskData(node2)?.dependencies ?? [],
+                "Cycle in hierarchy or dependencies"
+              );
+              assertAcyclic(
+                data.id,
+                (node2) => [
+                  ...taskData(node2)?.dependencies ?? [],
+                  ...childData(node2).map((t) => t.id)
+                ],
+                "Dependency blocks its own hierarchy"
+              );
+            }
+            const isDone = (t) => {
+              const d = this.get(t.deliveryId);
+              return d?.data.workflow.find((s) => s.id === t.stageId)?.phase === "done";
+            };
+            const phase = delivery.data.workflow.find((s) => s.id === data.stageId).phase;
+            if (phase === "done" || phase === "active") {
+              assert2(
+                !data.blocker,
+                "BLOCKED",
+                "Resolve the blocker before starting or completing work"
+              );
+              assert2(
+                data.dependencies.every((dep) => isDone(taskData(dep))),
+                "DEPENDENCIES_PENDING",
+                "Dependencies must be completed"
+              );
+            }
+            if (phase === "done") {
+              assert2(!data.waiting, "WAITING", "Resolve the waiting reason before completion");
+              assert2(
+                childData(data.id).every(isDone),
+                "CHILDREN_PENDING",
+                "Subtasks must be completed"
+              );
+              assert2(
+                data.result.trim() && data.evidence.length,
+                "EVIDENCE_REQUIRED",
+                "Completion requires a result and evidence"
+              );
+              const gates = delivery.data.workflow.filter((s) => s.gate);
+              if (gates.length && data.workType !== "research")
+                assert2(
+                  data.evidence.some((e) => e.commit),
+                  "COMMIT_REQUIRED",
+                  "A gated delivery requires evidence linked to the validated commit"
+                );
+            }
+            if (current && isDone(current.data) && phase !== "done") {
+              assert2(
+                !this.all("task").map((t) => t.id === data.id ? data : t.data).some(
+                  (t) => isDone(t) && (t.dependencies.includes(data.id) || t.id === data.parentId)
+                ),
+                "COMPLETED_DEPENDENT",
+                "Reopen completed dependents before this card"
+              );
+            }
+          }
+        }
+        return {
+          kind: command.kind,
+          id: data.id,
+          version: (current?.version ?? 0) + 1,
+          data,
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        };
+      }
+      apply(event) {
+        const entity = this.validate(event.command);
+        entity.updatedAt = event.at;
+        this.db.prepare(
+          "INSERT INTO entities VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET version=excluded.version,data=excluded.data,updated_at=excluded.updated_at"
+        ).run(entity.kind, entity.id, entity.version, JSON.stringify(entity.data), event.at);
+        const rowid = this.db.prepare("SELECT rowid FROM entities WHERE id=?").get(entity.id).rowid;
+        this.db.prepare("DELETE FROM search WHERE rowid=?").run(rowid);
+        this.db.prepare("INSERT INTO search(rowid,id,title,description) VALUES(?,?,?,?)").run(rowid, entity.id, entity.data.title, entity.data.description);
+        return entity;
+      }
+      execute(raw) {
+        const command = commandSchema.parse(raw);
+        if (!this.batching) this.sync(false);
+        assert2(
+          !this.conflicts().length,
+          "MERGE_CONFLICT",
+          "Divergent events require resolution. Run doctor."
+        );
+        const duplicate = this.db.prepare("SELECT event FROM events WHERE command_id=?").get(command.commandId);
+        if (duplicate) {
+          const original = JSON.parse(duplicate.event);
+          const { leaseToken: _, ...clean } = command;
+          assert2(
+            JSON.stringify(original.command) === JSON.stringify(clean),
+            "IDEMPOTENCY_MISMATCH",
+            "commandId reused with different content"
+          );
+          if (!this.batching) this.exportEvents();
+          return { entity: this.get(command.id), eventId: original.id, duplicate: true };
+        }
+        if (command.kind === "task" && Array.isArray(command.data.evidence)) {
+          const fields = /* @__PURE__ */ new Set([
+            "label",
+            "url",
+            "commit",
+            "repoId",
+            "checkId",
+            "runId",
+            "fingerprint",
+            "status",
+            "scope",
+            "artifact"
+          ]);
+          for (const evidence of command.data.evidence)
+            if (evidence && typeof evidence === "object")
+              assert2(
+                Object.keys(evidence).every((key) => fields.has(key)),
+                "INVALID_EVIDENCE_FIELDS",
+                "Evidence contains unsupported fields; keep lease credentials only in runtime context",
+                400
+              );
+        }
+        const result = this.transaction(() => {
+          const claims = this.agents().filter(
+            (a) => a.taskId === command.id && a.role === "executor" && a.state === "working"
+          );
+          if (command.kind === "task" && claims.length)
+            assert2(
+              command.leaseToken === claims[0].token,
+              "LEASE_REQUIRED",
+              "An active card requires its current lease"
+            );
+          if (command.leaseToken)
+            assert2(
+              this.agents().some(
+                (a) => a.token === command.leaseToken && a.taskId === command.id && a.state === "working"
+              ),
+              "STALE_LEASE",
+              "Lease expired or replaced"
+            );
+          if (command.kind === "task") {
+            const current = this.get(command.id);
+            const d = current ? this.get(current.data.deliveryId) : void 0;
+            if (d?.data.workflow.find((s) => s.id === command.data.stageId)?.phase === "done")
+              assert2(
+                !this.agents().some(
+                  (a) => a.taskId === command.id && a.state === "working" && a.token !== command.leaseToken
+                ),
+                "ACTIVE_COLLABORATORS",
+                "Wait for collaborators to release the card"
+              );
+          }
+          if (command.kind === "task" && this.db.prepare("SELECT value FROM fences WHERE task_id=?").get(command.id)) {
+            const task = this.get(command.id);
+            const delivery = task ? this.get(task.data.deliveryId) : void 0;
+            if (delivery?.data.workflow.find((s) => s.id === command.data.stageId)?.phase === "done")
+              assert2(
+                command.leaseToken,
+                "LEASE_REQUIRED",
+                "A previously claimed card requires a valid lease for completion"
+              );
+          }
+          const { leaseToken: _, ...clean } = command;
+          if (command.kind === "task") {
+            const next = this.validate(command);
+            if (this.coordination.phase(next) === "done")
+              this.coordination.verifyCompletion(next, command);
+          }
+          if (command.kind === "delivery" && command.op === "accept")
+            for (const task of this.deliveryTasks(command.id))
+              this.coordination.verifyCompletion(task, command);
+          const parents = JSON.parse(
+            String(
+              this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")?.value ?? "[]"
+            )
+          );
+          const body = {
+            schema: 1,
+            projectId: this.config.id,
+            id: crypto5.randomUUID(),
+            parents,
+            at: (/* @__PURE__ */ new Date()).toISOString(),
+            command: clean
+          };
+          const event = { ...body, hash: hash2(body) };
+          const entity = this.apply(event);
+          this.put("generation", crypto5.randomUUID());
+          this.db.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,?)").run(event.id, command.commandId, JSON.stringify(event), this.config.history ? 1 : 0);
+          this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([event.id]));
+          if (command.kind === "task") {
+            const d = this.get(entity.data.deliveryId);
+            if (d?.data.workflow.find((s) => s.id === entity.data.stageId)?.phase === "done")
+              for (const a of this.agents().filter((a2) => a2.taskId === command.id)) {
+                this.coordination.finish(a, "completed");
+                this.db.prepare("DELETE FROM agents WHERE token=?").run(a.token);
+              }
+          }
+          return { entity, eventId: event.id, duplicate: false };
+        });
+        this.changed(true, [result.entity]);
+        if (!this.batching) this.exportEvents();
+        return result;
+      }
+      executeBatch(commands, preview = true) {
+        this.sync(false);
+        assert2(!this.batching, "BATCH_ACTIVE", "Nested batches are not supported");
+        const rollback = new Error("preview");
+        let results = [];
+        this.batching = true;
+        try {
+          this.transaction(() => {
+            results = commands.map((command) => this.execute(command));
+            if (preview) throw rollback;
+          });
+        } catch (error62) {
+          if (error62 !== rollback) throw error62;
+        } finally {
+          this.batching = false;
+        }
+        if (!preview) {
+          this.changed(
+            true,
+            results.map((r) => r.entity)
+          );
+          this.exportEvents();
+        }
+        return results;
+      }
+      exportEvents() {
+        if (this.config.history) return;
+        const pending = this.db.prepare("SELECT event FROM events WHERE exported=0 ORDER BY rowid").all().map((row) => JSON.parse(String(row.event)));
+        if (!pending.length) return;
+        for (const event of pending) {
+          const file2 = path7.join(this.eventsDir, event.id + ".json");
+          if (!fs9.existsSync(file2)) atomicWrite(file2, JSON.stringify(event, null, 2) + "\n");
+          else
+            assert2(
+              looseEvent(file2, this.config.id).hash === event.hash,
+              "EVENT_CHANGED",
+              "Outbox disagrees with history"
+            );
+          this.files.set(path7.basename(file2), stamp(file2));
+        }
+        this.db.exec("UPDATE events SET exported=1 WHERE exported=0");
+        this.directoryStamp = String(fs9.statSync(this.eventsDir).mtimeMs);
+      }
+      requireIdle() {
+        assert2(
+          !this.agents().some((a) => a.state === "working"),
+          "ACTIVE_LEASES",
+          "Finish active assignments first"
+        );
+      }
+      async migrateHistory() {
+        this.requireIdle();
+        this.sync();
+        this.readResolutions();
+        assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve history conflicts first");
+        await this.snapshot();
+        const saved = readHistory(this.artifact, this.config.id);
+        const events = this.events();
+        assert2(
+          saved.events.size === events.length && events.every((e) => e.hash === saved.events.get(e.id)?.hash),
+          "INVALID_HISTORY",
+          "Migration verification failed"
+        );
+        if (!this.config.history) {
+          this.config = { ...this.config, history: "sqlite-v1" };
+          atomicWrite(
+            path7.join(this.root, ".nexo", "project.json"),
+            JSON.stringify(this.config, null, 2) + "\n"
+          );
+        }
+        this.put("sqliteHistory", "1");
+        let removed = 0;
+        if (fs9.existsSync(this.eventsDir)) {
+          safeEventsDir(this.root);
+          for (const name of fs9.readdirSync(this.eventsDir).filter((n) => loose.test(n))) {
+            const file3 = path7.join(this.eventsDir, name);
+            const e = looseEvent(file3, this.config.id);
+            assert2(
+              saved.events.get(e.id)?.hash === e.hash,
+              "EVENT_CHANGED",
+              "History changed during migration"
+            );
+            fs9.unlinkSync(file3);
+            removed++;
+          }
+        }
+        const file2 = path7.join(this.root, ".nexo", "resolutions.json");
+        if (fs9.existsSync(file2)) {
+          stamp(file2);
+          const ids = JSON.parse(fs9.readFileSync(file2, "utf8"));
+          if (Array.isArray(ids) && JSON.stringify(ids.sort()) === JSON.stringify(saved.resolutions))
+            fs9.unlinkSync(file2);
+        }
+        return { events: events.length, removed, history: this.config.history };
+      }
+      async mergeHistory(file2) {
+        this.requireIdle();
+        assert2(this.config.history, "HISTORY_FORMAT", "Migrate to SQLite history first");
+        this.guardHistory();
+        const other = readHistory(file2, this.config.id);
+        const known = new Map(this.events().map((e) => [e.id, e]));
+        for (const [id2, e] of other.events) {
+          assert2(
+            !known.has(id2) || known.get(id2).hash === e.hash,
+            "EVENT_CHANGED",
+            "An immutable event was changed"
+          );
+          known.set(id2, e);
+        }
+        this.transaction(() => {
+          this.replay(known);
+          for (const id2 of other.resolutions)
+            this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+        });
+        this.changed();
+        await this.snapshot();
+        return { events: known.size, conflicts: this.conflicts() };
+      }
+      historyChanged(name) {
+        if (!name) return true;
+        if (!loose.test(name)) return false;
+        try {
+          return this.files.get(name) !== stamp(path7.join(this.eventsDir, name));
+        } catch {
+          return true;
+        }
+      }
+      sync(force = true) {
+        if (this.config.history) {
+          this.guardHistory();
+          return false;
+        }
+        this.exportEvents();
+        const directoryStamp = String(fs9.statSync(this.eventsDir).mtimeMs);
+        if (!force && directoryStamp === this.directoryStamp) return false;
+        const names = fs9.readdirSync(this.eventsDir).filter((n) => loose.test(n));
+        const files = new Map(names.map((name) => [name, stamp(path7.join(this.eventsDir, name))]));
+        if (this.directoryStamp && files.size === this.files.size && names.every((n) => files.get(n) === this.files.get(n))) {
+          this.directoryStamp = directoryStamp;
+          return false;
+        }
+        const existing = new Map(this.events().map((e) => [e.id, e]));
+        const known = /* @__PURE__ */ new Map();
+        let dirty = false;
+        for (const name of names) {
+          const event = looseEvent(path7.join(this.eventsDir, name), this.config.id);
+          const prior = existing.get(event.id);
+          assert2(
+            !prior || prior.hash === event.hash,
+            "EVENT_CHANGED",
+            "An immutable event was changed"
+          );
+          if (!prior) dirty = true;
+          known.set(event.id, event);
+        }
+        if (known.size !== existing.size) dirty = true;
+        if (dirty) {
+          this.replay(known);
+          this.changed();
+        }
+        this.files = files;
+        this.directoryStamp = directoryStamp;
+        return dirty;
+      }
+      replay(known) {
+        const children = /* @__PURE__ */ new Map(), missing = /* @__PURE__ */ new Map();
+        const ordered = [];
+        let ready = [];
+        for (const event of known.values()) {
+          if (!event.parents.length) ready.push(event);
+          missing.set(event.id, event.parents.length);
+          for (const parent of event.parents) {
+            if (!children.has(parent)) children.set(parent, []);
+            children.get(parent).push(event);
+          }
+        }
+        while (ready.length) {
+          const next = [];
+          for (const event of ready.sort((a, b) => a.id.localeCompare(b.id))) {
+            ordered.push(event);
+            for (const child of children.get(event.id) ?? []) {
+              const count = missing.get(child.id) - 1;
+              missing.set(child.id, count);
+              if (!count) next.push(child);
+            }
+          }
+          ready = next;
+        }
+        assert2(
+          ordered.length === known.size,
+          "MISSING_EVENTS",
+          "Missing parent events or a cycle. Restore the files before continuing."
+        );
+        this.transaction(() => {
+          this.db.exec(
+            "DELETE FROM agents;DELETE FROM entities;DELETE FROM search;DELETE FROM events;DELETE FROM conflicts;"
+          );
+          this.put("generation", crypto5.randomUUID());
+          const failed = /* @__PURE__ */ new Set(), commands = /* @__PURE__ */ new Map();
+          for (const event of ordered) {
+            try {
+              assert2(
+                !event.parents.some((id2) => failed.has(id2)),
+                "CAUSAL_CONFLICT",
+                "Event depends on a conflicting change"
+              );
+              const serialized = JSON.stringify(event.command), previous = commands.get(event.command.commandId);
+              assert2(
+                previous === void 0 || previous === serialized,
+                "IDEMPOTENCY_MISMATCH",
+                "commandId repeated with different content"
+              );
+              if (previous === void 0) {
+                this.apply(event);
+                commands.set(event.command.commandId, serialized);
+              }
+            } catch (e) {
+              failed.add(event.id);
+              this.db.prepare("INSERT INTO conflicts VALUES(?,?)").run(event.id, e instanceof Error ? e.message : String(e));
+            }
+            this.db.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,1)").run(event.id, event.command.commandId, JSON.stringify(event));
+          }
+          this.db.exec("DELETE FROM agents;");
+          const frontier = new Set(ordered.map((e) => e.id));
+          for (const e of ordered) for (const p of e.parents) frontier.delete(p);
+          this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([...frontier].sort()));
+        });
+      }
+      resolve(eventIds) {
+        const file2 = path7.join(this.root, ".nexo", "resolutions.json");
+        const previous = !this.config.history && fs9.existsSync(file2) ? JSON.parse(fs9.readFileSync(file2, "utf8")) : [];
+        const valid = new Set(
+          this.db.prepare("SELECT event_id FROM conflicts").all().map((r) => r.event_id)
+        );
+        assert2(
+          eventIds.every((id2) => valid.has(id2)),
+          "INVALID_RESOLUTION",
+          "Event is not in conflict"
+        );
+        if (this.config.history) {
+          this.guardHistory();
+          this.transaction(() => {
+            for (const id2 of eventIds)
+              this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+            this.put("generation", crypto5.randomUUID());
+          });
+          this.changed();
+          return;
+        }
+        atomicWrite(
+          file2,
+          JSON.stringify([.../* @__PURE__ */ new Set([...previous, ...eventIds])].sort(), null, 2) + "\n"
+        );
+        this.readResolutions();
+      }
+      readResolutions() {
+        if (this.config.history) return;
+        const file2 = path7.join(this.root, ".nexo", "resolutions.json");
+        if (fs9.existsSync(file2)) {
+          const ids = JSON.parse(fs9.readFileSync(file2, "utf8"));
+          assert2(
+            Array.isArray(ids) && ids.every((id2) => typeof id2 === "string" && /^[0-9a-f-]{36}$/.test(id2)),
+            "INVALID_RESOLUTION",
+            "Invalid resolutions"
+          );
+          const previous = this.db.prepare("SELECT event_id FROM resolutions ORDER BY event_id").all().map((r) => r.event_id);
+          const next = [...new Set(ids)].sort();
+          if (JSON.stringify(previous) === JSON.stringify(next)) return;
+          this.transaction(() => {
+            this.db.exec("DELETE FROM resolutions");
+            for (const id2 of ids)
+              this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+          });
+          this.changed();
+        }
+      }
+      checkpointGeneration() {
+        return String(this.meta("published") ?? "");
+      }
+      snapshot() {
+        return this.snapshots.flush();
+      }
+      async stageSnapshot() {
+        this.stagedIdentity = "";
+        this.guardHistory();
+        this.exportEvents();
+        const temp = path7.join(this.dir, "snapshot-v2-" + crypto5.randomUUID() + ".sqlite");
+        try {
+          await new Promise((resolve, reject) => {
+            const worker = new Worker(new URL("./snapshot-worker.mjs", import.meta.url), {
+              execArgv: [],
+              workerData: {
+                file: path7.join(this.dir, "state.sqlite"),
+                temp,
+                schema,
+                project: this.config.id
+              }
+            });
+            worker.once("message", (value) => {
+              this.stagedGeneration = value;
+            });
+            worker.once("error", reject);
+            worker.once(
+              "exit",
+              (code) => code === 0 ? resolve() : reject(new Error("Snapshot worker exited with code " + code))
+            );
+          });
+          this.stagedIdentity = this.fileIdentity(temp);
+          return temp;
+        } catch (error62) {
+          await fs9.promises.rm(temp, { force: true }).catch(() => {
+          });
+          throw error62;
+        }
+      }
+      agents() {
+        const now = Date.now();
+        return this.db.prepare("SELECT data,token,fence,expires_at FROM agents ORDER BY agent_id").all().map((r) => ({
+          ...JSON.parse(r.data),
+          token: r.token,
+          fence: r.fence,
+          expiresAt: r.expires_at,
+          state: Number(r.expires_at) > now ? "working" : "lost_contact"
+        }));
+      }
+      quick(raw) {
+        const input2 = quickSchema.parse(raw);
+        assert2(
+          this.coordination.config().quickWork,
+          "TRACKING_REQUIRED",
+          "This project requires a tracked task"
+        );
+        const claim2 = claimSchema.parse({ ...input2, taskId: "quick" });
+        claim2.taskId = "@quick:" + claim2.agentId;
+        return this.acquire(claim2, true);
+      }
+      claim(raw) {
+        return this.acquire(claimSchema.parse(raw), false);
+      }
+      acquire(claim2, quick) {
+        claim2.scopes = [...new Set(claim2.scopes.map(normalizeScope))].sort();
+        if (quick)
+          assert2(
+            claim2.scopes.every(
+              (s) => s !== "." && s.length > 0 && !s.split("/").some((p) => !p || p === ".")
+            ),
+            "INVALID_SCOPE",
+            "Quick work requires explicit narrow paths"
+          );
+        this.sync(false);
+        assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve conflicts before starting work");
+        const existing = this.agents().find(
+          (a) => a.agentId === claim2.agentId && a.state === "working"
+        );
+        if (existing) {
+          const resources = [
+            .../* @__PURE__ */ new Set([...this.get(claim2.taskId)?.data.resources ?? [], ...claim2.resources])
+          ].sort();
+          const same = existing.taskId === claim2.taskId && existing.sessionId === claim2.sessionId && existing.role === claim2.role && existing.teamId === claim2.teamId && existing.workspaceId === claim2.workspaceId && JSON.stringify([...existing.scopes].sort()) === JSON.stringify(claim2.scopes) && JSON.stringify([...existing.resources ?? []].sort()) === JSON.stringify(resources) && (!claim2.executionId || claim2.executionId === existing.executionId);
+          if (same) return { ...existing, duplicate: true };
+          throw new NexoError(
+            "AGENT_ACTIVE",
+            "Agent owns another execution or scope; recover its assignment, checkpoint and release before switching.",
+            409,
+            {
+              taskId: existing.taskId,
+              executionId: existing.executionId,
+              expiresAt: existing.expiresAt,
+              fence: existing.fence
+            }
+          );
+        }
+        const agent = this.transaction(() => {
+          const task = this.get(claim2.taskId);
+          if (!quick) {
+            assert2(task?.kind === "task", "INVALID_TASK", "Card not found");
+            const delivery = this.get(task.data.deliveryId);
+            assert2(delivery.data.status !== "accepted", "ACCEPTED_DELIVERY", "Accepted delivery");
+            assert2(!task.data.blocker, "BLOCKED", "Card blocked");
+            assert2(
+              task.data.dependencies.every((id2) => {
+                const d = this.get(id2);
+                return this.get(d.data.deliveryId)?.data.workflow.find((s) => s.id === d.data.stageId)?.phase === "done";
+              }),
+              "DEPENDENCIES_PENDING",
+              "Pending dependencies"
+            );
+            assert2(
+              delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase !== "done",
+              "ALREADY_DONE",
+              "Card completed"
+            );
+            assert2(
+              !this.agents().some((a) => a.agentId === claim2.agentId && a.state === "working"),
+              "AGENT_ACTIVE",
+              "Agent already registered; use heartbeat"
+            );
+          }
+          const active = this.agents().filter((a) => a.state === "working");
+          this.coordination.validateClaim(claim2, quick);
+          assert2(active.length < this.config.maxAgents, "CAPACITY", "Project capacity reached");
+          if (claim2.teamId && task) {
+            const team = this.get(claim2.teamId);
+            assert2(
+              team?.kind === "team" && team.data.deliveryId === task.data.deliveryId,
+              "INVALID_TEAM",
+              "Invalid team"
+            );
+            assert2(
+              !task.data.teamId || task.data.teamId === claim2.teamId,
+              "INVALID_TEAM",
+              "Team is not responsible for this card"
+            );
+            assert2(
+              active.filter((a) => a.teamId === claim2.teamId).length < team.data.maxAgents,
+              "CAPACITY",
+              "Team capacity reached"
+            );
+            const teams = new Set(
+              active.filter((a) => this.get(a.taskId)?.data.deliveryId === task.data.deliveryId).map((a) => a.teamId).filter(Boolean)
+            );
+            teams.add(claim2.teamId);
+            assert2(
+              teams.size <= this.config.maxTeamsPerDelivery,
+              "CAPACITY",
+              "Parallel team limit reached"
+            );
+          }
+          assert2(
+            claim2.role !== "executor" || !active.some((a) => a.taskId === claim2.taskId && a.role === "executor"),
+            "TASK_CLAIMED",
+            "Another executor already owns this card"
+          );
+          const scopes = claim2.scopes.map(normalizeScope);
+          claim2.scopes = scopes;
+          if (claim2.role !== "reviewer")
+            for (const a of active.filter(
+              (a2) => a2.role !== "reviewer" && (a2.workspaceId ? this.coordination.workspace(a2.workspaceId)?.path : this.root) === (claim2.workspaceId ? this.coordination.workspace(claim2.workspaceId)?.path : this.root)
+            ))
+              assert2(
+                !scopes.some((s) => a.scopes.some((t) => overlap(s, t))),
+                "SCOPE_CONFLICT",
+                "Write scope owned by " + a.name
+              );
+          const fence = Number(
+            this.db.prepare("SELECT value FROM fences WHERE task_id=?").get(claim2.taskId)?.value ?? 0
+          ) + 1;
+          this.db.prepare(
+            "INSERT INTO fences VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET value=excluded.value"
+          ).run(claim2.taskId, fence);
+          const agent2 = {
+            ...claim2,
+            executionId: claim2.executionId ?? crypto5.randomUUID(),
+            token: crypto5.randomBytes(32).toString("base64url"),
+            fence,
+            startedAt: Date.now(),
+            expiresAt: Date.now() + claim2.ttlSeconds * 1e3,
+            state: "working"
+          };
+          const previous = this.agents().find((a) => a.agentId === agent2.agentId);
+          if (previous) this.coordination.finish(previous);
+          this.db.prepare("INSERT OR REPLACE INTO agents VALUES(?,?,?,?,?,?)").run(
+            agent2.agentId,
+            agent2.taskId,
+            agent2.token,
+            fence,
+            JSON.stringify(agent2),
+            agent2.expiresAt
+          );
+          if (!quick) this.coordination.begin(agent2);
+          return agent2;
+        });
+        if (quick) {
+          this.changed(false);
+          return agent;
+        }
+        try {
+          const task = this.get(claim2.taskId), delivery = this.get(task.data.deliveryId);
+          if (delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase === "queued") {
+            const active = (claim2.role === "reviewer" ? delivery.data.workflow.find((s) => s.phase === "review") : void 0) ?? delivery.data.workflow.find((s) => s.phase === "active");
+            if (active)
+              this.execute({
+                commandId: crypto5.randomUUID(),
+                actor: claim2.agentId,
+                op: "update",
+                kind: "task",
+                id: task.id,
+                expectedVersion: task.version,
+                data: { stageId: active.id },
+                leaseToken: agent.token
+              });
+          }
+          if (delivery.data.status === "planned")
+            this.execute({
+              commandId: crypto5.randomUUID(),
+              actor: claim2.agentId,
+              op: "update",
+              kind: "delivery",
+              id: delivery.id,
+              expectedVersion: delivery.version,
+              data: { status: "active" }
+            });
+        } catch (e) {
+          this.release(agent.token);
+          throw e;
+        }
+        this.changed(false);
+        return agent;
+      }
+      heartbeat(token, activity) {
+        return this.transaction(() => {
+          const agent = this.agents().find((a) => a.token === token);
+          assert2(agent?.state === "working", "STALE_LEASE", "Lease expired or replaced");
+          if (activity) agent.activity = activity.slice(0, 500);
+          agent.expiresAt = Date.now() + agent.ttlSeconds * 1e3;
+          this.db.prepare("UPDATE agents SET data=?,expires_at=? WHERE token=?").run(JSON.stringify(agent), agent.expiresAt, token);
+          this.changed(false);
+          return agent;
+        });
+      }
+      release(token) {
+        const agent = this.agents().find((a) => a.token === token);
+        if (agent) this.coordination.finish(agent);
+        this.db.prepare("DELETE FROM agents WHERE token=?").run(token);
+        this.changed(false);
+        return { released: true };
+      }
+      releaseSession(sessionId) {
+        for (const a of this.agents()) if (a.sessionId === sessionId) this.release(a.token);
+      }
+      state() {
+        this.readResolutions();
+        return {
+          schemaVersion: 1,
+          project: this.config,
+          revision: this.revision,
+          entities: this.all(),
+          agents: this.agents().map(({ token, ...a }) => a),
+          conflicts: this.conflicts(),
+          eventCount: Number(this.db.prepare("SELECT COUNT(*) n FROM events").get()?.n ?? 0)
+        };
+      }
+      search(query) {
+        assert2(query.length <= 200, "INVALID_SEARCH", "Search query is too long", 400);
+        const words = query.match(/[\p{L}\p{N}_-]+/gu) ?? [];
+        if (!words.length) return [];
+        const q = words.map((w) => '"' + w + '"*').join(" AND ");
+        return this.db.prepare("SELECT id FROM search WHERE search MATCH ? ORDER BY rank LIMIT 50").all(q).map((r) => this.get(r.id));
+      }
+    };
+  }
+});
+
+// src/checkpoints.ts
+var checkpoints_exports = {};
+__export(checkpoints_exports, {
+  Checkpoints: () => Checkpoints,
+  syncCommand: () => syncCommand
+});
+import { execFile as execFile2 } from "node:child_process";
 import fs10 from "node:fs";
+import path8 from "node:path";
+import crypto6 from "node:crypto";
+function git(root, args, input2) {
+  return new Promise((resolve, reject) => {
+    const child = execFile2(
+      "git",
+      ["-C", root, "--no-replace-objects", ...args],
+      {
+        windowsHide: true,
+        timeout: 45e3,
+        maxBuffer: 96 * 1024 * 1024,
+        encoding: "buffer",
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "Never" }
+      },
+      (error62, out) => error62 ? reject(
+        new NexoError(
+          "GIT_SYNC_FAILED",
+          "Git " + args[0] + " failed. Check origin, credentials and connectivity. Local work is safe."
+        )
+      ) : resolve(out)
+    );
+    child.stdin?.on("error", () => {
+    });
+    child.stdin?.end(input2);
+  });
+}
+async function text2(root, args, input2) {
+  return (await git(root, args, input2)).toString().trim();
+}
+async function origin(root) {
+  const url2 = await text2(root, ["remote", "get-url", "--push", "--all", "origin"]);
+  const fetch2 = await text2(root, ["remote", "get-url", "origin"]);
+  assert2(
+    url2 && url2 === fetch2 && !/[\r\n]/.test(url2) && !url2.startsWith("-"),
+    "REMOTE_CONFIG",
+    "Use one matching fetch and push URL for origin."
+  );
+  return digest2(url2);
+}
+async function remoteTip(root) {
+  const line = await text2(root, ["ls-remote", "--refs", "origin", branch]);
+  if (!line) return "";
+  const id2 = line.split("	")[0];
+  assert2(
+    oid.test(id2) && line === id2 + "	" + branch,
+    "REMOTE_REF",
+    "Unexpected state branch response"
+  );
+  return id2;
+}
+function bindingFile(store) {
+  const dir = gitDirectory(store.root);
+  assert2(dir, "GIT_REQUIRED", "Open a Git checkout to use state checkpoints");
+  return path8.join(dir, "nexo-sync-" + store.config.id + ".json");
+}
+function binding(store) {
+  const file2 = bindingFile(store);
+  if (!fs10.existsSync(file2)) return;
+  stamp(file2);
+  const b = JSON.parse(fs10.readFileSync(file2, "utf8"));
+  assert2(
+    b.project === store.config.id && oid.test(b.tip) && typeof b.remote === "string" && typeof b.automatic === "boolean",
+    "SYNC_BINDING",
+    "Invalid private sync settings"
+  );
+  return b;
+}
+function save(store, b) {
+  atomicWrite(bindingFile(store), JSON.stringify(b));
+}
+function sameRemote(previous, remote) {
+  assert2(
+    !previous || previous.remote === remote,
+    "REMOTE_CHANGED",
+    "Origin changed. Review it and disable sync before changing publisher."
+  );
+}
+async function fetchFile(store, tip) {
+  const root = store.root;
+  assert2(tip, "NO_CHECKPOINT", "No nexo/state checkpoint exists on origin.");
+  await git(root, [
+    "fetch",
+    "--no-tags",
+    "--no-recurse-submodules",
+    "--no-write-fetch-head",
+    "origin",
+    branch
+  ]);
+  const tree = await text2(root, ["ls-tree", tip]);
+  const blob = tree.match(/^100644 blob ([0-9a-f]+)\tproject\.sqlite$/)?.[1];
+  assert2(
+    blob && oid.test(blob),
+    "INVALID_CHECKPOINT",
+    "Expected a dedicated branch containing only project.sqlite"
+  );
+  const size = Number(await text2(root, ["cat-file", "-s", blob]));
+  assert2(size > 0 && size <= 96 * 1024 * 1024, "SYNC_SIZE", "Checkpoint exceeds 96 MiB");
+  const file2 = path8.join(store.dir, "incoming-" + crypto6.randomUUID() + ".sqlite");
+  try {
+    const data = await git(root, ["cat-file", "blob", blob]);
+    assert2(data.length === size, "INVALID_CHECKPOINT", "Incomplete checkpoint");
+    atomicWrite(file2, data);
+    readHistory(file2, store.config.id);
+    return file2;
+  } catch (error62) {
+    fs10.rmSync(file2, { force: true });
+    throw error62;
+  }
+}
+async function publish(store, prior, automatic) {
+  assert2(
+    !store.conflicts().length,
+    "MERGE_CONFLICT",
+    "Resolve history conflicts before publishing"
+  );
+  const root = store.root, remote = await origin(root);
+  sameRemote(prior, remote);
+  const tip = await remoteTip(root);
+  assert2(
+    tip === (prior?.tip ?? ""),
+    "REMOTE_DIVERGED",
+    "Remote history changed. Stop the coordinator and run sync pull before publishing."
+  );
+  store.snapshots.markDirty();
+  await store.snapshot();
+  store.sync(false);
+  const generation = store.checkpointGeneration();
+  if (prior && prior.published === generation) return { ...prior, automatic };
+  const file2 = store.artifact;
+  const before = stamp(file2);
+  assert2(fs10.statSync(file2).size <= 96 * 1024 * 1024, "SYNC_SIZE", "Checkpoint exceeds 96 MiB");
+  const blob = await text2(root, ["hash-object", "-w", "--no-filters", "--", file2]);
+  store.sync(false);
+  assert2(
+    before === stamp(file2) && oid.test(blob),
+    "SNAPSHOT_CHANGED",
+    "A newer snapshot is available. Retry publishing."
+  );
+  const tree = await text2(root, ["mktree"], "100644 blob " + blob + "	project.sqlite\n");
+  const commit = await text2(root, [
+    "commit-tree",
+    tree,
+    ...tip ? ["-p", tip] : [],
+    "-m",
+    "Nexo project checkpoint"
+  ]);
+  assert2(
+    oid.test(commit) && remote === await origin(root),
+    "REMOTE_CHANGED",
+    "Origin changed during publication"
+  );
+  await git(root, [
+    "-c",
+    "push.followTags=false",
+    "-c",
+    "remote.origin.mirror=false",
+    "push",
+    "--recurse-submodules=no",
+    "--force-with-lease=" + branch + ":" + tip,
+    "origin",
+    commit + ":" + branch
+  ]);
+  return { project: store.config.id, remote, tip: commit, published: generation, automatic };
+}
+async function syncCommand(root, action) {
+  assert2(
+    ["enable", "push", "pull", "disable"].includes(action),
+    "SYNC_ACTION",
+    "Use sync enable, push, pull, status or disable."
+  );
+  const store = new Store(root, { importing: action === "pull" });
+  try {
+    store.requireIdle();
+    assert2(store.config.history, "HISTORY_FORMAT", "Run migrate-history first.");
+    const prior = binding(store);
+    const dedicated = store.config.history === "sqlite-branch-v1";
+    if (action === "disable") {
+      fs10.rmSync(bindingFile(store), { force: true });
+      return { automatic: false, storage: store.config.history };
+    }
+    if (action === "pull") {
+      const remote = await origin(root);
+      sameRemote(prior, remote);
+      const tip = await remoteTip(root);
+      const file2 = await fetchFile(store, tip);
+      try {
+        const result = await store.mergeHistory(file2);
+        const remoteHistory = readHistory(file2, store.config.id);
+        const local = readHistory(store.artifact, store.config.id);
+        const equal = local.events.size === remoteHistory.events.size && JSON.stringify(local.resolutions) === JSON.stringify(remoteHistory.resolutions);
+        save(store, {
+          project: store.config.id,
+          remote,
+          tip,
+          automatic: prior?.automatic ?? false,
+          published: equal ? store.checkpointGeneration() : ""
+        });
+        return { ...result, tip, automatic: prior?.automatic ?? false };
+      } finally {
+        fs10.rmSync(file2, { force: true });
+      }
+    }
+    assert2(
+      action === "enable" || dedicated,
+      "SYNC_DISABLED",
+      "Enable dedicated checkpoint storage first."
+    );
+    const next = await publish(store, prior, action === "enable" || !!prior?.automatic);
+    save(store, next);
+    if (!dedicated) {
+      const file2 = store.artifact;
+      const target = path8.join(store.dir, "project.sqlite");
+      assert2(
+        !fs10.existsSync(target),
+        "CHECKPOINT_EXISTS",
+        "A local checkpoint already exists. Preserve it before enabling branch storage."
+      );
+      const before = stamp(file2);
+      atomicWrite(target, fs10.readFileSync(file2));
+      const copy = readHistory(target, store.config.id);
+      assert2(
+        copy.generation === next.published && before === stamp(file2),
+        "SNAPSHOT_CHANGED",
+        "Snapshot changed while enabling sync"
+      );
+      store.sync(false);
+      atomicWrite(
+        path8.join(root, ".nexo", "project.json"),
+        JSON.stringify({ ...store.config, history: "sqlite-branch-v1" }, null, 2) + "\n"
+      );
+      if (before === stamp(file2)) fs10.unlinkSync(file2);
+    }
+    return { branch: "nexo/state", tip: next.tip, automatic: next.automatic };
+  } finally {
+    store.close();
+  }
+}
+var branch, oid, digest2, interval, Checkpoints;
+var init_checkpoints = __esm({
+  "src/checkpoints.ts"() {
+    "use strict";
+    init_project();
+    init_history();
+    init_store();
+    init_model();
+    branch = "refs/heads/nexo/state";
+    oid = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+    digest2 = (v) => crypto6.createHash("sha256").update(v).digest("hex");
+    interval = 3e5;
+    Checkpoints = class {
+      constructor(store) {
+        this.store = store;
+        if (store.config.history !== "sqlite-branch-v1") return;
+        try {
+          this.last = binding(store);
+          if (this.last?.automatic) this.state = "ready";
+        } catch {
+          this.state = "paused";
+          this.failure = "SYNC_BINDING";
+        }
+      }
+      store;
+      job;
+      timer;
+      state = "disabled";
+      failure;
+      closed = false;
+      last;
+      status() {
+        return {
+          storage: this.store.config.history ?? "legacy",
+          state: this.state,
+          tip: this.last?.tip,
+          error: this.failure,
+          pending: !!this.last && (this.store.snapshots.state().dirty || this.last.published !== this.store.checkpointGeneration())
+        };
+      }
+      start() {
+        if (this.state !== "ready") return;
+        this.timer = setInterval(() => void this.tick(), interval);
+        this.timer.unref();
+      }
+      tick() {
+        if (this.closed || !this.last?.automatic || this.state === "paused" || !this.status().pending)
+          return;
+        if (this.job) return this.job;
+        this.state = "publishing";
+        this.job = publish(this.store, this.last, true).then((next) => {
+          save(this.store, next);
+          this.last = next;
+          this.state = "ready";
+          this.failure = void 0;
+        }).catch((error62) => {
+          this.failure = error62.code ?? "GIT_SYNC_FAILED";
+          this.state = ["GIT_SYNC_FAILED", "SNAPSHOT_PENDING", "SNAPSHOT_CHANGED"].includes(
+            this.failure
+          ) ? "retrying" : "paused";
+        }).finally(() => {
+          this.job = void 0;
+        });
+        return this.job;
+      }
+      async stop() {
+        this.closed = true;
+        clearInterval(this.timer);
+        await this.job;
+      }
+    };
+  }
+});
+
+// src/cli.ts
+import fs12 from "node:fs";
 
 // src/hooks.ts
 async function readHookInput(input2) {
@@ -22111,8 +24124,8 @@ async function readHookInput(input2) {
 
 // src/cli.ts
 init_project();
-import path9 from "node:path";
-import crypto6 from "node:crypto";
+import path10 from "node:path";
+import crypto8 from "node:crypto";
 import { spawn as spawn3 } from "node:child_process";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
@@ -22124,7 +24137,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // src/version.ts
-var VERSION = "1.1.0-rc.1";
+var VERSION = "1.1.0-rc.2";
 function compareVersions(a, b) {
   const parse4 = (s) => {
     const match = /^(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?(?:\+[\w.-]+)?$/.exec(s);
@@ -22150,177 +24163,9 @@ function compareVersions(a, b) {
   return 0;
 }
 
-// src/locks.ts
-init_model();
-init_project();
-import fs3 from "node:fs";
-import path3 from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import crypto2 from "node:crypto";
-import { setTimeout as delay2 } from "node:timers/promises";
-function tryLock(root, name) {
-  const file2 = path3.join(localDir(root), name + ".sqlite");
-  if (fs3.existsSync(file2))
-    assert2(!fs3.lstatSync(file2).isSymbolicLink(), "UNSAFE_PATH", "Lock cannot be a symlink");
-  const db = new DatabaseSync(file2, { timeout: 0 });
-  try {
-    db.exec("BEGIN IMMEDIATE");
-  } catch (e) {
-    db.close();
-    const code = Number(e.errcode) & 255;
-    if (code === 5 || code === 6) return;
-    throw e;
-  }
-  let released = false;
-  return () => {
-    if (released) return;
-    released = true;
-    try {
-      db.exec("ROLLBACK");
-    } finally {
-      db.close();
-    }
-  };
-}
-function acquireWriter(root) {
-  const release = tryLock(root, "writer");
-  if (!release)
-    throw new NexoError(
-      "WRITER_BUSY",
-      "Another Nexo writer owns this directory. Use the registered service; a live owner is never replaced by a timeout.",
-      503
-    );
-  return release;
-}
-async function acquireStartup(root) {
-  const deadline = Date.now() + 3e4;
-  let release;
-  while (!(release = tryLock(root, "startup"))) {
-    if (Date.now() >= deadline)
-      throw new NexoError(
-        "STARTUP_BUSY",
-        "Another client is starting or upgrading Nexo. No live lock was stolen.",
-        503
-      );
-    await delay2(100);
-  }
-  const dir = path3.join(localDir(root), "startup.lock");
-  const file2 = path3.join(dir, "owner.json");
-  const instance = crypto2.randomUUID();
-  let timer;
-  let owned = false;
-  try {
-    for (; ; ) {
-      try {
-        fs3.mkdirSync(dir);
-        owned = true;
-        break;
-      } catch (e) {
-        if (e.code !== "EEXIST") throw e;
-      }
-      assert2(
-        !fs3.lstatSync(dir).isSymbolicLink(),
-        "UNSAFE_PATH",
-        "Startup guard cannot be a symlink"
-      );
-      try {
-        const owner = JSON.parse(fs3.readFileSync(file2, "utf8"));
-        if (owner.protocol === 2 && owner.root === root) {
-          fs3.rmSync(file2);
-          fs3.rmdirSync(dir);
-          continue;
-        }
-      } catch (e) {
-        if (!["ENOENT", "ENOTEMPTY"].includes(e.code ?? "")) throw e;
-      }
-      if (Date.now() >= deadline)
-        throw new NexoError(
-          "LEGACY_STARTUP_BUSY",
-          "A legacy Nexo startup lock has no verified owner. Finish/reload that client; it was not removed by age.",
-          503
-        );
-      await delay2(100);
-    }
-    fs3.writeFileSync(file2, JSON.stringify({ protocol: 2, root, instance, pid: process.pid }), {
-      flag: "wx",
-      mode: 384
-    });
-    timer = setInterval(() => {
-      try {
-        const now = /* @__PURE__ */ new Date();
-        fs3.utimesSync(dir, now, now);
-      } catch {
-      }
-    }, 5e3);
-    timer.unref();
-    return () => {
-      clearInterval(timer);
-      try {
-        if (JSON.parse(fs3.readFileSync(file2, "utf8")).instance === instance) {
-          fs3.rmSync(file2);
-          fs3.rmdirSync(dir);
-        }
-      } catch {
-      }
-      release();
-    };
-  } catch (e) {
-    if (owned) {
-      try {
-        fs3.rmSync(file2, { force: true });
-        fs3.rmdirSync(dir);
-      } catch {
-      }
-    }
-    release();
-    throw e;
-  }
-}
-
-// src/registry.ts
-init_project();
-init_model();
-import fs4 from "node:fs";
-import path4 from "node:path";
-function readRegistry(root) {
-  let raw;
-  try {
-    raw = fs4.readFileSync(path4.join(localDir(root), "server.json"), "utf8");
-  } catch (e) {
-    if (e.code === "ENOENT") return;
-    throw e;
-  }
-  const r = JSON.parse(raw);
-  assert2(
-    r.root === root && r.version === 1 && Number.isInteger(r.pid) && r.pid > 0 && Number.isInteger(r.port) && r.port > 0 && r.port <= 65535 && typeof r.instance === "string" && typeof r.token === "string",
-    "REGISTRY_INVALID",
-    "Nexo registry identity is invalid; no second writer was started.",
-    503
-  );
-  return r;
-}
-async function probeRegistry(r) {
-  try {
-    const response = await fetch(`http://127.0.0.1:${r.port}/api/health`, {
-      headers: { Connection: "close" },
-      signal: AbortSignal.timeout(1e3)
-    });
-    const health = await response.json();
-    if (response.ok && health.instance === r.instance && typeof health.version === "string")
-      return { ...r, runtimeVersion: health.version, draining: health.draining === true };
-  } catch {
-  }
-}
-function processAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return e.code !== "ESRCH";
-  }
-}
-
 // src/client.ts
+init_locks();
+init_registry();
 var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function ensureServer(root = findProject()) {
   root = fs5.realpathSync.native(root);
@@ -22392,7 +24237,7 @@ async function ensureServer(root = findProject()) {
     });
     child.unref();
     fs5.closeSync(log);
-    for (let attempt = 0; attempt < 60; attempt++) {
+    for (let attempt = 0; attempt < 300; attempt++) {
       if (spawnError) throw spawnError;
       const value = await existing();
       if (reusable(value)) return value;
@@ -22445,1139 +24290,18 @@ async function board(root, open2 = true) {
 }
 
 // src/server.ts
+init_checkpoints();
+init_store();
 import http from "node:http";
-import fs9 from "node:fs";
-import path8 from "node:path";
-import crypto5 from "node:crypto";
+import fs11 from "node:fs";
+import path9 from "node:path";
+import crypto7 from "node:crypto";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
-
-// src/store.ts
 init_model();
 init_project();
-import fs8 from "node:fs";
-import path7 from "node:path";
-import crypto4 from "node:crypto";
-import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
-
-// src/snapshots.ts
-init_model();
-init_files();
-import fs6 from "node:fs";
-var Snapshots = class {
-  constructor(target, stage) {
-    this.target = target;
-    this.stage = stage;
-  }
-  target;
-  stage;
-  generation = 0;
-  publishedGeneration = -1;
-  job;
-  timer;
-  dirtySince = Date.now();
-  automatic = false;
-  failures = 0;
-  stopped = false;
-  artifactStamp = "";
-  info = {
-    status: "pending",
-    dirty: true,
-    generation: 0,
-    publishedGeneration: -1,
-    attempts: 0,
-    publications: 0,
-    lastSuccessAt: null,
-    lastError: null
-  };
-  onChange = () => {
-  };
-  state() {
-    return {
-      ...this.info,
-      generation: this.generation,
-      publishedGeneration: this.publishedGeneration,
-      dirty: this.publishedGeneration < this.generation
-    };
-  }
-  get busy() {
-    return !!this.job;
-  }
-  start() {
-    this.automatic = true;
-    this.schedule(0);
-  }
-  pause() {
-    this.automatic = false;
-    clearTimeout(this.timer);
-  }
-  stamp() {
-    try {
-      const s = fs6.lstatSync(this.target);
-      return s.isFile() ? [s.dev, s.ino, s.size, s.mtimeMs, s.ctimeMs].join(":") : "";
-    } catch {
-      return "";
-    }
-  }
-  verify() {
-    if (!this.job && this.publishedGeneration >= 0 && this.stamp() !== this.artifactStamp) {
-      this.publishedGeneration = -1;
-      this.info.status = "pending";
-      this.schedule(0);
-      this.onChange();
-    }
-  }
-  markDirty() {
-    if (this.publishedGeneration === this.generation) this.dirtySince = Date.now();
-    this.generation++;
-    if (!this.job && !this.info.lastError) this.info.status = "pending";
-    if (this.failures) return;
-    this.schedule(Math.min(500, Math.max(0, 5e3 - (Date.now() - this.dirtySince))));
-  }
-  schedule(ms) {
-    if (!this.automatic || this.stopped) return;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      void this.flush().catch(() => {
-      });
-    }, ms);
-    this.timer.unref();
-  }
-  async flush(requested = this.generation) {
-    if (this.stopped) throw new Error("Snapshot publisher is closed");
-    this.verify();
-    if (this.publishedGeneration >= requested && !this.job) return;
-    clearTimeout(this.timer);
-    if (!this.job) {
-      const captured = this.generation;
-      this.job = this.publish(captured).finally(() => {
-        this.job = void 0;
-        if (this.publishedGeneration < this.generation)
-          this.schedule(
-            this.failures ? Math.min(3e4, 1e3 * 2 ** Math.min(this.failures - 1, 5)) : 0
-          );
-      });
-    }
-    await this.job;
-    if (this.publishedGeneration < requested) await this.flush(requested);
-  }
-  async publish(captured) {
-    let temp;
-    this.info.status = "publishing";
-    this.info.attempts = 0;
-    this.onChange();
-    try {
-      temp = this.stage();
-      this.info.attempts = await replaceFile(temp, this.target, (code, attempt) => {
-        this.info.status = "retrying";
-        this.info.attempts = attempt;
-        this.info.lastError = {
-          code,
-          message: "Snapshot replacement is waiting for a file handle to be released.",
-          operation: "replace",
-          at: (/* @__PURE__ */ new Date()).toISOString()
-        };
-        this.onChange();
-      });
-      this.artifactStamp = this.stamp();
-      this.publishedGeneration = captured;
-      this.info.status = this.generation === captured ? "ready" : "pending";
-      this.info.lastSuccessAt = (/* @__PURE__ */ new Date()).toISOString();
-      this.info.lastError = null;
-      this.info.publications++;
-      this.failures = 0;
-    } catch (e) {
-      const err = e;
-      this.failures++;
-      this.info.status = "error";
-      this.info.lastError = {
-        code: err.code ?? "SNAPSHOT_FAILED",
-        message: err.message,
-        operation: temp ? "replace" : "stage",
-        at: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      const recovery = ["EPERM", "EACCES", "EBUSY"].includes(this.info.lastError.code) ? "Close readers of .nexo/project.sqlite, check file permissions and retry before committing it." : "Inspect snapshot.lastError and filesystem health, then retry before committing it.";
-      throw new NexoError(
-        "SNAPSHOT_PENDING",
-        "The live database and event outbox are preserved. Snapshot publication failed (" + this.info.lastError.code + "). " + recovery,
-        503
-      );
-    } finally {
-      if (temp) {
-        try {
-          await fs6.promises.rm(temp, { force: true });
-        } catch {
-        }
-      }
-      this.onChange();
-    }
-  }
-  /** Called only after in-flight publication has settled, while ownership is held. */
-  stop() {
-    if (this.job) throw new Error("Wait for the snapshot publisher before closing its owner");
-    this.stopped = true;
-    clearTimeout(this.timer);
-  }
-};
-
-// src/store.ts
-init_coordination();
-var schema = `PRAGMA foreign_keys=ON;
-CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS entities(kind TEXT NOT NULL,id TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL,updated_at TEXT NOT NULL);
-CREATE INDEX IF NOT EXISTS entity_kind ON entities(kind);
-CREATE INDEX IF NOT EXISTS entity_parent ON entities(json_extract(data,'$.parentId')) WHERE kind='task';
-CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,command_id TEXT NOT NULL,event TEXT NOT NULL,exported INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX IF NOT EXISTS event_command ON events(command_id);
-CREATE INDEX IF NOT EXISTS event_outbox ON events(exported) WHERE exported=0;
-CREATE TABLE IF NOT EXISTS conflicts(event_id TEXT PRIMARY KEY,reason TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS resolutions(event_id TEXT PRIMARY KEY);
-CREATE TABLE IF NOT EXISTS agents(agent_id TEXT PRIMARY KEY,task_id TEXT NOT NULL,token TEXT UNIQUE NOT NULL,fence INTEGER NOT NULL,data TEXT NOT NULL,expires_at INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS agent_task ON agents(task_id,expires_at);
-CREATE TABLE IF NOT EXISTS fences(task_id TEXT PRIMARY KEY,value INTEGER NOT NULL);
-CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(id UNINDEXED,title,description,tokenize='unicode61');`;
-var hash2 = (e) => crypto4.createHash("sha256").update(JSON.stringify(e)).digest("hex");
-var parse3 = (r) => ({
-  kind: r.kind,
-  id: r.id,
-  version: r.version,
-  data: JSON.parse(r.data),
-  updatedAt: r.updated_at
-});
-var schemaFor = (kind) => kind === "delivery" ? deliverySchema : kind === "task" ? taskSchema : teamSchema;
-var Store = class {
-  constructor(root) {
-    this.root = root;
-    this.config = loadConfig(root);
-    this.dir = localDir(root);
-    this.eventsDir = safeEventsDir(root);
-    this.releaseWriter = acquireWriter(root);
-    try {
-      this.db = new DatabaseSync2(path7.join(this.dir, "state.sqlite"), { timeout: 5e3 });
-      this.db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
-      this.db.exec(schema);
-      this.db.exec(coordinationTables);
-      this.coordination = new Coordination(this);
-      const version2 = this.db.prepare("SELECT value FROM meta WHERE key=?").get("schema");
-      assert2(
-        !version2 || version2.value === "1",
-        "SCHEMA_VERSION",
-        "Unsupported database version. Update Nexo."
-      );
-      this.db.prepare("INSERT OR IGNORE INTO meta VALUES(?,?)").run("schema", "1");
-      this.snapshots = new Snapshots(
-        path7.join(root, ".nexo", "project.sqlite"),
-        () => this.stageSnapshot()
-      );
-      this.exportEvents();
-      this.sync();
-      if (!this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")) {
-        const events = this.events(), frontier = new Set(events.map((e) => e.id));
-        for (const e of events) for (const p of e.parents) frontier.delete(p);
-        this.db.prepare("INSERT INTO meta VALUES(?,?)").run("frontier", JSON.stringify([...frontier].sort()));
-      }
-    } catch (e) {
-      try {
-        this.db?.close();
-      } finally {
-        this.releaseWriter();
-      }
-      throw e;
-    }
-  }
-  root;
-  db;
-  config;
-  dir;
-  eventsDir;
-  revision = 0;
-  durableRevision = 0;
-  changeFloor = 0;
-  changeLog = /* @__PURE__ */ new Map();
-  versions = /* @__PURE__ */ new Map();
-  transactionDepth = 0;
-  batching = false;
-  coordination;
-  onChange = (_durable) => {
-  };
-  snapshots;
-  releaseWriter;
-  closed = false;
-  directoryStamp = "";
-  fileCache = /* @__PURE__ */ new Map();
-  close() {
-    if (!this.closed) {
-      this.snapshots.stop();
-      this.db.close();
-      this.closed = true;
-      this.releaseWriter();
-    }
-  }
-  get(id2) {
-    const r = this.db.prepare("SELECT * FROM entities WHERE id=?").get(id2);
-    return r ? parse3(r) : void 0;
-  }
-  all(kind) {
-    return (kind ? this.db.prepare("SELECT * FROM entities WHERE kind=? ORDER BY id").all(kind) : this.db.prepare("SELECT * FROM entities ORDER BY id").all()).map(parse3);
-  }
-  events() {
-    return this.db.prepare("SELECT event FROM events ORDER BY id").all().map((r) => JSON.parse(r.event));
-  }
-  conflicts() {
-    return this.db.prepare("SELECT * FROM conflicts WHERE event_id NOT IN (SELECT event_id FROM resolutions)").all();
-  }
-  transaction(fn) {
-    const depth = this.transactionDepth;
-    const nested = depth > 0;
-    const name = `nexo_${depth + 1}`;
-    this.db.exec(nested ? `SAVEPOINT ${name}` : "BEGIN IMMEDIATE");
-    this.transactionDepth = depth + 1;
-    try {
-      const value = fn();
-      this.db.exec(nested ? `RELEASE ${name}` : "COMMIT");
-      return value;
-    } catch (e) {
-      this.db.exec(nested ? `ROLLBACK TO ${name}` : "ROLLBACK");
-      if (nested) this.db.exec(`RELEASE ${name}`);
-      throw e;
-    } finally {
-      this.transactionDepth = depth;
-    }
-  }
-  changed(durable = true) {
-    if (this.batching) return;
-    this.revision++;
-    if (durable) {
-      this.durableRevision++;
-      const current = this.all();
-      const ids = new Set(current.map((e) => e.id));
-      if ([...this.versions.keys()].some((key) => !ids.has(key))) {
-        this.changeFloor = this.durableRevision;
-        this.changeLog.clear();
-        this.versions.clear();
-      }
-      for (const e of current) {
-        const stamp = crypto4.createHash("sha256").update(JSON.stringify([e.version, e.updatedAt, e.data])).digest("hex");
-        if (this.versions.get(e.id) !== stamp) this.changeLog.set(e.id, this.durableRevision);
-        this.versions.set(e.id, stamp);
-      }
-      if (this.changeLog.size > 1e4) {
-        this.changeFloor = this.durableRevision;
-        this.changeLog.clear();
-      }
-      this.snapshots.markDirty();
-    }
-    this.onChange(durable);
-  }
-  validate(command) {
-    const current = this.get(command.id);
-    assert2(
-      command.op === "create" ? !current : current,
-      "NOT_FOUND",
-      command.op === "create" ? "ID already exists" : "Entity not found"
-    );
-    assert2(
-      (current?.version ?? 0) === command.expectedVersion,
-      "VERSION_CONFLICT",
-      "Version changed. Read state and replan."
-    );
-    assert2(
-      !current || current.kind === command.kind,
-      "KIND_MISMATCH",
-      "Entity kind does not match"
-    );
-    const input2 = { ...current?.data ?? {}, ...command.data, id: command.id };
-    const data = schemaFor(command.kind).parse(input2);
-    if (current && command.kind !== "delivery") {
-      assert2(
-        data.deliveryId === current.data.deliveryId,
-        "IMMUTABLE_SCOPE",
-        "Do not move cards or teams between deliveries"
-      );
-    }
-    if (command.kind === "delivery") {
-      assert2(
-        current?.data.status !== "accepted",
-        "ACCEPTED_DELIVERY",
-        "Accepted deliveries are immutable. Create a new delivery."
-      );
-      assert2(
-        command.op === "accept" || data.status !== "accepted",
-        "ACCEPT_REQUIRED",
-        "Use accept to accept the delivery"
-      );
-      if (data.revisionOf) {
-        const previous = this.get(data.revisionOf);
-        assert2(
-          previous?.kind === "delivery",
-          "INVALID_REVISION",
-          "Previous delivery does not exist"
-        );
-      }
-      const tasks = this.all("task").filter((t) => t.data.deliveryId === data.id);
-      for (const t of tasks)
-        assert2(
-          data.workflow.some((s) => s.id === t.data.stageId),
-          "STAGE_IN_USE",
-          "A stage in use cannot be removed"
-        );
-      if (current) {
-        for (const t of tasks) {
-          const old = current.data.workflow.find((s) => s.id === t.data.stageId);
-          const next = data.workflow.find((s) => s.id === t.data.stageId);
-          assert2(
-            old?.phase === next?.phase,
-            "STAGE_IN_USE",
-            "Do not change the meaning of a stage in use; create another stage"
-          );
-        }
-      }
-      if (command.op === "accept") {
-        assert2(
-          tasks.length && tasks.every(
-            (t) => data.workflow.find((s) => s.id === t.data.stageId)?.phase === "done"
-          ),
-          "INCOMPLETE_DELIVERY",
-          "All cards must be completed"
-        );
-        assert2(data.result?.trim(), "RESULT_REQUIRED", "Record the delivery result");
-        assert2(
-          !this.agents().some((a) => tasks.some((t) => t.id === a.taskId) && a.state === "working"),
-          "ACTIVE_AGENTS",
-          "Release the agents before accepting"
-        );
-        data.status = "accepted";
-      }
-    } else {
-      const delivery = this.get(data.deliveryId);
-      assert2(delivery?.kind === "delivery", "INVALID_DELIVERY", "Delivery not found");
-      assert2(
-        delivery.data.status !== "accepted",
-        "ACCEPTED_DELIVERY",
-        "Accepted deliveries are immutable"
-      );
-      assert2(command.op !== "accept", "INVALID_OPERATION", "Use update for cards and teams");
-      if (command.kind === "task") {
-        assert2(
-          delivery.data.workflow.some((s) => s.id === data.stageId),
-          "INVALID_STAGE",
-          "Stage does not exist in the delivery"
-        );
-        if (data.teamId) {
-          const team = this.get(data.teamId);
-          assert2(
-            team?.kind === "team" && team.data.deliveryId === data.deliveryId,
-            "INVALID_TEAM",
-            "Team does not belong to the delivery"
-          );
-        }
-        if (data.parentId) {
-          const parent = this.get(data.parentId);
-          assert2(
-            parent?.kind === "task" && parent.data.deliveryId === data.deliveryId,
-            "INVALID_PARENT",
-            "Parent card does not belong to the delivery"
-          );
-          assert2(
-            this.get(parent.data.deliveryId)?.data.workflow.find(
-              (s) => s.id === parent.data.stageId
-            )?.phase !== "done",
-            "PARENT_DONE",
-            "Reopen the parent before changing its composition"
-          );
-        }
-        assert2(
-          new Set(data.dependencies).size === data.dependencies.length,
-          "DUPLICATE_DEPENDENCY",
-          "Duplicate dependencies"
-        );
-        for (const dep of data.dependencies)
-          assert2(this.get(dep)?.kind === "task", "INVALID_DEPENDENCY", "Dependency does not exist");
-        const tasks = /* @__PURE__ */ new Map([[data.id, data]]);
-        const taskData = (id2) => {
-          if (!tasks.has(id2)) tasks.set(id2, this.get(id2)?.data);
-          return tasks.get(id2);
-        };
-        const childData = (id2) => {
-          const list = this.db.prepare(
-            "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.parentId')=?"
-          ).all(id2).map(parse3).filter((t) => t.id !== data.id).map((t) => t.data);
-          if (data.parentId === id2) list.push(data);
-          return list;
-        };
-        const graphChanged = current ? current.data.parentId !== data.parentId || JSON.stringify(current.data.dependencies) !== JSON.stringify(data.dependencies) : !!data.parentId;
-        if (graphChanged) {
-          assertAcyclic(
-            data.id,
-            (node2) => taskData(node2)?.parentId ? [taskData(node2).parentId] : [],
-            "Cycle in hierarchy or dependencies"
-          );
-          assertAcyclic(
-            data.id,
-            (node2) => taskData(node2)?.dependencies ?? [],
-            "Cycle in hierarchy or dependencies"
-          );
-          assertAcyclic(
-            data.id,
-            (node2) => [
-              ...taskData(node2)?.dependencies ?? [],
-              ...childData(node2).map((t) => t.id)
-            ],
-            "Dependency blocks its own hierarchy"
-          );
-        }
-        const isDone = (t) => {
-          const d = this.get(t.deliveryId);
-          return d?.data.workflow.find((s) => s.id === t.stageId)?.phase === "done";
-        };
-        const phase = delivery.data.workflow.find((s) => s.id === data.stageId).phase;
-        if (phase === "done" || phase === "active") {
-          assert2(
-            !data.blocker,
-            "BLOCKED",
-            "Resolve the blocker before starting or completing work"
-          );
-          assert2(
-            data.dependencies.every((dep) => isDone(taskData(dep))),
-            "DEPENDENCIES_PENDING",
-            "Dependencies must be completed"
-          );
-        }
-        if (phase === "done") {
-          assert2(!data.waiting, "WAITING", "Resolve the waiting reason before completion");
-          assert2(
-            childData(data.id).every(isDone),
-            "CHILDREN_PENDING",
-            "Subtasks must be completed"
-          );
-          assert2(
-            data.result.trim() && data.evidence.length,
-            "EVIDENCE_REQUIRED",
-            "Completion requires a result and evidence"
-          );
-          const gates = delivery.data.workflow.filter((s) => s.gate);
-          if (gates.length && data.workType !== "research")
-            assert2(
-              data.evidence.some((e) => e.commit),
-              "COMMIT_REQUIRED",
-              "A gated delivery requires evidence linked to the validated commit"
-            );
-        }
-        if (current && isDone(current.data) && phase !== "done") {
-          assert2(
-            !this.all("task").map((t) => t.id === data.id ? data : t.data).some(
-              (t) => isDone(t) && (t.dependencies.includes(data.id) || t.id === data.parentId)
-            ),
-            "COMPLETED_DEPENDENT",
-            "Reopen completed dependents before this card"
-          );
-        }
-      }
-    }
-    return {
-      kind: command.kind,
-      id: data.id,
-      version: (current?.version ?? 0) + 1,
-      data,
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-  }
-  apply(event) {
-    const entity = this.validate(event.command);
-    entity.updatedAt = event.at;
-    this.db.prepare(
-      "INSERT INTO entities VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET version=excluded.version,data=excluded.data,updated_at=excluded.updated_at"
-    ).run(entity.kind, entity.id, entity.version, JSON.stringify(entity.data), event.at);
-    const rowid = this.db.prepare("SELECT rowid FROM entities WHERE id=?").get(entity.id).rowid;
-    this.db.prepare("DELETE FROM search WHERE rowid=?").run(rowid);
-    this.db.prepare("INSERT INTO search(rowid,id,title,description) VALUES(?,?,?,?)").run(rowid, entity.id, entity.data.title, entity.data.description);
-    return entity;
-  }
-  execute(raw) {
-    const command = commandSchema.parse(raw);
-    if (!this.batching) this.sync(false);
-    assert2(
-      !this.conflicts().length,
-      "MERGE_CONFLICT",
-      "Divergent events require resolution. Run doctor."
-    );
-    const duplicate = this.db.prepare("SELECT event FROM events WHERE command_id=?").get(command.commandId);
-    if (duplicate) {
-      const original = JSON.parse(duplicate.event);
-      const { leaseToken: _, ...clean } = command;
-      assert2(
-        JSON.stringify(original.command) === JSON.stringify(clean),
-        "IDEMPOTENCY_MISMATCH",
-        "commandId reused with different content"
-      );
-      if (!this.batching) this.exportEvents();
-      return { entity: this.get(command.id), eventId: original.id, duplicate: true };
-    }
-    if (command.kind === "task" && Array.isArray(command.data.evidence)) {
-      const fields = /* @__PURE__ */ new Set([
-        "label",
-        "url",
-        "commit",
-        "repoId",
-        "checkId",
-        "runId",
-        "fingerprint",
-        "status",
-        "scope",
-        "artifact"
-      ]);
-      for (const evidence of command.data.evidence)
-        if (evidence && typeof evidence === "object")
-          assert2(
-            Object.keys(evidence).every((key) => fields.has(key)),
-            "INVALID_EVIDENCE_FIELDS",
-            "Evidence contains unsupported fields; keep lease credentials only in runtime context",
-            400
-          );
-    }
-    const result = this.transaction(() => {
-      const claims = this.agents().filter(
-        (a) => a.taskId === command.id && a.role === "executor" && a.state === "working"
-      );
-      if (command.kind === "task" && claims.length)
-        assert2(
-          command.leaseToken === claims[0].token,
-          "LEASE_REQUIRED",
-          "An active card requires its current lease"
-        );
-      if (command.leaseToken)
-        assert2(
-          this.agents().some(
-            (a) => a.token === command.leaseToken && a.taskId === command.id && a.state === "working"
-          ),
-          "STALE_LEASE",
-          "Lease expired or replaced"
-        );
-      if (command.kind === "task") {
-        const current = this.get(command.id);
-        const d = current ? this.get(current.data.deliveryId) : void 0;
-        if (d?.data.workflow.find((s) => s.id === command.data.stageId)?.phase === "done")
-          assert2(
-            !this.agents().some(
-              (a) => a.taskId === command.id && a.state === "working" && a.token !== command.leaseToken
-            ),
-            "ACTIVE_COLLABORATORS",
-            "Wait for collaborators to release the card"
-          );
-      }
-      if (command.kind === "task" && this.db.prepare("SELECT value FROM fences WHERE task_id=?").get(command.id)) {
-        const task = this.get(command.id);
-        const delivery = task ? this.get(task.data.deliveryId) : void 0;
-        if (delivery?.data.workflow.find((s) => s.id === command.data.stageId)?.phase === "done")
-          assert2(
-            command.leaseToken,
-            "LEASE_REQUIRED",
-            "A previously claimed card requires a valid lease for completion"
-          );
-      }
-      const { leaseToken: _, ...clean } = command;
-      if (command.kind === "task") {
-        const next = this.validate(command);
-        if (this.coordination.phase(next) === "done")
-          this.coordination.verifyCompletion(next, command);
-      }
-      if (command.kind === "delivery" && command.op === "accept")
-        for (const task of this.all("task").filter((t) => t.data.deliveryId === command.id))
-          this.coordination.verifyCompletion(task, command);
-      const parents = JSON.parse(
-        String(
-          this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")?.value ?? "[]"
-        )
-      );
-      const body = {
-        schema: 1,
-        projectId: this.config.id,
-        id: crypto4.randomUUID(),
-        parents,
-        at: (/* @__PURE__ */ new Date()).toISOString(),
-        command: clean
-      };
-      const event = { ...body, hash: hash2(body) };
-      const entity = this.apply(event);
-      this.db.prepare("INSERT INTO events(id,command_id,event) VALUES(?,?,?)").run(event.id, command.commandId, JSON.stringify(event));
-      this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([event.id]));
-      if (command.kind === "task") {
-        const d = this.get(entity.data.deliveryId);
-        if (d?.data.workflow.find((s) => s.id === entity.data.stageId)?.phase === "done")
-          for (const a of this.agents().filter((a2) => a2.taskId === command.id)) {
-            this.coordination.finish(a, "completed");
-            this.db.prepare("DELETE FROM agents WHERE token=?").run(a.token);
-          }
-      }
-      return { entity, eventId: event.id, duplicate: false };
-    });
-    this.changed();
-    if (!this.batching) this.exportEvents();
-    return result;
-  }
-  executeBatch(commands, preview = true) {
-    this.sync(false);
-    assert2(!this.batching, "BATCH_ACTIVE", "Nested batches are not supported");
-    const rollback = new Error("preview");
-    let results = [];
-    this.batching = true;
-    try {
-      this.transaction(() => {
-        results = commands.map((command) => this.execute(command));
-        if (preview) throw rollback;
-      });
-    } catch (error62) {
-      if (error62 !== rollback) throw error62;
-    } finally {
-      this.batching = false;
-    }
-    if (!preview) {
-      this.changed();
-      this.exportEvents();
-    }
-    return results;
-  }
-  exportEvents() {
-    let wrote = false;
-    for (const row of this.db.prepare("SELECT event FROM events WHERE exported=0").all()) {
-      const event = JSON.parse(row.event);
-      const name = event.id + ".json", file2 = path7.join(this.eventsDir, name);
-      if (!fs8.existsSync(file2)) {
-        atomicWrite(file2, JSON.stringify(event, null, 2) + "\n");
-        const stat = fs8.lstatSync(file2);
-        this.fileCache.set(name, {
-          stamp: stat.mtimeMs + ":" + stat.ctimeMs + ":" + stat.size,
-          event
-        });
-      }
-      this.db.prepare("UPDATE events SET exported=1 WHERE id=?").run(event.id);
-      wrote = true;
-    }
-    if (wrote) this.directoryStamp = String(fs8.statSync(this.eventsDir).mtimeMs);
-  }
-  sync(force = true) {
-    this.exportEvents();
-    const directoryStamp = String(fs8.statSync(this.eventsDir).mtimeMs);
-    if (!force && directoryStamp === this.directoryStamp) return false;
-    const existing = new Map(this.events().map((e) => [e.id, e]));
-    const known = /* @__PURE__ */ new Map();
-    let dirty = false;
-    for (const name of fs8.readdirSync(this.eventsDir)) {
-      if (!/^[0-9a-f-]{36}\.json$/.test(name)) continue;
-      const file2 = path7.join(this.eventsDir, name), stat = fs8.lstatSync(file2);
-      assert2(
-        stat.isFile() && !stat.isSymbolicLink() && stat.size < 1024 * 1024,
-        "INVALID_EVENT",
-        "Invalid event file"
-      );
-      const stamp = stat.mtimeMs + ":" + stat.ctimeMs + ":" + stat.size, cached2 = this.fileCache.get(name);
-      const event = cached2?.stamp === stamp ? cached2.event : JSON.parse(fs8.readFileSync(file2, "utf8"));
-      const { hash: sum, ...body } = event;
-      assert2(
-        event.id + ".json" === name && event.schema === 1 && event.projectId === this.config.id && Array.isArray(event.parents) && event.parents.every((p) => typeof p === "string") && hash2(body) === sum,
-        "INVALID_EVENT",
-        "Invalid event integrity or project"
-      );
-      commandSchema.parse(event.command);
-      if (existing.has(event.id))
-        assert2(
-          existing.get(event.id)?.hash === event.hash,
-          "EVENT_CHANGED",
-          "An immutable event was changed"
-        );
-      else dirty = true;
-      known.set(event.id, event);
-      this.fileCache.set(name, { stamp, event });
-    }
-    if (known.size !== existing.size) dirty = true;
-    this.directoryStamp = directoryStamp;
-    if (!dirty) return false;
-    const pending = new Map(known), ordered = [], seen = /* @__PURE__ */ new Set();
-    while (pending.size) {
-      const ready = [...pending.values()].filter((e) => e.parents.every((p) => seen.has(p))).sort((a, b) => a.id.localeCompare(b.id));
-      assert2(
-        ready.length,
-        "MISSING_EVENTS",
-        "Missing parent events or a cycle. Restore the files before continuing."
-      );
-      for (const e of ready) {
-        ordered.push(e);
-        seen.add(e.id);
-        pending.delete(e.id);
-      }
-    }
-    this.transaction(() => {
-      this.db.exec(
-        "DELETE FROM agents;DELETE FROM entities;DELETE FROM search;DELETE FROM events;DELETE FROM conflicts;"
-      );
-      const failed = /* @__PURE__ */ new Set(), commands = /* @__PURE__ */ new Map();
-      for (const event of ordered) {
-        try {
-          assert2(
-            !event.parents.some((id2) => failed.has(id2)),
-            "CAUSAL_CONFLICT",
-            "Event depends on a conflicting change"
-          );
-          const serialized = JSON.stringify(event.command), previous = commands.get(event.command.commandId);
-          assert2(
-            previous === void 0 || previous === serialized,
-            "IDEMPOTENCY_MISMATCH",
-            "commandId repeated with different content"
-          );
-          if (previous === void 0) {
-            this.apply(event);
-            commands.set(event.command.commandId, serialized);
-          }
-        } catch (e) {
-          failed.add(event.id);
-          this.db.prepare("INSERT INTO conflicts VALUES(?,?)").run(event.id, e instanceof Error ? e.message : String(e));
-        }
-        this.db.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,1)").run(event.id, event.command.commandId, JSON.stringify(event));
-      }
-      this.db.exec("DELETE FROM agents;");
-      const frontier = new Set(ordered.map((e) => e.id));
-      for (const e of ordered) for (const p of e.parents) frontier.delete(p);
-      this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([...frontier].sort()));
-    });
-    this.changed();
-    return true;
-  }
-  resolve(eventIds) {
-    const file2 = path7.join(this.root, ".nexo", "resolutions.json");
-    const previous = fs8.existsSync(file2) ? JSON.parse(fs8.readFileSync(file2, "utf8")) : [];
-    const valid = new Set(
-      this.db.prepare("SELECT event_id FROM conflicts").all().map((r) => r.event_id)
-    );
-    assert2(
-      eventIds.every((id2) => valid.has(id2)),
-      "INVALID_RESOLUTION",
-      "Event is not in conflict"
-    );
-    atomicWrite(
-      file2,
-      JSON.stringify([.../* @__PURE__ */ new Set([...previous, ...eventIds])].sort(), null, 2) + "\n"
-    );
-    this.readResolutions();
-  }
-  readResolutions() {
-    const file2 = path7.join(this.root, ".nexo", "resolutions.json");
-    if (fs8.existsSync(file2)) {
-      const ids = JSON.parse(fs8.readFileSync(file2, "utf8"));
-      assert2(
-        Array.isArray(ids) && ids.every((id2) => typeof id2 === "string" && /^[0-9a-f-]{36}$/.test(id2)),
-        "INVALID_RESOLUTION",
-        "Invalid resolutions"
-      );
-      const previous = this.db.prepare("SELECT event_id FROM resolutions ORDER BY event_id").all().map((r) => r.event_id);
-      const next = [...new Set(ids)].sort();
-      if (JSON.stringify(previous) === JSON.stringify(next)) return;
-      this.transaction(() => {
-        this.db.exec("DELETE FROM resolutions");
-        for (const id2 of ids)
-          this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
-      });
-      this.changed();
-    }
-  }
-  snapshot() {
-    return this.snapshots.flush();
-  }
-  stageSnapshot() {
-    this.exportEvents();
-    const temp = path7.join(this.dir, "snapshot-v2-" + crypto4.randomUUID() + ".sqlite");
-    const target = new DatabaseSync2(temp);
-    let reading = false;
-    try {
-      this.db.exec("BEGIN");
-      reading = true;
-      target.exec("PRAGMA synchronous=FULL;");
-      target.exec(schema);
-      target.exec("BEGIN");
-      target.prepare("INSERT INTO meta VALUES(?,?)").run("schema", "1");
-      for (const e of this.all()) {
-        target.prepare("INSERT INTO entities VALUES(?,?,?,?,?)").run(e.kind, e.id, e.version, JSON.stringify(e.data), e.updatedAt);
-        target.prepare("INSERT INTO search(id,title,description) VALUES(?,?,?)").run(e.id, e.data.title, e.data.description);
-      }
-      for (const e of this.events())
-        target.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,1)").run(e.id, e.command.commandId, JSON.stringify(e));
-      for (const c of this.db.prepare("SELECT * FROM conflicts").all())
-        target.prepare("INSERT INTO conflicts VALUES(?,?)").run(c.event_id, c.reason);
-      for (const c of this.db.prepare("SELECT * FROM resolutions").all())
-        target.prepare("INSERT INTO resolutions VALUES(?)").run(c.event_id);
-      target.exec("COMMIT;PRAGMA optimize;");
-      assert2(
-        target.prepare("PRAGMA quick_check").get()?.quick_check === "ok",
-        "SNAPSHOT_INVALID",
-        "Snapshot integrity check failed"
-      );
-    } catch (e) {
-      target.close();
-      try {
-        fs8.rmSync(temp, { force: true });
-      } catch {
-      }
-      throw e;
-    } finally {
-      if (reading) this.db.exec("ROLLBACK");
-    }
-    target.close();
-    try {
-      const fd = fs8.openSync(temp, "r+");
-      try {
-        fs8.fsyncSync(fd);
-      } finally {
-        fs8.closeSync(fd);
-      }
-      return temp;
-    } catch (e) {
-      try {
-        fs8.rmSync(temp, { force: true });
-      } catch {
-      }
-      throw e;
-    }
-  }
-  agents() {
-    const now = Date.now();
-    return this.db.prepare("SELECT data,token,fence,expires_at FROM agents ORDER BY agent_id").all().map((r) => ({
-      ...JSON.parse(r.data),
-      token: r.token,
-      fence: r.fence,
-      expiresAt: r.expires_at,
-      state: Number(r.expires_at) > now ? "working" : "lost_contact"
-    }));
-  }
-  claim(raw) {
-    const claim2 = claimSchema.parse(raw);
-    claim2.scopes = [...new Set(claim2.scopes.map(normalizeScope))].sort();
-    this.sync(false);
-    assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve conflicts before starting work");
-    const existing = this.agents().find(
-      (a) => a.agentId === claim2.agentId && a.state === "working"
-    );
-    if (existing) {
-      const resources = [
-        .../* @__PURE__ */ new Set([...this.get(claim2.taskId)?.data.resources ?? [], ...claim2.resources])
-      ].sort();
-      const same = existing.taskId === claim2.taskId && existing.sessionId === claim2.sessionId && existing.role === claim2.role && existing.teamId === claim2.teamId && existing.workspaceId === claim2.workspaceId && JSON.stringify([...existing.scopes].sort()) === JSON.stringify(claim2.scopes) && JSON.stringify([...existing.resources ?? []].sort()) === JSON.stringify(resources) && (!claim2.executionId || claim2.executionId === existing.executionId);
-      if (same) return { ...existing, duplicate: true };
-      throw new NexoError(
-        "AGENT_ACTIVE",
-        "Agent owns another execution or scope; recover its assignment, checkpoint and release before switching.",
-        409,
-        {
-          taskId: existing.taskId,
-          executionId: existing.executionId,
-          expiresAt: existing.expiresAt,
-          fence: existing.fence
-        }
-      );
-    }
-    const agent = this.transaction(() => {
-      const task = this.get(claim2.taskId);
-      assert2(task?.kind === "task", "INVALID_TASK", "Card not found");
-      const delivery = this.get(task.data.deliveryId);
-      assert2(delivery.data.status !== "accepted", "ACCEPTED_DELIVERY", "Accepted delivery");
-      assert2(!task.data.blocker, "BLOCKED", "Card blocked");
-      assert2(
-        task.data.dependencies.every((id2) => {
-          const d = this.get(id2);
-          return this.get(d.data.deliveryId)?.data.workflow.find((s) => s.id === d.data.stageId)?.phase === "done";
-        }),
-        "DEPENDENCIES_PENDING",
-        "Pending dependencies"
-      );
-      assert2(
-        delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase !== "done",
-        "ALREADY_DONE",
-        "Card completed"
-      );
-      assert2(
-        !this.agents().some((a) => a.agentId === claim2.agentId && a.state === "working"),
-        "AGENT_ACTIVE",
-        "Agent already registered; use heartbeat"
-      );
-      const active = this.agents().filter((a) => a.state === "working");
-      this.coordination.validateClaim(claim2);
-      assert2(active.length < this.config.maxAgents, "CAPACITY", "Project capacity reached");
-      if (claim2.teamId) {
-        const team = this.get(claim2.teamId);
-        assert2(
-          team?.kind === "team" && team.data.deliveryId === task.data.deliveryId,
-          "INVALID_TEAM",
-          "Invalid team"
-        );
-        assert2(
-          !task.data.teamId || task.data.teamId === claim2.teamId,
-          "INVALID_TEAM",
-          "Team is not responsible for this card"
-        );
-        assert2(
-          active.filter((a) => a.teamId === claim2.teamId).length < team.data.maxAgents,
-          "CAPACITY",
-          "Team capacity reached"
-        );
-        const teams = new Set(
-          active.filter((a) => this.get(a.taskId)?.data.deliveryId === task.data.deliveryId).map((a) => a.teamId).filter(Boolean)
-        );
-        teams.add(claim2.teamId);
-        assert2(
-          teams.size <= this.config.maxTeamsPerDelivery,
-          "CAPACITY",
-          "Parallel team limit reached"
-        );
-      }
-      assert2(
-        claim2.role !== "executor" || !active.some((a) => a.taskId === claim2.taskId && a.role === "executor"),
-        "TASK_CLAIMED",
-        "Another executor already owns this card"
-      );
-      const scopes = claim2.scopes.map(normalizeScope);
-      claim2.scopes = scopes;
-      if (claim2.role !== "reviewer")
-        for (const a of active.filter(
-          (a2) => a2.role !== "reviewer" && (a2.workspaceId ? this.coordination.workspace(a2.workspaceId)?.path : this.root) === (claim2.workspaceId ? this.coordination.workspace(claim2.workspaceId)?.path : this.root)
-        ))
-          assert2(
-            !scopes.some((s) => a.scopes.some((t) => overlap(s, t))),
-            "SCOPE_CONFLICT",
-            "Write scope owned by " + a.name
-          );
-      const fence = Number(
-        this.db.prepare("SELECT value FROM fences WHERE task_id=?").get(claim2.taskId)?.value ?? 0
-      ) + 1;
-      this.db.prepare(
-        "INSERT INTO fences VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET value=excluded.value"
-      ).run(claim2.taskId, fence);
-      const agent2 = {
-        ...claim2,
-        executionId: claim2.executionId ?? crypto4.randomUUID(),
-        token: crypto4.randomBytes(32).toString("base64url"),
-        fence,
-        startedAt: Date.now(),
-        expiresAt: Date.now() + claim2.ttlSeconds * 1e3,
-        state: "working"
-      };
-      const previous = this.agents().find((a) => a.agentId === agent2.agentId);
-      if (previous) this.coordination.finish(previous);
-      this.db.prepare("INSERT OR REPLACE INTO agents VALUES(?,?,?,?,?,?)").run(
-        agent2.agentId,
-        agent2.taskId,
-        agent2.token,
-        fence,
-        JSON.stringify(agent2),
-        agent2.expiresAt
-      );
-      this.coordination.begin(agent2);
-      return agent2;
-    });
-    try {
-      const task = this.get(claim2.taskId), delivery = this.get(task.data.deliveryId);
-      if (delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase === "queued") {
-        const active = (claim2.role === "reviewer" ? delivery.data.workflow.find((s) => s.phase === "review") : void 0) ?? delivery.data.workflow.find((s) => s.phase === "active");
-        if (active)
-          this.execute({
-            commandId: crypto4.randomUUID(),
-            actor: claim2.agentId,
-            op: "update",
-            kind: "task",
-            id: task.id,
-            expectedVersion: task.version,
-            data: { stageId: active.id },
-            leaseToken: agent.token
-          });
-      }
-      if (delivery.data.status === "planned")
-        this.execute({
-          commandId: crypto4.randomUUID(),
-          actor: claim2.agentId,
-          op: "update",
-          kind: "delivery",
-          id: delivery.id,
-          expectedVersion: delivery.version,
-          data: { status: "active" }
-        });
-    } catch (e) {
-      this.release(agent.token);
-      throw e;
-    }
-    this.changed(false);
-    return agent;
-  }
-  heartbeat(token, activity) {
-    return this.transaction(() => {
-      const agent = this.agents().find((a) => a.token === token);
-      assert2(agent?.state === "working", "STALE_LEASE", "Lease expired or replaced");
-      if (activity) agent.activity = activity.slice(0, 500);
-      agent.expiresAt = Date.now() + agent.ttlSeconds * 1e3;
-      this.db.prepare("UPDATE agents SET data=?,expires_at=? WHERE token=?").run(JSON.stringify(agent), agent.expiresAt, token);
-      this.changed(false);
-      return agent;
-    });
-  }
-  release(token) {
-    const agent = this.agents().find((a) => a.token === token);
-    if (agent) this.coordination.finish(agent);
-    this.db.prepare("DELETE FROM agents WHERE token=?").run(token);
-    this.changed(false);
-    return { released: true };
-  }
-  releaseSession(sessionId) {
-    for (const a of this.agents()) if (a.sessionId === sessionId) this.release(a.token);
-  }
-  state() {
-    this.readResolutions();
-    return {
-      schemaVersion: 1,
-      project: this.config,
-      revision: this.revision,
-      entities: this.all(),
-      agents: this.agents().map(({ token, ...a }) => a),
-      conflicts: this.conflicts(),
-      eventCount: Number(this.db.prepare("SELECT COUNT(*) n FROM events").get()?.n ?? 0)
-    };
-  }
-  search(query) {
-    assert2(query.length <= 200, "INVALID_SEARCH", "Search query is too long", 400);
-    const words = query.match(/[\p{L}\p{N}_-]+/gu) ?? [];
-    if (!words.length) return [];
-    const q = words.map((w) => '"' + w + '"*').join(" AND ");
-    return this.db.prepare("SELECT id FROM search WHERE search MATCH ? ORDER BY rank LIMIT 50").all(q).map((r) => this.get(r.id));
-  }
-};
-function normalizeScope(scope) {
-  const s = scope.replaceAll("\\", "/").replace(/\/$/, "");
-  assert2(
-    s === "." || !s.startsWith("/") && !s.includes(":") && !s.split("/").includes("..") && !s.includes("*"),
-    "INVALID_SCOPE",
-    "Use explicit relative paths without .. or globs",
-    400
-  );
-  return s;
-}
-function overlap(a, b) {
-  return a === "." || b === "." || a === b || a.startsWith(b + "/") || b.startsWith(a + "/");
-}
-function assertAcyclic(start, next, message) {
-  const states = /* @__PURE__ */ new Map(), stack = [[start, false]];
-  while (stack.length) {
-    const [node2, leave] = stack.pop();
-    if (leave) {
-      states.set(node2, 2);
-      continue;
-    }
-    assert2(states.get(node2) !== 1, "CYCLE", message);
-    if (states.get(node2) === 2) continue;
-    states.set(node2, 1);
-    stack.push([node2, true]);
-    for (const child of next(node2)) stack.push([child, false]);
-  }
-}
-
-// src/server.ts
-init_model();
-init_project();
+init_registry();
 async function startServer(root, options = {}) {
-  root = fs9.realpathSync.native(root);
+  root = fs11.realpathSync.native(root);
   if (options.registry !== false) {
     const prior = readRegistry(root);
     if (prior)
@@ -23588,11 +24312,25 @@ async function startServer(root, options = {}) {
         503
       );
   }
-  const store = new Store(root), token = options.token ?? crypto5.randomBytes(32).toString("base64url"), instance = crypto5.randomUUID();
-  const assets = options.assets ?? path8.join(path8.dirname(fileURLToPath2(import.meta.url)), "web");
-  const clients = /* @__PURE__ */ new Set(), tickets = /* @__PURE__ */ new Map(), sessions = /* @__PURE__ */ new Map();
-  const cookieName = "nexo_" + crypto5.createHash("sha256").update(root + "\0" + store.config.id).digest("hex").slice(0, 16);
-  let origin = "", error62, shuttingDown = false;
+  const store = new Store(root), token = options.token ?? crypto7.randomBytes(32).toString("base64url"), instance = crypto7.randomUUID();
+  const checkpoints = new Checkpoints(store);
+  const assets = options.assets ?? path9.join(path9.dirname(fileURLToPath2(import.meta.url)), "web");
+  const streamExpiry = /* @__PURE__ */ new WeakMap();
+  const clients = /* @__PURE__ */ new Set(), tickets = /* @__PURE__ */ new Map();
+  store.db.exec(
+    "CREATE TABLE IF NOT EXISTS board_sessions(digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)"
+  );
+  const ttl = 8 * 36e5;
+  const sessionKey = (cookie) => crypto7.createHash("sha256").update(root + "\0" + store.config.id + "\0" + cookie).digest("hex");
+  const renew = (cookie, res) => {
+    store.db.prepare("INSERT OR REPLACE INTO board_sessions VALUES(?,?)").run(sessionKey(cookie), Date.now() + ttl);
+    res.setHeader(
+      "Set-Cookie",
+      cookieName + "=" + cookie + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" + ttl / 1e3
+    );
+  };
+  const cookieName = "nexo_" + crypto7.createHash("sha256").update(root + "\0" + store.config.id).digest("hex").slice(0, 16);
+  let origin2 = "", error62, shuttingDown = false;
   let closing;
   const measurements = /* @__PURE__ */ new WeakMap();
   const metricRoutes = new Set(
@@ -23617,6 +24355,7 @@ async function startServer(root, options = {}) {
       "telemetry-clear",
       "run-check",
       "executions-export",
+      "quick",
       "claim",
       "heartbeat",
       "release",
@@ -23647,7 +24386,19 @@ async function startServer(root, options = {}) {
     res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
     res.end(output2);
   };
+  let lastPresence = "";
   const broadcast = (durable = true) => {
+    if (!clients.size) return;
+    const payload = JSON.stringify({
+      revision: store.revision,
+      durableRevision: store.durableRevision,
+      instance,
+      ...durable ? {} : { agents: store.agents().map(({ token: _, ...a }) => a), project: store.config },
+      error: error62,
+      snapshot: store.snapshots.state()
+    });
+    if (!durable && payload === lastPresence) return;
+    lastPresence = durable ? "" : payload;
     for (const res of clients) {
       if (res.destroyed || res.writableEnded) {
         clients.delete(res);
@@ -23660,14 +24411,14 @@ async function startServer(root, options = {}) {
         res.write(
           `id: ${instance}:${store.revision}
 event: ${durable ? "change" : "presence"}
-data: ${JSON.stringify({ revision: store.revision, durableRevision: store.durableRevision, instance, ...durable ? {} : { agents: store.agents().map(({ token: _, ...a }) => a), project: store.config }, error: error62, snapshot: store.snapshots.state() })}
+data: ${payload}
 
 `
         );
     }
   };
   store.onChange = broadcast;
-  store.snapshots.onChange = broadcast;
+  store.snapshots.onChange = () => broadcast(false);
   async function readBody(req) {
     let size = 0;
     const chunks = [];
@@ -23692,14 +24443,14 @@ data: ${JSON.stringify({ revision: store.revision, durableRevision: store.durabl
       "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     );
     try {
-      const url2 = new URL(req.url ?? "/", origin);
+      const url2 = new URL(req.url ?? "/", origin2);
       measurements.set(res, {
         start: performance.now(),
         route: metricRoutes.has(url2.pathname) ? url2.pathname : "other"
       });
-      assert2(req.headers.host === new URL(origin).host, "HOST_DENIED", "Invalid Host", 403);
+      assert2(req.headers.host === new URL(origin2).host, "HOST_DENIED", "Invalid Host", 403);
       assert2(
-        !req.headers.origin || req.headers.origin === origin,
+        !req.headers.origin || req.headers.origin === origin2,
         "ORIGIN_DENIED",
         "Invalid Origin",
         403
@@ -23714,11 +24465,16 @@ data: ${JSON.stringify({ revision: store.revision, durableRevision: store.durabl
         return send(res, 200, { instance, version: VERSION, draining: shuttingDown });
       const bearer = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : "";
       const candidate = Buffer.from(bearer), secret = Buffer.from(token);
-      const privileged = candidate.length === secret.length && crypto5.timingSafeEqual(candidate, secret);
+      const privileged = candidate.length === secret.length && crypto7.timingSafeEqual(candidate, secret);
       const cookie = String(req.headers.cookie ?? "").match(
         new RegExp("(?:^|;\\s*)" + cookieName + "=([a-zA-Z0-9_-]+)")
       )?.[1];
-      const loggedIn = !!cookie && (sessions.get(cookie) ?? 0) > Date.now();
+      const expiry = cookie ? Number(
+        store.db.prepare("SELECT expires FROM board_sessions WHERE digest=?").get(sessionKey(cookie))?.expires ?? 0
+      ) : 0;
+      const loggedIn = expiry > Date.now();
+      if (loggedIn && cookie && req.method === "GET" && url2.pathname.startsWith("/api/") && expiry - Date.now() < ttl - 36e5)
+        renew(cookie, res);
       if (url2.pathname === "/api/bootstrap" && req.method === "POST") {
         const body = await readBody(req);
         assert2(
@@ -23728,19 +24484,20 @@ data: ${JSON.stringify({ revision: store.revision, durableRevision: store.durabl
           401
         );
         tickets.delete(body.ticket);
-        const session = crypto5.randomBytes(32).toString("base64url");
-        sessions.set(session, Date.now() + 8 * 36e5);
-        res.setHeader(
-          "Set-Cookie",
-          `${cookieName}=${session}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800`
-        );
+        const session = crypto7.randomBytes(32).toString("base64url");
+        renew(session, res);
         return send(res, 200, { ok: true });
       }
       if (url2.pathname.startsWith("/api/")) {
         assert2(privileged || loggedIn, "AUTH_REQUIRED", "Local authentication required", 401);
+        if (req.method === "GET" && url2.pathname === "/api/checkpoints")
+          return send(res, 200, checkpoints.status());
+        if (req.method === "GET" && url2.pathname === "/api/session")
+          return send(res, 200, { instance });
         if (req.method === "GET" && url2.pathname === "/api/state")
           return send(res, 200, {
             ...store.state(),
+            checkpoints: checkpoints.status(),
             durableRevision: store.durableRevision,
             instance,
             runtimeVersion: VERSION,
@@ -23756,7 +24513,7 @@ data: ${JSON.stringify({ revision: store.revision, durableRevision: store.durabl
             ...result,
             resetRequired: result.resetRequired || url2.searchParams.get("instance") !== instance,
             instance,
-            eventCount: store.state().eventCount,
+            eventCount: Number(store.db.prepare("SELECT COUNT(*) n FROM events").get()?.n),
             project: store.config,
             conflicts: store.conflicts(),
             snapshot: store.snapshots.state(),
@@ -23765,7 +24522,11 @@ data: ${JSON.stringify({ revision: store.revision, durableRevision: store.durabl
         }
         if (req.method === "GET" && url2.pathname === "/api/diagnostics") {
           await store.coordination.refreshChecks();
-          return send(res, 200, { ...store.coordination.diagnostics(), runtimeVersion: VERSION });
+          return send(res, 200, {
+            ...store.coordination.diagnostics(),
+            runtimeVersion: VERSION,
+            checkpoints: checkpoints.status()
+          });
         }
         if (req.method === "GET" && url2.pathname === "/api/executions")
           return send(
@@ -23787,6 +24548,7 @@ data: ${JSON.stringify({ revision: store.revision, durableRevision: store.durabl
           });
           res.write("retry: 1500\n\n");
           clients.add(res);
+          if (!privileged && cookie) streamExpiry.set(res, sessionKey(cookie));
           res.write(`id: ${instance}:${store.revision}
 event: change
 data: {}
@@ -23821,9 +24583,9 @@ data: {}
           error62 ?? "Synchronization error"
         );
         if (url2.pathname === "/api/ticket") {
-          const ticket = crypto5.randomBytes(32).toString("base64url");
+          const ticket = crypto7.randomBytes(32).toString("base64url");
           tickets.set(ticket, Date.now() + 6e4);
-          return send(res, 200, { url: origin + "/#ticket=" + ticket });
+          return send(res, 200, { url: origin2 + "/#ticket=" + ticket });
         }
         if (url2.pathname === "/api/command") {
           await store.coordination.prepareCommands([body]);
@@ -23841,7 +24603,11 @@ data: {}
             });
           if (["task", "diagnostics"].includes(body.view))
             await store.coordination.refreshChecks(body.view === "task" ? body.id : void 0);
-          return send(res, 200, { ...store.coordination.query(body), instance });
+          return send(res, 200, {
+            ...store.coordination.query(body),
+            instance,
+            ...body.view === "diagnostics" ? { checkpoints: checkpoints.status() } : {}
+          });
         }
         if (url2.pathname === "/api/batch") {
           assert2(
@@ -23886,7 +24652,11 @@ data: {}
           return send(res, 200, await store.coordination.runCheck(body));
         if (url2.pathname === "/api/executions-export")
           return send(res, 200, store.coordination.exportExecutions());
-        if (url2.pathname === "/api/claim") return send(res, 200, store.claim(body));
+        if (url2.pathname === "/api/quick") return send(res, 200, store.quick(body));
+        if (url2.pathname === "/api/claim") {
+          const lease = store.claim(body);
+          return send(res, 200, { ...lease, taskVersion: store.get(lease.taskId)?.version });
+        }
         if (url2.pathname === "/api/heartbeat") {
           assert2(typeof body.token === "string", "INVALID_TOKEN", "Token required", 400);
           const a = store.heartbeat(body.token, body.activity);
@@ -23937,21 +24707,21 @@ data: {}
               assert2(
                 a,
                 "CLAIM_REQUIRED",
-                "Before using write or shell tools, register this agent on a card with claim. agentId=" + body.agentId
+                "Use claim for tracked work or quick for a standalone minor edit or inspection. agentId=" + body.agentId
               );
             if (a && body.event === "PreToolUse" && ["Write", "Edit", "MultiEdit"].includes(body.toolName)) {
               assert2(a.role !== "reviewer", "READ_ONLY_CLAIM", "Reviewers have no write scope");
               assert2(typeof body.filePath === "string", "PATH_REQUIRED", "File path required", 400);
-              const workspace = typeof body.workspace === "string" ? fs9.realpathSync.native(body.workspace) : root;
+              const workspace = typeof body.workspace === "string" ? fs11.realpathSync.native(body.workspace) : root;
               const registered = a.workspaceId ? store.coordination.workspace(a.workspaceId)?.path : root;
               assert2(
                 workspace === registered,
                 "WORKSPACE_MISMATCH",
                 "Register the effective worktree and include workspaceId in the claim"
               );
-              const absolute = path8.resolve(workspace, body.filePath), relative = path8.relative(workspace, absolute).replaceAll("\\", "/");
+              const absolute = path9.resolve(workspace, body.filePath), relative = path9.relative(workspace, absolute).replaceAll("\\", "/");
               assert2(
-                relative && !relative.startsWith("../") && !path8.isAbsolute(relative) || store.coordination.allowedExternal(a, absolute),
+                relative && !relative.startsWith("../") && !path9.isAbsolute(relative) || store.coordination.allowedExternal(a, absolute),
                 "SCOPE_DENIED",
                 "File is outside the workspace"
               );
@@ -23962,21 +24732,21 @@ data: {}
                 "SCOPE_DENIED",
                 "File is outside the registered scope"
               );
-              let parent = path8.dirname(absolute);
+              let parent = path9.dirname(absolute);
               while (parent !== workspace) {
-                if (fs9.existsSync(parent))
+                if (fs11.existsSync(parent))
                   assert2(
-                    !fs9.lstatSync(parent).isSymbolicLink(),
+                    !fs11.lstatSync(parent).isSymbolicLink(),
                     "SYMLINK_DENIED",
                     "Do not write through symlinks"
                   );
-                const up = path8.dirname(parent);
+                const up = path9.dirname(parent);
                 if (up === parent) break;
                 parent = up;
               }
-              if (fs9.existsSync(absolute))
+              if (fs11.existsSync(absolute))
                 assert2(
-                  !fs9.lstatSync(absolute).isSymbolicLink(),
+                  !fs11.lstatSync(absolute).isSymbolicLink(),
                   "SYMLINK_DENIED",
                   "Do not write through symlinks"
                 );
@@ -24013,7 +24783,7 @@ data: {}
       };
       const entry = files[url2.pathname];
       assert2(entry, "NOT_FOUND", "File not found", 404);
-      const content = fs9.readFileSync(path8.join(assets, entry[0]));
+      const content = fs11.readFileSync(path9.join(assets, entry[0]));
       res.writeHead(200, { "Content-Type": entry[1] });
       res.end(req.method === "HEAD" ? void 0 : content);
     } catch (e) {
@@ -24029,12 +24799,28 @@ data: {}
   server.headersTimeout = 1e4;
   server.maxHeadersCount = 50;
   try {
-    await new Promise((resolve, reject) => {
+    const listen = (port3) => new Promise((resolve, reject) => {
       server.once("error", reject);
-      server.listen(options.port ?? 0, "127.0.0.1", () => resolve());
+      server.listen(port3, "127.0.0.1", () => {
+        server.off("error", reject);
+        resolve();
+      });
     });
+    const last = Number(
+      store.db.prepare("SELECT value FROM meta WHERE key='boardPort'").get()?.value
+    );
+    try {
+      await listen(
+        options.port ?? (Number.isInteger(last) && last >= 1024 && last <= 65535 ? last : 0)
+      );
+    } catch (err) {
+      if (options.port !== void 0 || !["EADDRINUSE", "EACCES"].includes(err.code ?? ""))
+        throw err;
+      await listen(0);
+    }
     const port2 = server.address().port;
-    origin = `http://127.0.0.1:${port2}`;
+    store.db.prepare("INSERT OR REPLACE INTO meta VALUES('boardPort',?)").run(String(port2));
+    origin2 = `http://127.0.0.1:${port2}`;
     const registry3 = {
       version: 1,
       writerProtocol: 2,
@@ -24046,13 +24832,13 @@ data: {}
       root
     };
     if (options.registry !== false)
-      atomicWrite(path8.join(localDir(root), "server.json"), JSON.stringify(registry3));
+      atomicWrite(path9.join(localDir(root), "server.json"), JSON.stringify(registry3));
   } catch (e) {
     await new Promise((resolve) => server.close(() => resolve()));
     store.close();
     throw e;
   }
-  const synchronize = () => {
+  const synchronize = (force = true) => {
     try {
       const config2 = loadConfig(root);
       try {
@@ -24061,7 +24847,7 @@ data: {}
         telemetry = false;
       }
       assert2(
-        config2.id === store.config.id,
+        config2.id === store.config.id && config2.history === store.config.history,
         "PROJECT_CHANGED",
         "Project identity changed. Restart the service in the correct directory."
       );
@@ -24069,7 +24855,7 @@ data: {}
         store.config = config2;
         store.changed(false);
       }
-      store.sync();
+      store.sync(force);
       store.readResolutions();
       if (error62) {
         error62 = void 0;
@@ -24086,27 +24872,38 @@ data: {}
   let reconcile;
   let watcher;
   try {
-    watcher = fs9.watch(store.eventsDir, () => {
-      clearTimeout(reconcile);
-      reconcile = setTimeout(synchronize, 150);
-    });
+    if (!store.config.history)
+      watcher = fs11.watch(store.eventsDir, (_, name) => {
+        if (!store.historyChanged(name)) return;
+        clearTimeout(reconcile);
+        reconcile = setTimeout(synchronize, 150);
+      });
   } catch (e) {
     await new Promise((resolve) => server.close(() => resolve()));
     if (options.registry !== false)
-      fs9.rmSync(path8.join(localDir(root), "server.json"), { force: true });
+      fs11.rmSync(path9.join(localDir(root), "server.json"), { force: true });
     store.close();
     throw e;
   }
+  let tick = 0;
   const periodic = setInterval(() => {
-    synchronize();
+    tick++;
+    synchronize(!!error62 || tick % 20 === 0);
     store.snapshots.verify();
     broadcast(false);
     for (const [k, expiry] of tickets) if (expiry < Date.now()) tickets.delete(k);
-    for (const [k, expiry] of sessions) if (expiry < Date.now()) sessions.delete(k);
+    if (tick % 20 === 0)
+      store.db.prepare("DELETE FROM board_sessions WHERE expires<=?").run(Date.now());
   }, 3e3);
   periodic.unref();
   const heartbeat = setInterval(() => {
-    for (const res of clients) res.write(": heartbeat\n\n");
+    for (const res of clients) {
+      const key = streamExpiry.get(res);
+      if (key && !store.db.prepare("SELECT 1 FROM board_sessions WHERE digest=? AND expires>?").get(key, Date.now())) {
+        clients.delete(res);
+        res.end();
+      } else res.write(": heartbeat\n\n");
+    }
   }, 15e3);
   heartbeat.unref();
   function close() {
@@ -24117,12 +24914,13 @@ data: {}
       clearTimeout(reconcile);
       clearInterval(periodic);
       clearInterval(heartbeat);
-      watcher.close();
+      watcher?.close();
       for (const client of clients) client.end();
       clients.clear();
       const drained = new Promise((resolve) => server.close(() => resolve()));
       server.closeIdleConnections();
       await drained;
+      await checkpoints.stop();
       try {
         await store.snapshot();
       } catch (e) {
@@ -24131,10 +24929,10 @@ data: {}
           String(e)
         );
       }
-      const file2 = path8.join(localDir(root), "server.json");
+      const file2 = path9.join(localDir(root), "server.json");
       try {
-        if (options.registry !== false && JSON.parse(fs9.readFileSync(file2, "utf8")).instance === instance)
-          fs9.rmSync(file2);
+        if (options.registry !== false && JSON.parse(fs11.readFileSync(file2, "utf8")).instance === instance)
+          fs11.rmSync(file2);
       } catch {
       }
       store.close();
@@ -24142,6 +24940,7 @@ data: {}
     return closing;
   }
   store.snapshots.start();
+  checkpoints.start();
   const port = server.address().port;
   const registry2 = {
     version: 1,
@@ -24153,7 +24952,7 @@ data: {}
     token,
     root
   };
-  return { server, store, registry: registry2, origin, close };
+  return { server, store, registry: registry2, origin: origin2, close };
 }
 
 // src/cli.ts
@@ -24186,6 +24985,55 @@ async function main() {
     );
     return;
   }
+  if (action === "sync") {
+    const root = findProject(cwd);
+    const mode = args[0] ?? "status";
+    if (mode === "status") {
+      const { readRegistry: readRegistry2, probeRegistry: probeRegistry2 } = await Promise.resolve().then(() => (init_registry(), registry_exports));
+      const registry2 = readRegistry2(root);
+      if (registry2 && await probeRegistry2(registry2)) {
+        console.log(JSON.stringify(await request("checkpoints", void 0, root)));
+      } else {
+        const { Store: Store2 } = await Promise.resolve().then(() => (init_store(), store_exports));
+        const { Checkpoints: Checkpoints2 } = await Promise.resolve().then(() => (init_checkpoints(), checkpoints_exports));
+        const store = new Store2(root);
+        try {
+          console.log(JSON.stringify(new Checkpoints2(store).status()));
+        } finally {
+          store.close();
+        }
+      }
+    } else {
+      const { syncCommand: syncCommand2 } = await Promise.resolve().then(() => (init_checkpoints(), checkpoints_exports));
+      console.log(JSON.stringify(await syncCommand2(root, mode)));
+    }
+    return;
+  }
+  if (action === "migrate-history" || action === "merge-history") {
+    const { Store: Store2 } = await Promise.resolve().then(() => (init_store(), store_exports));
+    const root = findProject(cwd);
+    const merging = action === "merge-history";
+    if (merging && !flag("--from")) throw new Error("Supply --from <snapshot.sqlite>");
+    const from = path10.resolve(flag("--from") ?? "");
+    const store = new Store2(root, {
+      mergeCurrent: merging && from === path10.join(
+        root,
+        ".nexo",
+        loadConfig(root).history === "sqlite-branch-v1" ? "local" : "",
+        "project.sqlite"
+      )
+    });
+    try {
+      console.log(
+        JSON.stringify(
+          action === "migrate-history" ? await store.migrateHistory() : await store.mergeHistory(from)
+        )
+      );
+    } finally {
+      store.close();
+    }
+    return;
+  }
   if (action === "snapshot") {
     console.log(JSON.stringify(await request("snapshot", {}, findProject(cwd))));
     return;
@@ -24195,20 +25043,20 @@ async function main() {
     return;
   }
   if (action === "run") {
-    const root = findProject(cwd), workspace = fs10.realpathSync(flag("--workspace") ?? root), taskId = flag("--task"), promptFile = flag("--prompt-file");
+    const root = findProject(cwd), workspace = fs12.realpathSync(flag("--workspace") ?? root), taskId = flag("--task"), promptFile = flag("--prompt-file");
     if (!taskId || !promptFile)
       throw new Error(
         "run requires --task <id> --prompt-file <file> --scope <relative-path> [--workspace <worktree>]"
       );
-    const prompt = fs10.readFileSync(promptFile, "utf8");
+    const prompt = fs12.readFileSync(promptFile, "utf8");
     if (prompt.length > 1e5) throw new Error("Prompt exceeds 100 KiB");
     const scopes = (flag("--scope") ?? "").split(",").filter(Boolean);
     if (!scopes.length) throw new Error("Provide explicit write scopes with --scope");
     const budget = Number(flag("--max-budget-usd") ?? 10);
     if (!Number.isFinite(budget) || budget <= 0 || budget > 1e3)
       throw new Error("Budget must be greater than 0 and at most 1000 USD");
-    const sessionId = crypto6.randomUUID();
-    const workspaceId = workspace === root ? void 0 : "worktree-" + crypto6.createHash("sha256").update(workspace).digest("hex").slice(0, 16);
+    const sessionId = crypto8.randomUUID();
+    const workspaceId = workspace === root ? void 0 : "worktree-" + crypto8.createHash("sha256").update(workspace).digest("hex").slice(0, 16);
     if (workspaceId)
       await request(
         "workspace",
@@ -24235,7 +25083,7 @@ async function main() {
       },
       root
     );
-    const runtime = path9.dirname(fileURLToPath3(import.meta.url)), plugin = path9.dirname(runtime);
+    const runtime = path10.dirname(fileURLToPath3(import.meta.url)), plugin = path10.dirname(runtime);
     const child = spawn3(
       process.env.NEXO_CLAUDE_BIN ?? "claude",
       [
@@ -24292,14 +25140,22 @@ ${prompt}`
           healthError: state.healthError,
           runtimeVersion: state.runtimeVersion,
           snapshot: state.snapshot,
+          checkpoints: state.checkpoints,
           conflicts: state.conflicts,
           eventCount: state.eventCount,
           agents: state.agents,
           checks: {
             loopback: true,
             exclusiveWriter: true,
-            sqliteSnapshot: fs10.existsSync(path9.join(root, ".nexo", "project.sqlite")),
-            projectAlias: fs10.existsSync(path9.join(root, ".claude", "commands", "board.md"))
+            sqliteSnapshot: fs12.existsSync(
+              path10.join(
+                root,
+                ".nexo",
+                config2.history === "sqlite-branch-v1" ? "local" : "",
+                "project.sqlite"
+              )
+            ),
+            projectAlias: fs12.existsSync(path10.join(root, ".claude", "commands", "board.md"))
           }
         },
         null,
@@ -24327,7 +25183,7 @@ ${prompt}`
         JSON.stringify({
           hookSpecificOutput: {
             hookEventName: event,
-            additionalContext: `Nexo identity: agentId=${agentId}; sessionId=${sessionId}. Use query(view=assignment,id=agentId) to recover ownership, query(view=task,id=taskId) for focused context, and claim before writes or shell tools. Repeated identical claims reuse a working lease. Checkpoint before handoff; record result and evidence before completion; heartbeat before expiry and release when finished. Use nexo:planner for hierarchy and dependencies. /board opens the board. Preserve the user's and project's languages.`
+            additionalContext: `Nexo identity: agentId=${agentId}; sessionId=${sessionId}. Questions and status need no records. Reuse open cards. New delivery only for an independent outcome, never per chat. Before writes/shell: claim tracked work or quick for a standalone small edit/inspection with narrow scopes. Respect gates and blockers. Recover via query(view=assignment,id=agentId); use taskVersion from claim. Write/shell hooks renew leases. Release when done. /board opens the board. Preserve the user's and project's languages.`
           }
         })
       );
@@ -24355,7 +25211,7 @@ ${prompt}`
     return;
   }
   console.log(
-    "Nexo \xB7 init | board [--no-open] | doctor | snapshot | resolve <event-id>\nUse --project <directory> to select the project."
+    "Nexo \xB7 init | board [--no-open] | doctor | sync enable|push|pull|status|disable | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project."
   );
 }
 main().catch((e) => {

@@ -166,6 +166,18 @@ export const claimSchema = z
     effort: z.enum(['low', 'medium', 'high', 'max']).optional(),
   })
   .strict();
+export const quickSchema = claimSchema
+  .pick({
+    agentId: true,
+    sessionId: true,
+    name: true,
+    scopes: true,
+    workspaceId: true,
+    activity: true,
+    ttlSeconds: true,
+  })
+  .extend({ sessionId: z.string().min(1).max(200) })
+  .strict();
 export type Claim = z.infer<typeof claimSchema>;
 export type Agent = Claim & {
   token: string;

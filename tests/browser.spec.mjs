@@ -8,7 +8,7 @@ test('real board: live agents, themes, modals, flow, mobile and reduced motion',
   fs.mkdirSync('test-results', { recursive: true });
   const f = fixture();
   f.store.close();
-  const s = await startServer(f.root, { registry: false });
+  let s = await startServer(f.root, { registry: false });
   let browser;
   try {
     browser = await chromium.launch({
@@ -128,6 +128,23 @@ test('real board: live agents, themes, modals, flow, mobile and reduced motion',
     }
     await s.store.snapshot();
     await page.locator('.snapshot-warning').waitFor({ state: 'detached' });
+    const originalOrigin = s.origin;
+    await s.close();
+    s = await startServer(f.root, { registry: false });
+    assert.equal(s.origin, originalOrigin);
+    command(
+      s.store,
+      'task',
+      'form',
+      { description: 'Reconnected without opening a new board' },
+      'update',
+      { leaseToken: formAgent.token },
+    );
+    await page
+      .getByText('Reconnected without opening a new board', { exact: true })
+      .waitFor({ timeout: 15000 });
+    await page.getByText('Live', { exact: true }).first().waitFor();
+    assert.equal(new URL(page.url()).hash, '');
     for (const width of [1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(

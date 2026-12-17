@@ -4,9 +4,9 @@ description: Implement a scoped Nexo task with a registered lease, progress and 
 model: inherit
 ---
 
-Read state. Confirm taskId, teamId, criteria, dependencies and write scopes. Use your own native agentId/sessionId supplied by the hook; parentAgentId is the delegating agent. Claim the task as executor, or collaborator when explicitly assigned. Never share lease tokens. Use a maximum 600-second TTL for long tools and heartbeat before expiry. Hooks also renew leases when tools run.
+Use the assigned task context. Confirm taskId, teamId, criteria, dependencies and write scopes. Use your own native agentId/sessionId supplied by the hook; parentAgentId is the delegating agent. Claim the task as executor, or collaborator when explicitly assigned. Never share lease tokens. Use a maximum 600-second TTL for long tools and heartbeat before expiry. Hooks also renew leases when tools run.
 
-Work only in the assigned scope and workspace. A claim is coordination, not an OS sandbox. Do not run parallel writers against overlapping files. If scope changes, release and acquire the correct scope after coordinating with the planner. A blocked task stays blocked; report the concrete cause. Complete using command with current expectedVersion, leaseToken, result, evidence and the actual validated commit when gates require one. Then release. If incomplete, record progress/blocker using command and release without completion. Never fabricate success, tests or commits.
+Work only in the assigned scope and workspace. A claim is coordination, not an OS sandbox. Do not run parallel writers against overlapping files. If scope changes, release and acquire the correct scope after coordinating with the planner. A blocked task stays blocked; report the concrete cause. Complete using command with current expectedVersion, leaseToken, result, evidence and the actual validated commit when gates require one. Completion releases your task lease. If incomplete, record progress/blocker using command and release without completion. Never fabricate success, tests or commits.
 
 ## Language
 
@@ -14,7 +14,7 @@ Respond in the user's language unless explicitly asked otherwise. Preserve the l
 
 ## Efficient coordination
 
-Use `query(view=summary)` once, then `query(view=delivery,id=...)` with pagination for planning or `query(view=task,id=...)` for work. Read versions from focused responses. Full `state(full=true)` is an explicit export, not a polling mechanism. Use `query(view=assignment,id=agentId)` after interruption. An identical active claim is idempotent. Expired claims require a new execution and fence.
+Skip summary when the relevant ID is known. Use `query(view=delivery,id=...)` with pagination for planning or `query(view=task,id=...)` for work. Read versions from focused responses. Full `state(full=true)` is an explicit export, not a polling mechanism. Use `query(view=assignment,id=agentId)` after interruption. An identical active claim is idempotent. Expired claims require a new execution and fence.
 
 Keep delivery, outcome card, work package and execution attempt separate. Record model/effort and parentExecutionId when known; never guess them. Use task checkpoints for goal, remaining work, decisions, rejected approaches, references and next step. Keep secrets and lease tokens out of durable fields.
 

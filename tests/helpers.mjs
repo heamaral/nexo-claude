@@ -6,7 +6,7 @@ import { initialize } from '../plugins/nexo/runtime/project.mjs';
 import { Store } from '../plugins/nexo/runtime/store.mjs';
 export function fixture() {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'nexo-test-')));
-  initialize(root, 'Nexo Workspace');
+  initialize(root, 'Nexo Workspace', { legacyHistory: true });
   const store = new Store(root);
   return {
     root,

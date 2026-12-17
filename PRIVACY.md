@@ -6,7 +6,7 @@ Nexo is a local, open-source Claude Code plugin. The project maintainer does not
 
 Nexo processes the project location, Claude lifecycle events, task and delivery content, agent and session identifiers, ownership claims, activity and completion evidence used to coordinate work. Content you or an agent supplies may contain names, email addresses or other personal information. Nexo does not require contact details to run.
 
-Durable project history is stored in `.nexo/` event records and closed SQLite snapshots. Live databases, ownership credentials, leases and logs are kept in ignored local state. The native helper and Node caches are stored in Claude's plugin data directory. The authenticated board communicates with the coordinator over the local loopback interface.
+New projects store durable events in `.nexo/project.sqlite`. Legacy projects also store per-event JSON files until migration. The local database stores browser session digests and expiry times for reconnecting. Live databases, ownership credentials, leases and logs are kept in ignored local state. The native helper and Node caches are stored in Claude's plugin data directory. The authenticated board communicates with the coordinator over the local loopback interface.
 
 Local history has no automatic retention deadline. You control local deletion, backups and whether project history is committed or pushed to a Git remote. Git commits, remote copies and backups can retain earlier content after a local edit or deletion. Review the data before sharing it, and do not put secrets in titles, descriptions, results or evidence. Ignored local state and runtime caches should not be committed.
 
@@ -29,3 +29,7 @@ Claude Code sends information according to your Claude configuration and Anthrop
 If you open a public issue, the information you include becomes public under GitHub's policies. Do not include private project data, prompts, tokens or logs containing secrets. Report vulnerabilities privately to the repository owner as described in [SECURITY.md](SECURITY.md).
 
 Nexo is distributed under the [MIT license](LICENSE). This disclosure describes the current implementation; review release changes and your own environment before adoption.
+
+## Optional Git publication
+
+Publishing is off by default. Explicit `sync enable` sends the closed project database, including card content, evidence and event history, to the configured Git origin on `nexo/state`. The running coordinator checks for pending uploads every five minutes. Git uses your existing credentials and author identity. Repository readers can access the history. `sync pull` retrieves it explicitly. Live leases, tokens, browser session digests, measurements and logs are excluded. Stop the coordinator and use `sync disable` to stop automatic publication. Existing commits remain on the remote.

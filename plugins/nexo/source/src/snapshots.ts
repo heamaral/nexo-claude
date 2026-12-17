@@ -38,7 +38,9 @@ export class Snapshots {
   onChange = () => {};
   constructor(
     private target: string,
-    private stage: () => string,
+    private stage: () => Promise<string>,
+    private beforeReplace = () => {},
+    private afterReplace = () => {},
   ) {}
   state(): SnapshotState {
     return {
@@ -51,9 +53,14 @@ export class Snapshots {
   get busy() {
     return !!this.job;
   }
+  restored() {
+    this.publishedGeneration = this.generation;
+    this.artifactStamp = this.stamp();
+    this.info.status = 'ready';
+  }
   start() {
     this.automatic = true;
-    this.schedule(0);
+    if (this.state().dirty) this.schedule(0);
   }
   pause() {
     this.automatic = false;
@@ -115,18 +122,25 @@ export class Snapshots {
     this.info.attempts = 0;
     this.onChange();
     try {
-      temp = this.stage();
-      this.info.attempts = await replaceFile(temp, this.target, (code, attempt) => {
-        this.info.status = 'retrying';
-        this.info.attempts = attempt;
-        this.info.lastError = {
-          code,
-          message: 'Snapshot replacement is waiting for a file handle to be released.',
-          operation: 'replace',
-          at: new Date().toISOString(),
-        };
-        this.onChange();
-      });
+      temp = await this.stage();
+      this.info.attempts = await replaceFile(
+        temp,
+        this.target,
+        (code, attempt) => {
+          this.info.status = 'retrying';
+          this.info.attempts = attempt;
+          this.info.lastError = {
+            code,
+            message: 'Snapshot replacement is waiting for a file handle to be released.',
+            operation: 'replace',
+            at: new Date().toISOString(),
+          };
+          this.onChange();
+        },
+        3000,
+        this.beforeReplace,
+      );
+      this.afterReplace();
       this.artifactStamp = this.stamp();
       this.publishedGeneration = captured;
       this.info.status = this.generation === captured ? 'ready' : 'pending';

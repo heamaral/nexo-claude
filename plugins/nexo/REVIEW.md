@@ -17,3 +17,7 @@ Support: https://github.com/heamaral/nexo-claude/issues
 Privacy: https://github.com/heamaral/nexo-claude/blob/main/PRIVACY.md
 
 Directory verification and human review must be completed by Anthropic. A passing local test or reproducible build is not a claim of directory approval or a security audit.
+
+## Optional Git publication
+
+Publishing is off by default. Explicit `sync enable` sends the closed project database, including card content, evidence and event history, to the configured Git origin on `nexo/state`. The running coordinator checks for pending uploads every five minutes. Git uses your existing credentials and author identity. Repository readers can access the history. `sync pull` retrieves it explicitly. Live leases, tokens, browser session digests, measurements and logs are excluded. Stop the coordinator and use `sync disable` to stop automatic publication. Existing commits remain on the remote.

@@ -81,7 +81,7 @@ export async function ensureServer(root = findProject()): Promise<Registry> {
     });
     child.unref();
     fs.closeSync(log);
-    for (let attempt = 0; attempt < 60; attempt++) {
+    for (let attempt = 0; attempt < 300; attempt++) {
       if (spawnError) throw spawnError;
       const value = await existing();
       if (reusable(value)) return value!;

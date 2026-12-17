@@ -42,6 +42,60 @@ async function main() {
     );
     return;
   }
+  if (action === 'sync') {
+    const root = findProject(cwd);
+    const mode = args[0] ?? 'status';
+    if (mode === 'status') {
+      const { readRegistry, probeRegistry } = await import('./registry.js');
+      const registry = readRegistry(root);
+      if (registry && (await probeRegistry(registry))) {
+        console.log(JSON.stringify(await request('checkpoints', undefined, root)));
+      } else {
+        const { Store } = await import('./store.js');
+        const { Checkpoints } = await import('./checkpoints.js');
+        const store = new Store(root);
+        try {
+          console.log(JSON.stringify(new Checkpoints(store).status()));
+        } finally {
+          store.close();
+        }
+      }
+    } else {
+      const { syncCommand } = await import('./checkpoints.js');
+      console.log(JSON.stringify(await syncCommand(root, mode)));
+    }
+    return;
+  }
+  if (action === 'migrate-history' || action === 'merge-history') {
+    const { Store } = await import('./store.js');
+    const root = findProject(cwd);
+    const merging = action === 'merge-history';
+    if (merging && !flag('--from')) throw new Error('Supply --from <snapshot.sqlite>');
+    const from = path.resolve(flag('--from') ?? '');
+    const store = new Store(root, {
+      mergeCurrent:
+        merging &&
+        from ===
+          path.join(
+            root,
+            '.nexo',
+            loadConfig(root).history === 'sqlite-branch-v1' ? 'local' : '',
+            'project.sqlite',
+          ),
+    });
+    try {
+      console.log(
+        JSON.stringify(
+          action === 'migrate-history'
+            ? await store.migrateHistory()
+            : await store.mergeHistory(from),
+        ),
+      );
+    } finally {
+      store.close();
+    }
+    return;
+  }
   if (action === 'snapshot') {
     console.log(JSON.stringify(await request('snapshot', {}, findProject(cwd))));
     return;
@@ -154,13 +208,21 @@ async function main() {
           healthError: state.healthError,
           runtimeVersion: state.runtimeVersion,
           snapshot: state.snapshot,
+          checkpoints: state.checkpoints,
           conflicts: state.conflicts,
           eventCount: state.eventCount,
           agents: state.agents,
           checks: {
             loopback: true,
             exclusiveWriter: true,
-            sqliteSnapshot: fs.existsSync(path.join(root, '.nexo', 'project.sqlite')),
+            sqliteSnapshot: fs.existsSync(
+              path.join(
+                root,
+                '.nexo',
+                config.history === 'sqlite-branch-v1' ? 'local' : '',
+                'project.sqlite',
+              ),
+            ),
             projectAlias: fs.existsSync(path.join(root, '.claude', 'commands', 'board.md')),
           },
         },
@@ -191,7 +253,7 @@ async function main() {
         JSON.stringify({
           hookSpecificOutput: {
             hookEventName: event,
-            additionalContext: `Nexo identity: agentId=${agentId}; sessionId=${sessionId}. Use query(view=assignment,id=agentId) to recover ownership, query(view=task,id=taskId) for focused context, and claim before writes or shell tools. Repeated identical claims reuse a working lease. Checkpoint before handoff; record result and evidence before completion; heartbeat before expiry and release when finished. Use nexo:planner for hierarchy and dependencies. /board opens the board. Preserve the user's and project's languages.`,
+            additionalContext: `Nexo identity: agentId=${agentId}; sessionId=${sessionId}. Questions and status need no records. Reuse open cards. New delivery only for an independent outcome, never per chat. Before writes/shell: claim tracked work or quick for a standalone small edit/inspection with narrow scopes. Respect gates and blockers. Recover via query(view=assignment,id=agentId); use taskVersion from claim. Write/shell hooks renew leases. Release when done. /board opens the board. Preserve the user's and project's languages.`,
           },
         }),
       );
@@ -220,7 +282,7 @@ async function main() {
     return;
   }
   console.log(
-    'Nexo · init | board [--no-open] | doctor | snapshot | resolve <event-id>\nUse --project <directory> to select the project.',
+    'Nexo · init | board [--no-open] | doctor | sync enable|push|pull|status|disable | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project.',
   );
 }
 main().catch((e) => {

@@ -32,7 +32,7 @@ try {
     });
   const createMs = performance.now() - at;
   at = performance.now();
-  store.snapshot();
+  await store.snapshot();
   const snapshotMs = performance.now() - at;
   at = performance.now();
   const state = store.state();

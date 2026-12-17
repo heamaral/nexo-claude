@@ -103,6 +103,8 @@ Nexo manages its own runtime without changing global Node, PATH or project depen
 
 ## Coordination backed by state
 
+Questions and status checks need no new records. Reuse open cards for related work. For a single minor edit or shell inspection, `quick` reserves narrow scopes without creating a task. Set `quickWork` to `false` in `.nexo/coordination.json` for projects requiring a card for every write or shell invocation.
+
 The planner organizes deliveries, task hierarchy, dependencies and teams. Workers and reviewers claim tasks with explicit identities and scopes, renew their leases during work, and release them when finished. Nexo records ownership; an agent response alone does not establish completion.
 
 - One active executor per task, with explicit collaborators and reviewers.
@@ -128,12 +130,12 @@ your-project/
 └── .nexo/
     ├── project.json       # Project identity and capacity settings
     ├── project.sqlite     # Closed, tracked snapshot without runtime credentials
-    ├── events/            # Immutable JSON events for history and reconstruction
-    ├── resolutions.json   # Explicit conflict acknowledgments, when needed
     └── local/             # Git-ignored live SQLite, leases, tokens and logs
 ```
 
-Run `snapshot` before committing durable Nexo data. SQLite binaries cannot be semantically merged by Git; event history supports reconstruction and explicit conflict handling. Never commit `.nexo/local/` or put secrets in cards and evidence.
+New projects keep immutable events and conflict acknowledgments in `project.sqlite`. Existing projects keep their existing format until [offline migration](docs/ARCHITECTURE.md#sqlite-history). Run `snapshot` before committing durable Nexo data. SQLite binaries cannot be semantically merged by Git; event history supports reconstruction and explicit conflict handling. Never commit `.nexo/local/` or put secrets in cards and evidence.
+
+For projects with several code branches, [optional Git checkpoints](docs/ARCHITECTURE.md#dedicated-git-checkpoints) keep the database on `origin/nexo/state`. Publishing requires explicit activation on each coordinator. Code branches retain project identity and rules. Choose one publisher and review the remote audience first.
 
 The board service binds to `127.0.0.1`. The browser is an authenticated, read-only view; updates flow through MCP. Nexo does not require a hosted Nexo service. Claude itself remains subject to the services and settings you use.
 
@@ -141,7 +143,7 @@ The board service binds to `127.0.0.1`. The browser is an authenticated, read-on
 
 **Release candidate, not a stable production guarantee.** The core suite covers ownership, leases, recovery, event conflicts, snapshots and HTTP/MCP behavior on Windows, Linux and macOS. Browser scenarios cover live updates, graphs, themes, modals and responsive layouts. A Windows test reproduces a real file-sharing violation during snapshot replacement.
 
-See [validation evidence](docs/VALIDATION.md) and [remaining stable-release criteria](docs/RELEASE.md). A full implementation pilot, clean-machine recovery and large-project SLO validation remain outstanding. Snapshot construction and event replay still perform synchronous local SQLite work. There is no distributed scheduler or network multiuser service.
+See [validation evidence](docs/VALIDATION.md) and [remaining stable-release criteria](docs/RELEASE.md). A full implementation pilot, clean-machine recovery and large-project SLO validation remain outstanding. A worker builds snapshots. Cold history replay still runs at startup. There is no distributed scheduler or network multiuser service.
 
 ## Development
 
