@@ -3,7 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { findProject, initialize } from './project.js';
 import { board, ensureServer, request } from './client.js';
-import { claimSchema, commandSchema } from './model.js';
+import { claimSchema, commandSchema, quickSchema } from './model.js';
 import { VERSION } from './version.js';
 import {
   querySchema,
@@ -60,7 +60,7 @@ server.registerTool(
 for (const [name, description, inputSchema, route, readOnly] of [
   [
     'query',
-    'Bounded project queries: summary, task context, delivery page, assignment recovery, search by ID/path/alias, changes since durableRevision, diagnostics, execution history, explicit export. Preserve versions; page with nextCursor. maxBytes is an output budget. Never treat omitted data as absent.',
+    'For task context detail=focused returns short relations; request detail=full or section=evidence for verification. Bounded project queries: summary, task context, delivery page, assignment recovery, search by ID/path/alias, changes since durableRevision, diagnostics, execution history, explicit export. Preserve versions; page with nextCursor. maxBytes is an output budget. Never treat omitted data as absent.',
     querySchema,
     'query',
     true,
@@ -141,22 +141,53 @@ server.registerTool(
   {
     title: 'Nexo command',
     description:
-      'Create/update delivery, task or team; accept a delivery. Explicit commandId is idempotent; expectedVersion prevents overwrites. Create expectedVersion=0. Completed tasks require result + evidence (commit for gated workflows), resolved dependencies/children/blockers; leaseToken required for claimed tasks. Accepted delivery is immutable. Workflow is an array of {id,name,phase:queued|active|review|done,gate?}. Task fields: deliveryId,title,parentId?,teamId?,stageId,dependencies[],criteria[],blocker?,result,evidence:[{label,commit?,url?}]. Team: deliveryId,title,engine,workspace,maxAgents. Delivery: title,description,workflow,status,result,revisionOf?. Clear blocker using empty string.',
-    inputSchema: commandSchema,
+      'Returns id/version/status by default, returnEntity=true for full data. Create/update delivery, task or team; accept a delivery. Explicit commandId is idempotent; expectedVersion prevents overwrites. Create expectedVersion=0. Completed tasks require result + evidence (commit for gated workflows), resolved dependencies/children/blockers; leaseToken required for claimed tasks. Accepted delivery is immutable. Workflow is an array of {id,name,phase:queued|active|review|done,gate?}. Task fields: deliveryId,title,parentId?,teamId?,stageId,dependencies[],criteria[],blocker?,result,evidence:[{label,commit?,url?}]. Team: deliveryId,title,engine,workspace,maxAgents. Delivery: title,description,workflow,status,result,revisionOf?. Clear blocker using empty string.',
+    inputSchema: commandSchema.extend({ returnEntity: z.boolean().default(false) }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   },
-  wrap(async (a) => request('command', a, root())),
+  wrap(async ({ returnEntity, ...args }) => {
+    const result = await request('command', args, root());
+    if (returnEntity) return result;
+    const e = result.entity;
+    return {
+      id: e.id,
+      version: e.version,
+      stageId: e.data.stageId,
+      status: e.data.status,
+      duplicate: result.duplicate,
+    };
+  }),
 );
 server.registerTool(
   'claim',
   {
     title: 'Nexo claim',
     description:
-      'Register an agent on a card before work. Use native agentId and sessionId from hook context. Returns secret ephemeral lease token + monotonic fencing value. One executor per card; collaborators explicit; reviewers read only. Scopes are explicit relative files/directories, no globs. Overlapping writers and capacity excess are rejected. Claim moves queued task into active stage. Heartbeat before TTL, default 120s, max 600s.',
+      'Register an agent on a card before work. Use native agentId and sessionId from hook context. Returns token, fence and post-claim taskVersion. Use taskVersion for expectedVersion. On AGENT_ACTIVE recover assignment before switching. One executor per card; collaborators explicit; reviewers read only. Scopes are explicit relative files/directories, no globs. Overlapping writers and capacity excess are rejected. Claim moves queued task into active stage. Heartbeat before TTL, default 120s, max 600s.',
     inputSchema: claimSchema,
     annotations: { readOnlyHint: false },
   },
-  wrap(async (a) => request('claim', a, root())),
+  wrap(async (a) => {
+    const { token, fence, taskId, taskVersion, executionId, expiresAt, duplicate } = await request(
+      'claim',
+      a,
+      root(),
+    );
+    return { token, fence, taskId, taskVersion, executionId, expiresAt, duplicate };
+  }),
+);
+server.registerTool(
+  'quick',
+  {
+    description:
+      'Temporary scoped lease for a standalone minor edit or shell inspection without a card. Use narrow paths, release when done. Never use for tracked, delegated, gated or blocked work.',
+    inputSchema: quickSchema,
+    annotations: { readOnlyHint: false, destructiveHint: false },
+  },
+  wrap(async (a) => {
+    const { token, fence, expiresAt } = await request('quick', a, root());
+    return { token, fence, expiresAt };
+  }),
 );
 server.registerTool(
   'heartbeat',
@@ -211,7 +242,7 @@ server.registerTool(
   {
     title: 'Nexo snapshot',
     description:
-      'Flush a closed standalone SQLite snapshot through the durable generation visible at invocation before a Git commit. Concurrent requests share a publisher; transient file-sharing errors retry with a deadline. Failure preserves the live SQLite/outbox and last complete snapshot; inspect state.snapshot and retry before committing. Quiesce project changes for a commit that requires the latest generation. JSON events remain the merge/rebuild source. Never commit .nexo/local.',
+      'Flush a closed standalone SQLite snapshot through the durable generation visible at invocation before a Git commit. Concurrent requests share a publisher; transient file-sharing errors retry with a deadline. Failure preserves the live SQLite/outbox and last complete snapshot; inspect state.snapshot and retry before committing. Quiesce project changes for a commit that requires the latest generation. SQLite history includes the event log. Legacy projects retain JSON events until migrated. Never commit .nexo/local.',
     inputSchema: {},
     annotations: { readOnlyHint: false, idempotentHint: true },
   },

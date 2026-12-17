@@ -5,7 +5,7 @@ Nexo is a local service for a trusted operating-system user, not a network-expos
 - HTTP binds to `127.0.0.1`, validates Host/Origin and rejects cross-site requests.
 - The MCP runtime uses the bearer token stored in `.nexo/local/`.
 - The browser receives a 60-second, one-time ticket and exchanges it for an HttpOnly SameSite Strict cookie. The URL fragment is removed from browser history.
-- Browser sessions last eight hours and are invalidated on service restart.
+- Browser sessions expire after eight hours without renewal. An open board periodically renews its session. Only a project-bound digest and expiration are stored in ignored local SQLite. Valid cookies survive service restarts on the same machine. Clear the site's cookies to sign out in that browser.
 - The board is read-only. Commands, claims and conflict resolution require bearer authorization, not a browser cookie.
 - CSP, no CDNs, React text escaping, request size limits and parameterized SQL reduce attack surfaces.
 - Nexo does not execute code supplied in cards, event files or evidence URLs.

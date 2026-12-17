@@ -114,6 +114,7 @@ function App() {
           current
             ? `/api/changes?since=${current.durableRevision}&instance=${encodeURIComponent(current.instance)}`
             : '/api/state',
+          { signal: AbortSignal.timeout(20000) },
         );
         if (!response.ok)
           throw new Error(
@@ -123,7 +124,7 @@ function App() {
           );
         let data = await response.json();
         if (current && data.resetRequired) {
-          response = await fetch('/api/state');
+          response = await fetch('/api/state', { signal: AbortSignal.timeout(20000) });
           if (!response.ok) throw new Error('Could not refresh the project.');
           data = await response.json();
           current = undefined;
@@ -147,7 +148,10 @@ function App() {
           setError('');
         }
       } catch (e) {
-        if (!stopped) setError(String((e as Error).message));
+        if (!stopped) {
+          setError(String((e as Error).message));
+          reconnect();
+        }
       } finally {
         busy = false;
         if (again && !stopped) {
@@ -156,26 +160,68 @@ function App() {
         }
       }
     };
-    void (async () => {
+    let retry: number | undefined,
+      attempt = 0,
+      checking = false,
+      expired = false;
+    const reconnect = () => {
+      if (stopped || expired || retry !== undefined) return;
+      source?.close();
+      setConnection('reconnecting');
+      retry = window.setTimeout(
+        () => {
+          retry = undefined;
+          void connect();
+        },
+        Math.min(30000, 1000 * 2 ** Math.min(attempt++, 5)),
+      );
+    };
+    const connect = async () => {
+      if (stopped || checking) return;
+      checking = true;
       try {
         const ticket = new URLSearchParams(location.hash.slice(1)).get('ticket');
         if (ticket) {
-          window.history.replaceState(null, '', location.pathname);
           const r = await fetch('/api/bootstrap', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ticket }),
+            signal: AbortSignal.timeout(10000),
           });
-          if (!r.ok) throw new Error('Link expired. Run /board again in Claude.');
+          if (r.ok || r.status === 401) window.history.replaceState(null, '', location.pathname);
+          else throw new Error('Unable to open board');
         }
-        await refresh();
+        const check = await fetch('/api/session', { signal: AbortSignal.timeout(10000) });
         if (stopped) return;
+        if (check.status === 401) {
+          expired = true;
+          source?.close();
+          setConnection('offline');
+          setError('Session expired. Run /nexo:board once in Claude to reconnect.');
+          return;
+        }
+        if (!check.ok) throw new Error('Server unavailable');
+        expired = false;
+        if (source?.readyState === EventSource.OPEN) {
+          void refresh();
+          return;
+        }
+        source?.close();
+        await refresh();
+        if (stopped || retry !== undefined) return;
         source = new EventSource('/api/events');
-        source.onopen = () => setConnection('online');
+        source.onopen = () => {
+          attempt = 0;
+          setConnection('online');
+        };
         source.addEventListener('change', () => void refresh());
         source.addEventListener('presence', (event) => {
           const data = JSON.parse((event as MessageEvent).data);
-          if (!current || data.instance !== current.instance) {
+          if (
+            !current ||
+            data.instance !== current.instance ||
+            data.durableRevision !== current.durableRevision
+          ) {
             void refresh();
             return;
           }
@@ -188,16 +234,30 @@ function App() {
           };
           if (!stopped) setState(current);
         });
-        source.onerror = () => {
-          setConnection('reconnecting');
-        };
-      } catch (e) {
-        setError((e as Error).message);
-        setConnection('offline');
+        source.onerror = reconnect;
+      } catch {
+        reconnect();
+      } finally {
+        checking = false;
       }
-    })();
+    };
+    const wake = () => {
+      if (document.visibilityState === 'visible') {
+        window.clearTimeout(retry);
+        retry = undefined;
+        void connect();
+      }
+    };
+    const renewal = window.setInterval(() => void connect(), 30 * 60_000);
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('online', wake);
+    void connect();
     return () => {
       stopped = true;
+      clearInterval(renewal);
+      clearTimeout(retry);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('online', wake);
       source?.close();
     };
   }, []);
@@ -222,19 +282,33 @@ function App() {
     if (!history.length) returnFocus.current = document.activeElement as HTMLElement;
     setHistory((h) => [...h, d]);
   };
-  const entities = state?.entities ?? [],
-    deliveries = entities.filter((e) => e.kind === 'delivery'),
-    tasks = entities.filter((e) => e.kind === 'task'),
-    teams = entities.filter((e) => e.kind === 'team'),
-    agents = state?.agents ?? [],
-    get = (id: string) => entities.find((e) => e.id === id),
+  const { entities, deliveries, tasks, teams, byId, byParent } = React.useMemo(() => {
+    const entities = state?.entities ?? [],
+      tasks = entities.filter((e) => e.kind === 'task');
+    const byParent = new Map<string, Entity[]>();
+    for (const task of tasks) {
+      const parent = task.data.parentId;
+      if (!parent) continue;
+      if (!byParent.has(parent)) byParent.set(parent, []);
+      byParent.get(parent)!.push(task);
+    }
+    return {
+      entities,
+      tasks,
+      teams: entities.filter((e) => e.kind === 'team'),
+      deliveries: entities.filter((e) => e.kind === 'delivery'),
+      byId: new Map(entities.map((e) => [e.id, e])),
+      byParent,
+    };
+  }, [state?.entities]);
+  const agents = state?.agents ?? [],
+    get = (id: string) => byId.get(id),
     delivery = get(selected ?? '');
-  const children = (id: string) => tasks.filter((t) => t.data.parentId === id);
+  const children = (id: string) => byParent.get(id) ?? [];
   const stage = (t: Entity) =>
     get(t.data.deliveryId)?.data.workflow.find((s: any) => s.id === t.data.stageId);
   const done = (t: Entity) => stage(t)?.phase === 'done';
-  const leaves = (items: Entity[]) =>
-    items.filter((t) => !tasks.some((c) => c.data.parentId === t.id));
+  const leaves = (items: Entity[]) => items.filter((t) => !byParent.has(t.id));
   const progress = (items: Entity[]) => {
     const leaf = leaves(items),
       completed = leaf.filter(done).length;
@@ -524,7 +598,9 @@ function App() {
                 ? 'Live'
                 : connection === 'reconnecting'
                   ? 'Reconnecting'
-                  : 'Connecting'}
+                  : connection === 'offline'
+                    ? 'Offline'
+                    : 'Connecting'}
             </span>
             <button
               className="icon-button"

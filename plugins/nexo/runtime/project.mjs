@@ -19850,6 +19850,15 @@ var claimSchema = external_exports.object({
   model: external_exports.string().max(100).optional(),
   effort: external_exports.enum(["low", "medium", "high", "max"]).optional()
 }).strict();
+var quickSchema = claimSchema.pick({
+  agentId: true,
+  sessionId: true,
+  name: true,
+  scopes: true,
+  workspaceId: true,
+  activity: true,
+  ttlSeconds: true
+}).extend({ sessionId: external_exports.string().min(1).max(200) }).strict();
 var NexoError = class extends Error {
   constructor(code, message, status = 409, details) {
     super(message);
@@ -19880,6 +19889,7 @@ function syncDirectory(dir) {
 // src/project.ts
 var configSchema = external_exports.object({
   schemaVersion: external_exports.literal(1),
+  history: external_exports.literal("sqlite-v1").optional(),
   id: external_exports.string().uuid(),
   name: external_exports.string().min(1).max(200),
   maxAgents: external_exports.number().int().min(1).max(128),
@@ -20005,6 +20015,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
   );
   const config2 = {
     schemaVersion: 1,
+    ...options.legacyHistory ? {} : { history: "sqlite-v1" },
     id: crypto.randomUUID(),
     name: name ?? path.basename(root),
     maxAgents: 8,
@@ -20023,7 +20034,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
     path.join(dir, ".gitattributes"),
     "project.sqlite binary\nevents/*.json text eol=lf\n"
   );
-  fs2.mkdirSync(path.join(dir, "events"), { recursive: true });
+  if (!config2.history) fs2.mkdirSync(path.join(dir, "events"), { recursive: true });
   const command = path.join(root, ".claude", "commands", "board.md");
   if (!fs2.existsSync(command))
     atomicWrite(
@@ -20034,7 +20045,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
   if (!fs2.existsSync(rule))
     atomicWrite(
       rule,
-      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. Use focused Nexo MCP query context before starting work.\nUse `nexo:planner` to organize new implementation requests before execution.\nNew requests after an accepted delivery create a new delivery. Preserve accepted history.\nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n"
+      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. A new chat is not a new delivery. Answer questions, inspect files with read tools and report status without creating records. Reuse a related open card first. For an isolated minor edit or shell inspection use quick with narrow scopes and release it when done. Never use quick to bypass tracked work, blockers, evidence, gates, delegation or an explicit tracking request. If quick is disabled, follow the project policy. Create a task only for work needing independent ownership, verification or follow-up. Create a delivery only for a separately acceptable outcome. Preserve accepted history.\nUse nexo:planner for complex plans. \nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n"
     );
   return { root, config: config2, created: true };
 }

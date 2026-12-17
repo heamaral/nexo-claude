@@ -127,3 +127,11 @@ The board receives small presence events for leases and card deltas for durable 
 Upgrade the marketplace/plugin and reconnect Claude sessions together. Existing project rules are intentionally not overwritten; opt in to the new guidance explicitly. New optional task fields and check policies require Nexo 1.1 on every writer. Older clients/daemons may reject those records; do not keep old sessions writing a project after adopting them. Snapshot publication, event reconciliation, fencing and local-only secrets remain unchanged.
 
 Regression fixtures reproduce the audit's scale and failure modes using synthetic content, not private Q9/MU conversations or project files. Byte-size comparisons measure transport volume, not token billing or whole-project speedup. Real project acceptance and Anthropic directory approval remain separate from automated release tests.
+
+## Intake and prompt size
+
+Answer questions without a card. Search for an open card before planning. A dedicated delivery represents an outcome with separate acceptance. An independent work item can be a task within an existing delivery. Preserve accepted history.
+
+For an isolated minor edit or shell inspection use `quick` with `agentId`, `sessionId`, `name` and narrow `scopes`. A quick lease is local, expires, consumes capacity and conflicts with tracked writers. Release it explicitly. It cannot complete a task or run a tracked gate. The choice of when an edit is small is agent guidance. Shell commands are not sandboxed. Projects requiring card tracking can set `{"schema":1,"quickWork":false}` or add the field to their existing configuration.
+
+MCP `command` returns a receipt by default. Use `returnEntity:true` for the full record. `claim` returns `taskVersion` after any stage change. Use `query(view=assignment,id=...)` after interruption and recover existing ownership before requesting a different scope. Task queries give concise relationships and mark omitted evidence. Use `detail=full` or `section=evidence` for review. Full board export is explicit.

@@ -5,11 +5,10 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// src/store.ts
-import fs6 from "node:fs";
-import path5 from "node:path";
-import crypto3 from "node:crypto";
-import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
+// src/history.ts
+import fs from "node:fs";
+import crypto from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -19850,6 +19849,15 @@ var claimSchema = external_exports.object({
   model: external_exports.string().max(100).optional(),
   effort: external_exports.enum(["low", "medium", "high", "max"]).optional()
 }).strict();
+var quickSchema = claimSchema.pick({
+  agentId: true,
+  sessionId: true,
+  name: true,
+  scopes: true,
+  workspaceId: true,
+  activity: true,
+  ttlSeconds: true
+}).extend({ sessionId: external_exports.string().min(1).max(200) }).strict();
 var NexoError = class extends Error {
   constructor(code, message, status = 409, details) {
     super(message);
@@ -19865,31 +19873,101 @@ function assert2(ok, code, message, status = 409) {
   if (!ok) throw new NexoError(code, message, status);
 }
 
+// src/history.ts
+var loose = /^[0-9a-f-]{36}\.json$/;
+function stamp(file2) {
+  const st = fs.lstatSync(file2);
+  assert2(st.isFile() && !st.isSymbolicLink(), "INVALID_HISTORY", "Expected a regular file");
+  return [st.ino, st.size, st.mtimeMs, st.ctimeMs].join(":");
+}
+function validateEvent(event, projectId) {
+  const { hash: hash3, ...body } = event;
+  assert2(
+    typeof event.id === "string" && loose.test(event.id + ".json") && event.schema === 1 && event.projectId === projectId && Array.isArray(event.parents) && event.parents.every((p) => typeof p === "string") && crypto.createHash("sha256").update(JSON.stringify(body)).digest("hex") === hash3,
+    "INVALID_EVENT",
+    "Invalid event integrity or project"
+  );
+  commandSchema.parse(event.command);
+  return event;
+}
+function looseEvent(file2, projectId) {
+  stamp(file2);
+  assert2(fs.statSync(file2).size < 1024 * 1024, "INVALID_EVENT", "Invalid event file");
+  const e = validateEvent(JSON.parse(fs.readFileSync(file2, "utf8")), projectId);
+  assert2(file2.endsWith(e.id + ".json"), "INVALID_EVENT", "Event filename mismatch");
+  return e;
+}
+function readHistory(file2, projectId) {
+  const before = stamp(file2);
+  const db = new DatabaseSync(file2, { readOnly: true, allowExtension: false });
+  try {
+    db.exec("PRAGMA trusted_schema=OFF;PRAGMA query_only=ON;BEGIN");
+    const meta3 = (key) => db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
+    const generation = meta3("generation");
+    assert2(
+      meta3("schema") === "1" && meta3("project") === projectId && typeof generation === "string" && /^[0-9a-f-]{36}$/.test(generation),
+      "INVALID_HISTORY",
+      "Snapshot identity mismatch"
+    );
+    assert2(
+      db.prepare("PRAGMA quick_check").get()?.quick_check === "ok",
+      "INVALID_HISTORY",
+      "Corrupt snapshot"
+    );
+    const events = /* @__PURE__ */ new Map();
+    const digest2 = crypto.createHash("sha256");
+    for (const row of db.prepare("SELECT id,event FROM events ORDER BY id").iterate()) {
+      const e = validateEvent(JSON.parse(String(row.event)), projectId);
+      assert2(row.id === e.id && !events.has(e.id), "INVALID_HISTORY", "Duplicate or invalid event");
+      events.set(e.id, e);
+      digest2.update(e.hash);
+    }
+    const resolutions = db.prepare("SELECT event_id FROM resolutions ORDER BY event_id").all().map((r) => String(r.event_id));
+    assert2(
+      digest2.update(JSON.stringify(resolutions)).digest("hex") === meta3("digest") && before === stamp(file2),
+      "INVALID_HISTORY",
+      "Incomplete or changing history"
+    );
+    return { events, resolutions, generation, stamp: before };
+  } finally {
+    db.close();
+  }
+}
+
+// src/store.ts
+import { Worker } from "node:worker_threads";
+import fs7 from "node:fs";
+import path5 from "node:path";
+import crypto4 from "node:crypto";
+import { DatabaseSync as DatabaseSync3 } from "node:sqlite";
+
 // src/project.ts
-import fs2 from "node:fs";
+import fs3 from "node:fs";
 import path2 from "node:path";
-import crypto from "node:crypto";
+import crypto2 from "node:crypto";
 
 // src/files.ts
-import fs from "node:fs";
+import fs2 from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 function syncDirectory(dir) {
   if (process.platform === "win32") return;
-  const fd = fs.openSync(dir, "r");
+  const fd = fs2.openSync(dir, "r");
   try {
-    fs.fsyncSync(fd);
+    fs2.fsyncSync(fd);
   } finally {
-    fs.closeSync(fd);
+    fs2.closeSync(fd);
   }
 }
-async function replaceFile(source, target, onRetry, timeoutMs = 3e3) {
+async function replaceFile(source, target, onRetry, timeoutMs = 3e3, beforeReplace = () => {
+}) {
   const deadline = Date.now() + timeoutMs;
   let attempt = 0;
   for (; ; ) {
     attempt++;
     try {
-      await fs.promises.rename(source, target);
+      beforeReplace();
+      await fs2.promises.rename(source, target);
       syncDirectory(path.dirname(target));
       return attempt;
     } catch (e) {
@@ -19906,38 +19984,39 @@ async function replaceFile(source, target, onRetry, timeoutMs = 3e3) {
 // src/project.ts
 var configSchema = external_exports.object({
   schemaVersion: external_exports.literal(1),
+  history: external_exports.literal("sqlite-v1").optional(),
   id: external_exports.string().uuid(),
   name: external_exports.string().min(1).max(200),
   maxAgents: external_exports.number().int().min(1).max(128),
   maxTeamsPerDelivery: external_exports.number().int().min(1).max(32)
 }).strict();
 function atomicWrite(file2, data, mode = 384) {
-  fs2.mkdirSync(path2.dirname(file2), { recursive: true });
-  const temp = file2 + "." + crypto.randomUUID() + ".tmp";
+  fs3.mkdirSync(path2.dirname(file2), { recursive: true });
+  const temp = file2 + "." + crypto2.randomUUID() + ".tmp";
   try {
-    const fd = fs2.openSync(temp, "wx", mode);
+    const fd = fs3.openSync(temp, "wx", mode);
     try {
-      fs2.writeFileSync(fd, data);
-      fs2.fsyncSync(fd);
+      fs3.writeFileSync(fd, data);
+      fs3.fsyncSync(fd);
     } finally {
-      fs2.closeSync(fd);
+      fs3.closeSync(fd);
     }
-    fs2.renameSync(temp, file2);
+    fs3.renameSync(temp, file2);
     syncDirectory(path2.dirname(file2));
   } catch (e) {
     try {
-      fs2.rmSync(temp, { force: true });
+      fs3.rmSync(temp, { force: true });
     } catch {
     }
     throw e;
   }
 }
 function gitDirectory(cwd) {
-  let current = fs2.realpathSync.native(cwd);
+  let current = fs3.realpathSync.native(cwd);
   for (; ; ) {
     const entry = path2.join(current, ".git");
-    if (fs2.existsSync(entry)) {
-      const stat = fs2.lstatSync(entry);
+    if (fs3.existsSync(entry)) {
+      const stat = fs3.lstatSync(entry);
       assert2(
         !stat.isSymbolicLink(),
         "UNSAFE_GIT_DIRECTORY",
@@ -19949,9 +20028,9 @@ function gitDirectory(cwd) {
         "UNSAFE_GIT_DIRECTORY",
         "Invalid Git worktree pointer"
       );
-      const match = /^gitdir:\s*([^\r\n]+)\s*$/.exec(fs2.readFileSync(entry, "utf8"));
+      const match = /^gitdir:\s*([^\r\n]+)\s*$/.exec(fs3.readFileSync(entry, "utf8"));
       assert2(match, "UNSAFE_GIT_DIRECTORY", "Invalid Git worktree pointer");
-      return fs2.realpathSync.native(path2.resolve(current, match[1].trim()));
+      return fs3.realpathSync.native(path2.resolve(current, match[1].trim()));
     }
     const parent = path2.dirname(current);
     if (parent === current) return;
@@ -19961,18 +20040,18 @@ function gitDirectory(cwd) {
 function loadConfig(root) {
   const dir = path2.join(root, ".nexo");
   assert2(
-    !fs2.lstatSync(dir).isSymbolicLink(),
+    !fs3.lstatSync(dir).isSymbolicLink(),
     "UNSAFE_PATH",
     ".nexo must not be a symbolic link",
     400
   );
-  return configSchema.parse(JSON.parse(fs2.readFileSync(path2.join(dir, "project.json"), "utf8")));
+  return configSchema.parse(JSON.parse(fs3.readFileSync(path2.join(dir, "project.json"), "utf8")));
 }
 function localDir(root) {
   const dir = path2.join(root, ".nexo", "local");
-  fs2.mkdirSync(dir, { recursive: true, mode: 448 });
+  fs3.mkdirSync(dir, { recursive: true, mode: 448 });
   assert2(
-    !fs2.lstatSync(dir).isSymbolicLink(),
+    !fs3.lstatSync(dir).isSymbolicLink(),
     "UNSAFE_PATH",
     "local must not be a symbolic link",
     400
@@ -19981,9 +20060,9 @@ function localDir(root) {
 }
 function safeEventsDir(root) {
   const dir = path2.join(root, ".nexo", "events");
-  fs2.mkdirSync(dir, { recursive: true });
+  fs3.mkdirSync(dir, { recursive: true });
   assert2(
-    !fs2.lstatSync(dir).isSymbolicLink(),
+    !fs3.lstatSync(dir).isSymbolicLink(),
     "UNSAFE_PATH",
     "events must not be a symbolic link",
     400
@@ -19992,14 +20071,14 @@ function safeEventsDir(root) {
 }
 
 // src/locks.ts
-import fs3 from "node:fs";
+import fs4 from "node:fs";
 import path3 from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
 function tryLock(root, name) {
   const file2 = path3.join(localDir(root), name + ".sqlite");
-  if (fs3.existsSync(file2))
-    assert2(!fs3.lstatSync(file2).isSymbolicLink(), "UNSAFE_PATH", "Lock cannot be a symlink");
-  const db = new DatabaseSync(file2, { timeout: 0 });
+  if (fs4.existsSync(file2))
+    assert2(!fs4.lstatSync(file2).isSymbolicLink(), "UNSAFE_PATH", "Lock cannot be a symlink");
+  const db = new DatabaseSync2(file2, { timeout: 0 });
   try {
     db.exec("BEGIN IMMEDIATE");
   } catch (e) {
@@ -20031,14 +20110,20 @@ function acquireWriter(root) {
 }
 
 // src/snapshots.ts
-import fs4 from "node:fs";
+import fs5 from "node:fs";
 var Snapshots = class {
-  constructor(target, stage) {
+  constructor(target, stage, beforeReplace = () => {
+  }, afterReplace = () => {
+  }) {
     this.target = target;
     this.stage = stage;
+    this.beforeReplace = beforeReplace;
+    this.afterReplace = afterReplace;
   }
   target;
   stage;
+  beforeReplace;
+  afterReplace;
   generation = 0;
   publishedGeneration = -1;
   job;
@@ -20071,9 +20156,14 @@ var Snapshots = class {
   get busy() {
     return !!this.job;
   }
+  restored() {
+    this.publishedGeneration = this.generation;
+    this.artifactStamp = this.stamp();
+    this.info.status = "ready";
+  }
   start() {
     this.automatic = true;
-    this.schedule(0);
+    if (this.state().dirty) this.schedule(0);
   }
   pause() {
     this.automatic = false;
@@ -20081,7 +20171,7 @@ var Snapshots = class {
   }
   stamp() {
     try {
-      const s = fs4.lstatSync(this.target);
+      const s = fs5.lstatSync(this.target);
       return s.isFile() ? [s.dev, s.ino, s.size, s.mtimeMs, s.ctimeMs].join(":") : "";
     } catch {
       return "";
@@ -20135,18 +20225,25 @@ var Snapshots = class {
     this.info.attempts = 0;
     this.onChange();
     try {
-      temp = this.stage();
-      this.info.attempts = await replaceFile(temp, this.target, (code, attempt) => {
-        this.info.status = "retrying";
-        this.info.attempts = attempt;
-        this.info.lastError = {
-          code,
-          message: "Snapshot replacement is waiting for a file handle to be released.",
-          operation: "replace",
-          at: (/* @__PURE__ */ new Date()).toISOString()
-        };
-        this.onChange();
-      });
+      temp = await this.stage();
+      this.info.attempts = await replaceFile(
+        temp,
+        this.target,
+        (code, attempt) => {
+          this.info.status = "retrying";
+          this.info.attempts = attempt;
+          this.info.lastError = {
+            code,
+            message: "Snapshot replacement is waiting for a file handle to be released.",
+            operation: "replace",
+            at: (/* @__PURE__ */ new Date()).toISOString()
+          };
+          this.onChange();
+        },
+        3e3,
+        this.beforeReplace
+      );
+      this.afterReplace();
       this.artifactStamp = this.stamp();
       this.publishedGeneration = captured;
       this.info.status = this.generation === captured ? "ready" : "pending";
@@ -20173,7 +20270,7 @@ var Snapshots = class {
     } finally {
       if (temp) {
         try {
-          await fs4.promises.rm(temp, { force: true });
+          await fs5.promises.rm(temp, { force: true });
         } catch {
         }
       }
@@ -20189,9 +20286,9 @@ var Snapshots = class {
 };
 
 // src/coordination.ts
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 import path4 from "node:path";
-import crypto2 from "node:crypto";
+import crypto3 from "node:crypto";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 var coordinationTables = `
@@ -20204,7 +20301,7 @@ CREATE TABLE IF NOT EXISTS hook_seen(id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS check_runs(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTEGER NOT NULL, bytes INTEGER NOT NULL, latency_ms REAL NOT NULL);
 `;
-var digest = (v) => crypto2.createHash("sha256").update(v).digest("hex");
+var digest = (v) => crypto3.createHash("sha256").update(v).digest("hex");
 var executeFile = promisify(execFile);
 async function gitRead(cwd, args) {
   const { stdout } = await executeFile("git", args, {
@@ -20231,6 +20328,7 @@ var executionSummarySchema = external_exports.object({
 }).strict();
 var configSchema2 = external_exports.object({
   schema: external_exports.literal(1),
+  quickWork: external_exports.boolean().default(true),
   telemetry: external_exports.boolean().default(false),
   resources: external_exports.array(
     external_exports.object({
@@ -20286,6 +20384,7 @@ var querySchema = external_exports.object({
   deliveryId: id.optional(),
   cursor: external_exports.string().max(200).optional(),
   limit: external_exports.number().int().min(1).max(100).default(30),
+  detail: external_exports.enum(["focused", "full"]).default("focused"),
   fields: external_exports.array(
     external_exports.enum([
       "description",
@@ -20346,14 +20445,14 @@ var Coordination = class {
   prepared = /* @__PURE__ */ new Map();
   config() {
     const file2 = path4.join(this.store.root, ".nexo", "coordination.json");
-    if (!fs5.existsSync(file2)) return configSchema2.parse({ schema: 1 });
+    if (!fs6.existsSync(file2)) return configSchema2.parse({ schema: 1 });
     assert2(
-      !fs5.lstatSync(file2).isSymbolicLink(),
+      !fs6.lstatSync(file2).isSymbolicLink(),
       "SYMLINK_DENIED",
       "Coordination config cannot be a symlink"
     );
-    assert2(fs5.statSync(file2).size <= 262144, "CONFIG_LIMIT", "Coordination config exceeds 256 KiB");
-    const cfg = configSchema2.parse(JSON.parse(fs5.readFileSync(file2, "utf8")));
+    assert2(fs6.statSync(file2).size <= 262144, "CONFIG_LIMIT", "Coordination config exceeds 256 KiB");
+    const cfg = configSchema2.parse(JSON.parse(fs6.readFileSync(file2, "utf8")));
     for (const key of ["resources", "repositories", "checks", "adapters"])
       assert2(
         new Set(cfg[key].map((v) => v.id)).size === cfg[key].length,
@@ -20454,7 +20553,7 @@ var Coordination = class {
         p = parent.data.parentId;
       }
       if (q.section) {
-        const values = q.section === "ancestors" ? ancestors : q.section === "children" ? s.all("task").filter((v) => v.data.parentId === e.id) : q.section === "dependencies" ? e.data.dependencies.map((key) => s.get(key)).filter(Boolean) : ["references", "decisions", "remaining"].includes(q.section) ? e.data.checkpoint?.[q.section] ?? [] : e.data[q.section] ?? [];
+        const values = q.section === "ancestors" ? ancestors : q.section === "children" ? s.childrenOf(e.id) : q.section === "dependencies" ? e.data.dependencies.map((key) => s.get(key)).filter(Boolean) : ["references", "decisions", "remaining"].includes(q.section) ? e.data.checkpoint?.[q.section] ?? [] : e.data[q.section] ?? [];
         return this.page(
           values.map((v, index) => ({
             id: String(index).padStart(8, "0"),
@@ -20464,12 +20563,28 @@ var Coordination = class {
           { ...base, taskId: e.id, version: e.version, section: q.section }
         );
       }
+      const related = (v) => q.detail === "full" ? this.compact(v) : {
+        id: v.id,
+        version: v.version,
+        title: v.data.title,
+        stageId: v.data.stageId,
+        phase: this.phase(v),
+        blocker: v.data.blocker,
+        waiting: v.data.waiting
+      };
       const result = {
         ...base,
-        task: this.compact(e, ["criteria", "dependencies", "checkpoint", "evidence", ...q.fields]),
-        ancestors: ancestors.map((v) => this.compact(v)),
-        dependencies: e.data.dependencies.map((key) => s.get(key)).filter(Boolean).map((v) => this.compact(v)),
-        children: s.all("task").filter((v) => v.data.parentId === e.id).map((v) => this.compact(v)),
+        task: this.compact(e, [
+          "criteria",
+          "dependencies",
+          "checkpoint",
+          ...q.detail === "full" ? ["evidence"] : [],
+          ...q.fields
+        ]),
+        ...q.detail === "focused" && e.data.evidence.length && !q.fields.includes("evidence") ? { evidenceCount: e.data.evidence.length, evidenceOmitted: true } : {},
+        ancestors: ancestors.map(related),
+        dependencies: e.data.dependencies.map((key) => s.get(key)).filter(Boolean).map(related),
+        children: s.childrenOf(e.id).map(related),
         agents: s.agents().filter((a) => a.taskId === e.id).map((a) => this.publicAgent(a)),
         checks: this.checks(e),
         nextAction: this.readiness(e)
@@ -20484,13 +20599,21 @@ var Coordination = class {
       return result;
     }
     if (q.view === "summary") {
-      const tasks = s.all("task"), counts = {};
-      for (const t of tasks) {
-        const phase = this.phase(t) ?? "unknown";
+      const deliveries = s.all("delivery"), workflows = new Map(
+        deliveries.map((d) => [
+          d.id,
+          new Map(d.data.workflow.map((v) => [v.id, v.phase]))
+        ])
+      );
+      const counts = {};
+      for (const t of s.db.prepare(
+        "SELECT json_extract(data,'$.deliveryId') AS delivery,json_extract(data,'$.stageId') AS stage FROM entities WHERE kind='task'"
+      ).iterate()) {
+        const phase = workflows.get(String(t.delivery))?.get(String(t.stage)) ?? "unknown";
         counts[phase] = (counts[phase] ?? 0) + 1;
       }
       return this.page(
-        s.all("delivery").map((e) => this.compact(e)),
+        deliveries.map((e) => this.compact(e)),
         q,
         {
           ...base,
@@ -20503,7 +20626,8 @@ var Coordination = class {
         }
       );
     }
-    let list = s.all(q.kind);
+    const requestedDelivery = q.deliveryId ?? (q.view === "delivery" ? q.id : void 0);
+    let list = q.kind === "task" && requestedDelivery ? s.deliveryTasks(requestedDelivery) : s.all(q.kind);
     if (q.view === "search") {
       const needle = (q.query ?? "").toLocaleLowerCase();
       const matched = new Set(s.search(q.query ?? "").map((e) => e.id));
@@ -20555,7 +20679,7 @@ var Coordination = class {
     });
     const owners = this.store.agents().filter((a) => a.state === "working" && a.taskId === t.id);
     const resources = this.resourceStatus(t.data.resources ?? []);
-    const childrenPending = this.store.all("task").filter((v) => v.data.parentId === t.id && this.phase(v) !== "done").map((v) => v.id);
+    const childrenPending = this.store.childrenOf(t.id).filter((v) => this.phase(v) !== "done").map((v) => v.id);
     return {
       ready: this.phase(t) !== "done" && !t.data.blocker && !t.data.waiting && !dependencies.length && !owners.length && !childrenPending.length && resources.every((r) => r.available > 0 && !r.owner),
       dependencies,
@@ -20571,7 +20695,7 @@ var Coordination = class {
     };
   }
   schedule(deliveryId) {
-    const tasks = this.store.all("task").filter((t) => !deliveryId || t.data.deliveryId === deliveryId);
+    const tasks = deliveryId ? this.store.deliveryTasks(deliveryId) : this.store.all("task");
     const reverse = /* @__PURE__ */ new Map();
     for (const t of tasks)
       for (const dep of t.data.dependencies) reverse.set(dep, [...reverse.get(dep) ?? [], t.id]);
@@ -20620,21 +20744,21 @@ var Coordination = class {
       };
     });
   }
-  validateClaim(a) {
+  validateClaim(a, quick = false) {
     const task = this.store.get(a.taskId);
     assert2(
-      !task.data.waiting,
+      quick || !task.data.waiting,
       "WAITING",
       "Clear the waiting reason with a versioned command before claiming"
     );
-    a.resources = [.../* @__PURE__ */ new Set([...task.data.resources ?? [], ...a.resources ?? []])];
+    a.resources = [.../* @__PURE__ */ new Set([...task?.data.resources ?? [], ...a.resources ?? []])];
     for (const r of this.resourceStatus(a.resources))
       if (r.available < 1 || r.owner)
         throw new NexoError("RESOURCE_BUSY", `Resource ${r.id} is unavailable`, 409, r);
     if (a.workspaceId) {
       const w = this.workspace(a.workspaceId);
       assert2(
-        w && fs5.existsSync(w.path),
+        w && fs6.existsSync(w.path),
         "WORKSPACE_MISSING",
         "Register a valid workspace before claiming"
       );
@@ -20649,7 +20773,7 @@ var Coordination = class {
     const prior = this.store.db.prepare("SELECT id FROM executions WHERE id=?").get(a.executionId);
     assert2(!prior, "EXECUTION_EXISTS", "Use a new executionId for a new lease");
     assert2(
-      !fs5.existsSync(path4.join(this.store.root, ".nexo", "executions", a.executionId + ".json")),
+      !fs6.existsSync(path4.join(this.store.root, ".nexo", "executions", a.executionId + ".json")),
       "EXECUTION_EXISTS",
       "This execution ID already belongs to exported project history"
     );
@@ -20695,14 +20819,14 @@ var Coordination = class {
       return e;
     });
     const folder = path4.join(this.store.root, ".nexo", "executions");
-    if (!fs5.existsSync(folder)) return local;
+    if (!fs6.existsSync(folder)) return local;
     assert2(
-      !fs5.lstatSync(folder).isSymbolicLink(),
+      !fs6.lstatSync(folder).isSymbolicLink(),
       "SYMLINK_DENIED",
       "Execution history cannot be a symlink"
     );
     const records = new Map(local.map((e) => [e.id, e]));
-    const names = fs5.readdirSync(folder).filter((name) => /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\.json$/.test(name));
+    const names = fs6.readdirSync(folder).filter((name) => /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\.json$/.test(name));
     assert2(
       names.length <= 1e4,
       "HISTORY_LIMIT",
@@ -20711,11 +20835,11 @@ var Coordination = class {
     for (const name of names) {
       const file2 = path4.join(folder, name);
       assert2(
-        !fs5.lstatSync(file2).isSymbolicLink() && fs5.statSync(file2).size <= 16384,
+        !fs6.lstatSync(file2).isSymbolicLink() && fs6.statSync(file2).size <= 16384,
         "HISTORY_LIMIT",
         "Invalid execution summary"
       );
-      const e = executionSummarySchema.parse(JSON.parse(fs5.readFileSync(file2, "utf8")));
+      const e = executionSummarySchema.parse(JSON.parse(fs6.readFileSync(file2, "utf8")));
       assert2(
         e.projectId === this.store.config.id && name === e.id + ".json",
         "PROJECT_MISMATCH",
@@ -20729,11 +20853,11 @@ var Coordination = class {
   exportExecutions() {
     const folder = path4.join(this.store.root, ".nexo", "executions");
     assert2(
-      !fs5.existsSync(folder) || !fs5.lstatSync(folder).isSymbolicLink(),
+      !fs6.existsSync(folder) || !fs6.lstatSync(folder).isSymbolicLink(),
       "SYMLINK_DENIED",
       "Execution folder cannot be a symlink"
     );
-    fs5.mkdirSync(folder, { recursive: true });
+    fs6.mkdirSync(folder, { recursive: true });
     let count = 0;
     for (const e of this.executions().filter((e2) => e2.status !== "working")) {
       const safe = {
@@ -20750,7 +20874,7 @@ var Coordination = class {
         status: e.status
       };
       const file2 = path4.join(folder, e.id + ".json");
-      if (!fs5.existsSync(file2)) {
+      if (!fs6.existsSync(file2)) {
         atomicWrite(file2, JSON.stringify(safe, null, 2) + "\n");
         count++;
       }
@@ -20768,7 +20892,7 @@ var Coordination = class {
       "PROJECT_MISMATCH",
       "Choose the intended coordinator project identity"
     );
-    const absolute = fs5.realpathSync.native(path4.resolve(this.store.root, v.path));
+    const absolute = fs6.realpathSync.native(path4.resolve(this.store.root, v.path));
     const prior = this.workspace(v.id);
     if (prior && this.store.agents().some((a) => a.state === "working" && a.workspaceId === v.id))
       assert2(
@@ -20776,7 +20900,7 @@ var Coordination = class {
         "WORKSPACE_ACTIVE",
         "Release active workspace claims before changing its path or coordination mode"
       );
-    const common = async (cwd) => fs5.realpathSync.native(
+    const common = async (cwd) => fs6.realpathSync.native(
       path4.resolve(cwd, await gitRead(cwd, ["rev-parse", "--git-common-dir"]))
     );
     const [checkoutCommon, coordinatorCommon] = await Promise.all([
@@ -20789,8 +20913,8 @@ var Coordination = class {
       "Workspace is not a worktree of this repository"
     );
     const localConfig = path4.join(absolute, ".nexo", "project.json");
-    if (absolute !== this.store.root && fs5.existsSync(localConfig)) {
-      const other = JSON.parse(fs5.readFileSync(localConfig, "utf8"));
+    if (absolute !== this.store.root && fs6.existsSync(localConfig)) {
+      const other = JSON.parse(fs6.readFileSync(localConfig, "utf8"));
       assert2(
         v.coordination === "independent" || other.id === this.store.config.id,
         "SPLIT_BOARD",
@@ -20804,7 +20928,7 @@ var Coordination = class {
     );
     if (v.coordination === "independent")
       assert2(
-        fs5.existsSync(localConfig) && JSON.parse(fs5.readFileSync(localConfig, "utf8")).id !== this.store.config.id,
+        fs6.existsSync(localConfig) && JSON.parse(fs6.readFileSync(localConfig, "utf8")).id !== this.store.config.id,
         "INDEPENDENT_BOARD_REQUIRED",
         "Initialize an independent board with a distinct project identity first. Existing history is never overwritten automatically."
       );
@@ -20833,14 +20957,14 @@ var Coordination = class {
     }
     if (absolute !== this.store.root && v.coordination === "independent") {
       const link = path4.join(gitDirectory(absolute), "nexo-coordinator.json");
-      if (fs5.existsSync(link)) {
-        const prior2 = JSON.parse(fs5.readFileSync(link, "utf8"));
+      if (fs6.existsSync(link)) {
+        const prior2 = JSON.parse(fs6.readFileSync(link, "utf8"));
         assert2(
           prior2.projectId === this.store.config.id,
           "COORDINATOR_MISMATCH",
           "Explicitly unlink the other coordinator first"
         );
-        fs5.unlinkSync(link);
+        fs6.unlinkSync(link);
       }
     }
     return data;
@@ -20870,7 +20994,7 @@ var Coordination = class {
   }
   async refreshChecks(taskId) {
     const records = /* @__PURE__ */ new Map();
-    for (const task of this.store.all("task").filter((t) => !taskId || t.id === taskId))
+    for (const task of taskId ? [this.store.get(taskId)].filter((t) => t?.kind === "task") : this.store.all("task"))
       for (const e of task.data.evidence ?? []) if (e.checkId) records.set(this.evidenceKey(e), e);
     const queue = [...records.values()];
     await Promise.all(
@@ -20906,7 +21030,7 @@ var Coordination = class {
       "CHECK_NOT_PASS",
       "Integrated PASS evidence with commit, runId and fingerprint required"
     );
-    const root = fs5.realpathSync.native(path4.resolve(this.store.root, repo.path));
+    const root = fs6.realpathSync.native(path4.resolve(this.store.root, repo.path));
     const git = (args) => gitRead(root, args);
     assert2(
       /^[a-f0-9]{40,64}$/.test(e.commit),
@@ -20934,13 +21058,13 @@ var Coordination = class {
       "ARTIFACT_SCOPE",
       "Configured artifact must be inside its repository"
     );
-    const real = fs5.realpathSync.native(artifact);
+    const real = fs6.realpathSync.native(artifact);
     assert2(
-      real === artifact && fs5.statSync(real).size <= 1048576,
+      real === artifact && fs6.statSync(real).size <= 1048576,
       "ARTIFACT_SCOPE",
       "Artifact must be a regular, bounded file without symlink traversal"
     );
-    const bytes = fs5.readFileSync(real);
+    const bytes = fs6.readFileSync(real);
     assert2(digest(bytes) === e.fingerprint, "FINGERPRINT_MISMATCH", "Check artifact changed");
     assert2(
       this.store.db.prepare("SELECT id FROM check_runs WHERE id=? AND fingerprint=?").get(e.runId, e.fingerprint),
@@ -20997,7 +21121,7 @@ var Coordination = class {
         "RESOURCE_REQUIRED",
         "Claim the check resource before running"
       );
-    const root = fs5.realpathSync.native(path4.resolve(this.store.root, repo.path));
+    const root = fs6.realpathSync.native(path4.resolve(this.store.root, repo.path));
     const git = (args) => gitRead(root, args);
     const commit = await git(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]);
     assert2(
@@ -21013,19 +21137,19 @@ var Coordination = class {
     );
     const folder = path4.dirname(artifact);
     for (let p = folder; p !== path4.dirname(p); p = path4.dirname(p))
-      if (fs5.existsSync(p))
+      if (fs6.existsSync(p))
         assert2(
-          !fs5.lstatSync(p).isSymbolicLink(),
+          !fs6.lstatSync(p).isSymbolicLink(),
           "SYMLINK_DENIED",
           "Check artifact ancestors cannot be symlinks"
         );
-    fs5.mkdirSync(folder, { recursive: true });
+    fs6.mkdirSync(folder, { recursive: true });
     assert2(
-      fs5.realpathSync.native(folder) === folder && (!fs5.existsSync(artifact) || !fs5.lstatSync(artifact).isSymbolicLink()),
+      fs6.realpathSync.native(folder) === folder && (!fs6.existsSync(artifact) || !fs6.lstatSync(artifact).isSymbolicLink()),
       "SYMLINK_DENIED",
       "Check artifacts cannot traverse symlinks"
     );
-    const runId = crypto2.randomUUID(), startedAt = Date.now();
+    const runId = crypto3.randomUUID(), startedAt = Date.now();
     const code = await new Promise((resolve, reject) => {
       const child = spawn(check2.executable, check2.args, {
         cwd: root,
@@ -21181,11 +21305,11 @@ var Coordination = class {
     assert2(adapter, "ADAPTER_MISSING", "Configure this manifest adapter explicitly");
     const file2 = path4.resolve(this.store.root, adapter.path), relative = path4.relative(this.store.root, file2);
     assert2(
-      !relative.startsWith("..") && !path4.isAbsolute(relative) && fs5.realpathSync.native(file2) === file2 && fs5.statSync(file2).size <= 10485760,
+      !relative.startsWith("..") && !path4.isAbsolute(relative) && fs6.realpathSync.native(file2) === file2 && fs6.statSync(file2).size <= 10485760,
       "ADAPTER_SCOPE",
       "Manifest must be a bounded file inside this project without symlinks"
     );
-    const bytes = fs5.readFileSync(file2), raw = JSON.parse(bytes.toString("utf8"));
+    const bytes = fs6.readFileSync(file2), raw = JSON.parse(bytes.toString("utf8"));
     const tasks = external_exports.array(
       external_exports.object({ id: external_exports.string().min(1).max(200), status: external_exports.string().max(100) }).passthrough()
     ).max(1e4).parse(Array.isArray(raw) ? raw : raw.tasks);
@@ -21319,7 +21443,7 @@ var Coordination = class {
       projectId: s.config.id,
       snapshot: s.snapshots.state(),
       conflicts: s.conflicts().length,
-      workspaces: workspaces.map((w) => ({ ...w, missing: !fs5.existsSync(w.path) })),
+      workspaces: workspaces.map((w) => ({ ...w, missing: !fs6.existsSync(w.path) })),
       staleAssignments: s.agents().filter((a) => a.state !== "working").map((a) => this.publicAgent(a)),
       resources: this.resourceStatus(cfg.resources.map((r) => r.id)),
       checks,
@@ -21361,6 +21485,7 @@ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS entities(kind TEXT NOT NULL,id TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL,updated_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS entity_kind ON entities(kind);
 CREATE INDEX IF NOT EXISTS entity_parent ON entities(json_extract(data,'$.parentId')) WHERE kind='task';
+CREATE INDEX IF NOT EXISTS entity_delivery ON entities(json_extract(data,'$.deliveryId')) WHERE kind='task';
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,command_id TEXT NOT NULL,event TEXT NOT NULL,exported INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS event_command ON events(command_id);
 CREATE INDEX IF NOT EXISTS event_outbox ON events(exported) WHERE exported=0;
@@ -21370,7 +21495,7 @@ CREATE TABLE IF NOT EXISTS agents(agent_id TEXT PRIMARY KEY,task_id TEXT NOT NUL
 CREATE INDEX IF NOT EXISTS agent_task ON agents(task_id,expires_at);
 CREATE TABLE IF NOT EXISTS fences(task_id TEXT PRIMARY KEY,value INTEGER NOT NULL);
 CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(id UNINDEXED,title,description,tokenize='unicode61');`;
-var hash2 = (e) => crypto3.createHash("sha256").update(JSON.stringify(e)).digest("hex");
+var hash2 = (e) => crypto4.createHash("sha256").update(JSON.stringify(e)).digest("hex");
 var parse3 = (r) => ({
   kind: r.kind,
   id: r.id,
@@ -21380,14 +21505,14 @@ var parse3 = (r) => ({
 });
 var schemaFor = (kind) => kind === "delivery" ? deliverySchema : kind === "task" ? taskSchema : teamSchema;
 var Store = class {
-  constructor(root) {
+  constructor(root, options = {}) {
     this.root = root;
     this.config = loadConfig(root);
     this.dir = localDir(root);
-    this.eventsDir = safeEventsDir(root);
+    this.eventsDir = this.config.history ? path5.join(root, ".nexo", "events") : safeEventsDir(root);
     this.releaseWriter = acquireWriter(root);
     try {
-      this.db = new DatabaseSync2(path5.join(this.dir, "state.sqlite"), { timeout: 5e3 });
+      this.db = new DatabaseSync3(path5.join(this.dir, "state.sqlite"), { timeout: 5e3 });
       this.db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
       this.db.exec(schema);
       this.db.exec(coordinationTables);
@@ -21401,10 +21526,26 @@ var Store = class {
       this.db.prepare("INSERT OR IGNORE INTO meta VALUES(?,?)").run("schema", "1");
       this.snapshots = new Snapshots(
         path5.join(root, ".nexo", "project.sqlite"),
-        () => this.stageSnapshot()
+        () => this.stageSnapshot(),
+        () => this.guardHistory(),
+        () => this.published()
       );
-      this.exportEvents();
-      this.sync();
+      if (!this.meta("generation")) this.put("generation", crypto4.randomUUID());
+      assert2(
+        !this.meta("projectId") || this.meta("projectId") === this.config.id,
+        "PROJECT_CHANGED",
+        "Local database belongs to a different project"
+      );
+      this.put("projectId", this.config.id);
+      assert2(
+        this.config.history || !this.meta("sqliteHistory"),
+        "HISTORY_FORMAT",
+        "Restore the SQLite history configuration or use a separate checkout for legacy branches."
+      );
+      if (this.config.history) {
+        this.restoreHistory(options.mergeCurrent);
+        this.put("sqliteHistory", "1");
+      } else this.sync();
       if (!this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")) {
         const events = this.events(), frontier = new Set(events.map((e) => e.id));
         for (const e of events) for (const p of e.parents) frontier.delete(p);
@@ -21438,7 +21579,71 @@ var Store = class {
   releaseWriter;
   closed = false;
   directoryStamp = "";
-  fileCache = /* @__PURE__ */ new Map();
+  files = /* @__PURE__ */ new Map();
+  publishedStamp = "";
+  stagedGeneration = "";
+  get artifact() {
+    return path5.join(this.root, ".nexo", "project.sqlite");
+  }
+  meta(key) {
+    return this.db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
+  }
+  put(key, value) {
+    this.db.prepare("INSERT OR REPLACE INTO meta VALUES(?,?)").run(key, value);
+  }
+  guardHistory() {
+    const config2 = loadConfig(this.root);
+    assert2(
+      config2.id === this.config.id && config2.history === this.config.history,
+      "PROJECT_CHANGED",
+      "Project configuration changed. Restart the coordinator."
+    );
+    if (!this.config.history) return;
+    const current = fs7.existsSync(this.artifact) ? stamp(this.artifact) : "";
+    assert2(
+      current === this.publishedStamp,
+      "HISTORY_CHANGED",
+      "The versioned database changed outside Nexo. Stop and reconcile before resuming."
+    );
+  }
+  published() {
+    this.publishedStamp = stamp(this.artifact);
+    this.put("published", this.stagedGeneration);
+  }
+  restoreHistory(reconcile = false) {
+    const published = this.meta("published"), generation = this.meta("generation");
+    if (!fs7.existsSync(this.artifact)) {
+      assert2(
+        !published,
+        "MISSING_HISTORY",
+        "Restore the missing project.sqlite before continuing."
+      );
+      return;
+    }
+    const history = readHistory(this.artifact, this.config.id);
+    this.publishedStamp = history.stamp;
+    if (history.generation === generation) {
+      this.put("published", history.generation);
+      this.snapshots.restored();
+      return;
+    }
+    if (history.generation === published) return;
+    assert2(
+      reconcile || !this.db.prepare("SELECT 1 FROM events LIMIT 1").get() || generation === published,
+      "HISTORY_DIVERGED",
+      "Local changes are pending. Restore the previous snapshot or merge histories offline."
+    );
+    if (reconcile) return;
+    this.transaction(() => {
+      this.replay(history.events);
+      this.db.exec("DELETE FROM resolutions");
+      for (const id2 of history.resolutions)
+        this.db.prepare("INSERT INTO resolutions VALUES(?)").run(id2);
+      this.put("generation", history.generation);
+      this.put("published", history.generation);
+    });
+    this.snapshots.restored();
+  }
   close() {
     if (!this.closed) {
       this.snapshots.stop();
@@ -21450,6 +21655,16 @@ var Store = class {
   get(id2) {
     const r = this.db.prepare("SELECT * FROM entities WHERE id=?").get(id2);
     return r ? parse3(r) : void 0;
+  }
+  deliveryTasks(id2) {
+    return this.db.prepare(
+      "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.deliveryId')=? ORDER BY id"
+    ).all(id2).map(parse3);
+  }
+  childrenOf(id2) {
+    return this.db.prepare(
+      "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.parentId')=? ORDER BY id"
+    ).all(id2).map(parse3);
   }
   all(kind) {
     return (kind ? this.db.prepare("SELECT * FROM entities WHERE kind=? ORDER BY id").all(kind) : this.db.prepare("SELECT * FROM entities ORDER BY id").all()).map(parse3);
@@ -21478,22 +21693,22 @@ var Store = class {
       this.transactionDepth = depth;
     }
   }
-  changed(durable = true) {
+  changed(durable = true, touched) {
     if (this.batching) return;
     this.revision++;
     if (durable) {
       this.durableRevision++;
-      const current = this.all();
+      const current = touched ?? this.all();
       const ids = new Set(current.map((e) => e.id));
-      if ([...this.versions.keys()].some((key) => !ids.has(key))) {
+      if (!touched && [...this.versions.keys()].some((key) => !ids.has(key))) {
         this.changeFloor = this.durableRevision;
         this.changeLog.clear();
         this.versions.clear();
       }
       for (const e of current) {
-        const stamp = crypto3.createHash("sha256").update(JSON.stringify([e.version, e.updatedAt, e.data])).digest("hex");
-        if (this.versions.get(e.id) !== stamp) this.changeLog.set(e.id, this.durableRevision);
-        this.versions.set(e.id, stamp);
+        const stamp2 = crypto4.createHash("sha256").update(JSON.stringify([e.version, e.updatedAt, e.data])).digest("hex");
+        if (this.versions.get(e.id) !== stamp2) this.changeLog.set(e.id, this.durableRevision);
+        this.versions.set(e.id, stamp2);
       }
       if (this.changeLog.size > 1e4) {
         this.changeFloor = this.durableRevision;
@@ -21548,7 +21763,7 @@ var Store = class {
           "Previous delivery does not exist"
         );
       }
-      const tasks = this.all("task").filter((t) => t.data.deliveryId === data.id);
+      const tasks = current ? this.deliveryTasks(data.id) : [];
       for (const t of tasks)
         assert2(
           data.workflow.some((s) => s.id === t.data.stageId),
@@ -21816,7 +22031,7 @@ var Store = class {
           this.coordination.verifyCompletion(next, command);
       }
       if (command.kind === "delivery" && command.op === "accept")
-        for (const task of this.all("task").filter((t) => t.data.deliveryId === command.id))
+        for (const task of this.deliveryTasks(command.id))
           this.coordination.verifyCompletion(task, command);
       const parents = JSON.parse(
         String(
@@ -21826,14 +22041,15 @@ var Store = class {
       const body = {
         schema: 1,
         projectId: this.config.id,
-        id: crypto3.randomUUID(),
+        id: crypto4.randomUUID(),
         parents,
         at: (/* @__PURE__ */ new Date()).toISOString(),
         command: clean
       };
       const event = { ...body, hash: hash2(body) };
       const entity = this.apply(event);
-      this.db.prepare("INSERT INTO events(id,command_id,event) VALUES(?,?,?)").run(event.id, command.commandId, JSON.stringify(event));
+      this.put("generation", crypto4.randomUUID());
+      this.db.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,?)").run(event.id, command.commandId, JSON.stringify(event), this.config.history ? 1 : 0);
       this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([event.id]));
       if (command.kind === "task") {
         const d = this.get(entity.data.deliveryId);
@@ -21845,7 +22061,7 @@ var Store = class {
       }
       return { entity, eventId: event.id, duplicate: false };
     });
-    this.changed();
+    this.changed(true, [result.entity]);
     if (!this.batching) this.exportEvents();
     return result;
   }
@@ -21866,84 +22082,187 @@ var Store = class {
       this.batching = false;
     }
     if (!preview) {
-      this.changed();
+      this.changed(
+        true,
+        results.map((r) => r.entity)
+      );
       this.exportEvents();
     }
     return results;
   }
   exportEvents() {
-    let wrote = false;
-    for (const row of this.db.prepare("SELECT event FROM events WHERE exported=0").all()) {
-      const event = JSON.parse(row.event);
-      const name = event.id + ".json", file2 = path5.join(this.eventsDir, name);
-      if (!fs6.existsSync(file2)) {
-        atomicWrite(file2, JSON.stringify(event, null, 2) + "\n");
-        const stat = fs6.lstatSync(file2);
-        this.fileCache.set(name, {
-          stamp: stat.mtimeMs + ":" + stat.ctimeMs + ":" + stat.size,
-          event
-        });
-      }
-      this.db.prepare("UPDATE events SET exported=1 WHERE id=?").run(event.id);
-      wrote = true;
+    if (this.config.history) return;
+    const pending = this.db.prepare("SELECT event FROM events WHERE exported=0 ORDER BY rowid").all().map((row) => JSON.parse(String(row.event)));
+    if (!pending.length) return;
+    for (const event of pending) {
+      const file2 = path5.join(this.eventsDir, event.id + ".json");
+      if (!fs7.existsSync(file2)) atomicWrite(file2, JSON.stringify(event, null, 2) + "\n");
+      else
+        assert2(
+          looseEvent(file2, this.config.id).hash === event.hash,
+          "EVENT_CHANGED",
+          "Outbox disagrees with history"
+        );
+      this.files.set(path5.basename(file2), stamp(file2));
     }
-    if (wrote) this.directoryStamp = String(fs6.statSync(this.eventsDir).mtimeMs);
+    this.db.exec("UPDATE events SET exported=1 WHERE exported=0");
+    this.directoryStamp = String(fs7.statSync(this.eventsDir).mtimeMs);
+  }
+  offline() {
+    assert2(
+      !this.agents().some((a) => a.state === "working"),
+      "ACTIVE_LEASES",
+      "Finish active assignments first"
+    );
+  }
+  async migrateHistory() {
+    this.offline();
+    this.sync();
+    this.readResolutions();
+    assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve history conflicts first");
+    await this.snapshot();
+    const saved = readHistory(this.artifact, this.config.id);
+    const events = this.events();
+    assert2(
+      saved.events.size === events.length && events.every((e) => e.hash === saved.events.get(e.id)?.hash),
+      "INVALID_HISTORY",
+      "Migration verification failed"
+    );
+    if (!this.config.history) {
+      this.config = { ...this.config, history: "sqlite-v1" };
+      atomicWrite(
+        path5.join(this.root, ".nexo", "project.json"),
+        JSON.stringify(this.config, null, 2) + "\n"
+      );
+    }
+    this.put("sqliteHistory", "1");
+    let removed = 0;
+    if (fs7.existsSync(this.eventsDir)) {
+      safeEventsDir(this.root);
+      for (const name of fs7.readdirSync(this.eventsDir).filter((n) => loose.test(n))) {
+        const file3 = path5.join(this.eventsDir, name);
+        const e = looseEvent(file3, this.config.id);
+        assert2(
+          saved.events.get(e.id)?.hash === e.hash,
+          "EVENT_CHANGED",
+          "History changed during migration"
+        );
+        fs7.unlinkSync(file3);
+        removed++;
+      }
+    }
+    const file2 = path5.join(this.root, ".nexo", "resolutions.json");
+    if (fs7.existsSync(file2)) {
+      stamp(file2);
+      const ids = JSON.parse(fs7.readFileSync(file2, "utf8"));
+      if (Array.isArray(ids) && JSON.stringify(ids.sort()) === JSON.stringify(saved.resolutions))
+        fs7.unlinkSync(file2);
+    }
+    return { events: events.length, removed, history: this.config.history };
+  }
+  async mergeHistory(file2) {
+    this.offline();
+    assert2(this.config.history, "HISTORY_FORMAT", "Migrate to SQLite history first");
+    this.guardHistory();
+    const other = readHistory(file2, this.config.id);
+    const known = new Map(this.events().map((e) => [e.id, e]));
+    for (const [id2, e] of other.events) {
+      assert2(
+        !known.has(id2) || known.get(id2).hash === e.hash,
+        "EVENT_CHANGED",
+        "An immutable event was changed"
+      );
+      known.set(id2, e);
+    }
+    this.transaction(() => {
+      this.replay(known);
+      for (const id2 of other.resolutions)
+        this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+    });
+    this.changed();
+    await this.snapshot();
+    return { events: known.size, conflicts: this.conflicts() };
+  }
+  historyChanged(name) {
+    if (!name) return true;
+    if (!loose.test(name)) return false;
+    try {
+      return this.files.get(name) !== stamp(path5.join(this.eventsDir, name));
+    } catch {
+      return true;
+    }
   }
   sync(force = true) {
+    if (this.config.history) {
+      this.guardHistory();
+      return false;
+    }
     this.exportEvents();
-    const directoryStamp = String(fs6.statSync(this.eventsDir).mtimeMs);
+    const directoryStamp = String(fs7.statSync(this.eventsDir).mtimeMs);
     if (!force && directoryStamp === this.directoryStamp) return false;
+    const names = fs7.readdirSync(this.eventsDir).filter((n) => loose.test(n));
+    const files = new Map(names.map((name) => [name, stamp(path5.join(this.eventsDir, name))]));
+    if (this.directoryStamp && files.size === this.files.size && names.every((n) => files.get(n) === this.files.get(n))) {
+      this.directoryStamp = directoryStamp;
+      return false;
+    }
     const existing = new Map(this.events().map((e) => [e.id, e]));
     const known = /* @__PURE__ */ new Map();
     let dirty = false;
-    for (const name of fs6.readdirSync(this.eventsDir)) {
-      if (!/^[0-9a-f-]{36}\.json$/.test(name)) continue;
-      const file2 = path5.join(this.eventsDir, name), stat = fs6.lstatSync(file2);
+    for (const name of names) {
+      const event = looseEvent(path5.join(this.eventsDir, name), this.config.id);
+      const prior = existing.get(event.id);
       assert2(
-        stat.isFile() && !stat.isSymbolicLink() && stat.size < 1024 * 1024,
-        "INVALID_EVENT",
-        "Invalid event file"
+        !prior || prior.hash === event.hash,
+        "EVENT_CHANGED",
+        "An immutable event was changed"
       );
-      const stamp = stat.mtimeMs + ":" + stat.ctimeMs + ":" + stat.size, cached2 = this.fileCache.get(name);
-      const event = cached2?.stamp === stamp ? cached2.event : JSON.parse(fs6.readFileSync(file2, "utf8"));
-      const { hash: sum, ...body } = event;
-      assert2(
-        event.id + ".json" === name && event.schema === 1 && event.projectId === this.config.id && Array.isArray(event.parents) && event.parents.every((p) => typeof p === "string") && hash2(body) === sum,
-        "INVALID_EVENT",
-        "Invalid event integrity or project"
-      );
-      commandSchema.parse(event.command);
-      if (existing.has(event.id))
-        assert2(
-          existing.get(event.id)?.hash === event.hash,
-          "EVENT_CHANGED",
-          "An immutable event was changed"
-        );
-      else dirty = true;
+      if (!prior) dirty = true;
       known.set(event.id, event);
-      this.fileCache.set(name, { stamp, event });
     }
     if (known.size !== existing.size) dirty = true;
+    if (dirty) {
+      this.replay(known);
+      this.changed();
+    }
+    this.files = files;
     this.directoryStamp = directoryStamp;
-    if (!dirty) return false;
-    const pending = new Map(known), ordered = [], seen = /* @__PURE__ */ new Set();
-    while (pending.size) {
-      const ready = [...pending.values()].filter((e) => e.parents.every((p) => seen.has(p))).sort((a, b) => a.id.localeCompare(b.id));
-      assert2(
-        ready.length,
-        "MISSING_EVENTS",
-        "Missing parent events or a cycle. Restore the files before continuing."
-      );
-      for (const e of ready) {
-        ordered.push(e);
-        seen.add(e.id);
-        pending.delete(e.id);
+    return dirty;
+  }
+  replay(known) {
+    const children = /* @__PURE__ */ new Map(), missing = /* @__PURE__ */ new Map();
+    const ordered = [];
+    let ready = [];
+    for (const event of known.values()) {
+      if (!event.parents.length) ready.push(event);
+      missing.set(event.id, event.parents.length);
+      for (const parent of event.parents) {
+        if (!children.has(parent)) children.set(parent, []);
+        children.get(parent).push(event);
       }
     }
+    while (ready.length) {
+      const next = [];
+      for (const event of ready.sort((a, b) => a.id.localeCompare(b.id))) {
+        ordered.push(event);
+        for (const child of children.get(event.id) ?? []) {
+          const count = missing.get(child.id) - 1;
+          missing.set(child.id, count);
+          if (!count) next.push(child);
+        }
+      }
+      ready = next;
+    }
+    assert2(
+      ordered.length === known.size,
+      "MISSING_EVENTS",
+      "Missing parent events or a cycle. Restore the files before continuing."
+    );
     this.transaction(() => {
       this.db.exec(
         "DELETE FROM agents;DELETE FROM entities;DELETE FROM search;DELETE FROM events;DELETE FROM conflicts;"
       );
+      this.put("generation", crypto4.randomUUID());
       const failed = /* @__PURE__ */ new Set(), commands = /* @__PURE__ */ new Map();
       for (const event of ordered) {
         try {
@@ -21973,12 +22292,10 @@ var Store = class {
       for (const e of ordered) for (const p of e.parents) frontier.delete(p);
       this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([...frontier].sort()));
     });
-    this.changed();
-    return true;
   }
   resolve(eventIds) {
     const file2 = path5.join(this.root, ".nexo", "resolutions.json");
-    const previous = fs6.existsSync(file2) ? JSON.parse(fs6.readFileSync(file2, "utf8")) : [];
+    const previous = !this.config.history && fs7.existsSync(file2) ? JSON.parse(fs7.readFileSync(file2, "utf8")) : [];
     const valid = new Set(
       this.db.prepare("SELECT event_id FROM conflicts").all().map((r) => r.event_id)
     );
@@ -21987,6 +22304,16 @@ var Store = class {
       "INVALID_RESOLUTION",
       "Event is not in conflict"
     );
+    if (this.config.history) {
+      this.guardHistory();
+      this.transaction(() => {
+        for (const id2 of eventIds)
+          this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+        this.put("generation", crypto4.randomUUID());
+      });
+      this.changed();
+      return;
+    }
     atomicWrite(
       file2,
       JSON.stringify([.../* @__PURE__ */ new Set([...previous, ...eventIds])].sort(), null, 2) + "\n"
@@ -21994,9 +22321,10 @@ var Store = class {
     this.readResolutions();
   }
   readResolutions() {
+    if (this.config.history) return;
     const file2 = path5.join(this.root, ".nexo", "resolutions.json");
-    if (fs6.existsSync(file2)) {
-      const ids = JSON.parse(fs6.readFileSync(file2, "utf8"));
+    if (fs7.existsSync(file2)) {
+      const ids = JSON.parse(fs7.readFileSync(file2, "utf8"));
       assert2(
         Array.isArray(ids) && ids.every((id2) => typeof id2 === "string" && /^[0-9a-f-]{36}$/.test(id2)),
         "INVALID_RESOLUTION",
@@ -22016,59 +22344,35 @@ var Store = class {
   snapshot() {
     return this.snapshots.flush();
   }
-  stageSnapshot() {
+  async stageSnapshot() {
+    this.guardHistory();
     this.exportEvents();
-    const temp = path5.join(this.dir, "snapshot-v2-" + crypto3.randomUUID() + ".sqlite");
-    const target = new DatabaseSync2(temp);
-    let reading = false;
+    const temp = path5.join(this.dir, "snapshot-v2-" + crypto4.randomUUID() + ".sqlite");
     try {
-      this.db.exec("BEGIN");
-      reading = true;
-      target.exec("PRAGMA synchronous=FULL;");
-      target.exec(schema);
-      target.exec("BEGIN");
-      target.prepare("INSERT INTO meta VALUES(?,?)").run("schema", "1");
-      for (const e of this.all()) {
-        target.prepare("INSERT INTO entities VALUES(?,?,?,?,?)").run(e.kind, e.id, e.version, JSON.stringify(e.data), e.updatedAt);
-        target.prepare("INSERT INTO search(id,title,description) VALUES(?,?,?)").run(e.id, e.data.title, e.data.description);
-      }
-      for (const e of this.events())
-        target.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,1)").run(e.id, e.command.commandId, JSON.stringify(e));
-      for (const c of this.db.prepare("SELECT * FROM conflicts").all())
-        target.prepare("INSERT INTO conflicts VALUES(?,?)").run(c.event_id, c.reason);
-      for (const c of this.db.prepare("SELECT * FROM resolutions").all())
-        target.prepare("INSERT INTO resolutions VALUES(?)").run(c.event_id);
-      target.exec("COMMIT;PRAGMA optimize;");
-      assert2(
-        target.prepare("PRAGMA quick_check").get()?.quick_check === "ok",
-        "SNAPSHOT_INVALID",
-        "Snapshot integrity check failed"
-      );
-    } catch (e) {
-      target.close();
-      try {
-        fs6.rmSync(temp, { force: true });
-      } catch {
-      }
-      throw e;
-    } finally {
-      if (reading) this.db.exec("ROLLBACK");
-    }
-    target.close();
-    try {
-      const fd = fs6.openSync(temp, "r+");
-      try {
-        fs6.fsyncSync(fd);
-      } finally {
-        fs6.closeSync(fd);
-      }
+      await new Promise((resolve, reject) => {
+        const worker = new Worker(new URL("./snapshot-worker.mjs", import.meta.url), {
+          execArgv: [],
+          workerData: {
+            file: path5.join(this.dir, "state.sqlite"),
+            temp,
+            schema,
+            project: this.config.id
+          }
+        });
+        worker.once("message", (value) => {
+          this.stagedGeneration = value;
+        });
+        worker.once("error", reject);
+        worker.once(
+          "exit",
+          (code) => code === 0 ? resolve() : reject(new Error("Snapshot worker exited with code " + code))
+        );
+      });
       return temp;
-    } catch (e) {
-      try {
-        fs6.rmSync(temp, { force: true });
-      } catch {
-      }
-      throw e;
+    } catch (error62) {
+      await fs7.promises.rm(temp, { force: true }).catch(() => {
+      });
+      throw error62;
     }
   }
   agents() {
@@ -22081,9 +22385,30 @@ var Store = class {
       state: Number(r.expires_at) > now ? "working" : "lost_contact"
     }));
   }
+  quick(raw) {
+    const input2 = quickSchema.parse(raw);
+    assert2(
+      this.coordination.config().quickWork,
+      "TRACKING_REQUIRED",
+      "This project requires a tracked task"
+    );
+    const claim2 = claimSchema.parse({ ...input2, taskId: "quick" });
+    claim2.taskId = "@quick:" + claim2.agentId;
+    return this.acquire(claim2, true);
+  }
   claim(raw) {
-    const claim2 = claimSchema.parse(raw);
+    return this.acquire(claimSchema.parse(raw), false);
+  }
+  acquire(claim2, quick) {
     claim2.scopes = [...new Set(claim2.scopes.map(normalizeScope))].sort();
+    if (quick)
+      assert2(
+        claim2.scopes.every(
+          (s) => s !== "." && s.length > 0 && !s.split("/").some((p) => !p || p === ".")
+        ),
+        "INVALID_SCOPE",
+        "Quick work requires explicit narrow paths"
+      );
     this.sync(false);
     assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve conflicts before starting work");
     const existing = this.agents().find(
@@ -22109,32 +22434,34 @@ var Store = class {
     }
     const agent = this.transaction(() => {
       const task = this.get(claim2.taskId);
-      assert2(task?.kind === "task", "INVALID_TASK", "Card not found");
-      const delivery = this.get(task.data.deliveryId);
-      assert2(delivery.data.status !== "accepted", "ACCEPTED_DELIVERY", "Accepted delivery");
-      assert2(!task.data.blocker, "BLOCKED", "Card blocked");
-      assert2(
-        task.data.dependencies.every((id2) => {
-          const d = this.get(id2);
-          return this.get(d.data.deliveryId)?.data.workflow.find((s) => s.id === d.data.stageId)?.phase === "done";
-        }),
-        "DEPENDENCIES_PENDING",
-        "Pending dependencies"
-      );
-      assert2(
-        delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase !== "done",
-        "ALREADY_DONE",
-        "Card completed"
-      );
-      assert2(
-        !this.agents().some((a) => a.agentId === claim2.agentId && a.state === "working"),
-        "AGENT_ACTIVE",
-        "Agent already registered; use heartbeat"
-      );
+      if (!quick) {
+        assert2(task?.kind === "task", "INVALID_TASK", "Card not found");
+        const delivery = this.get(task.data.deliveryId);
+        assert2(delivery.data.status !== "accepted", "ACCEPTED_DELIVERY", "Accepted delivery");
+        assert2(!task.data.blocker, "BLOCKED", "Card blocked");
+        assert2(
+          task.data.dependencies.every((id2) => {
+            const d = this.get(id2);
+            return this.get(d.data.deliveryId)?.data.workflow.find((s) => s.id === d.data.stageId)?.phase === "done";
+          }),
+          "DEPENDENCIES_PENDING",
+          "Pending dependencies"
+        );
+        assert2(
+          delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase !== "done",
+          "ALREADY_DONE",
+          "Card completed"
+        );
+        assert2(
+          !this.agents().some((a) => a.agentId === claim2.agentId && a.state === "working"),
+          "AGENT_ACTIVE",
+          "Agent already registered; use heartbeat"
+        );
+      }
       const active = this.agents().filter((a) => a.state === "working");
-      this.coordination.validateClaim(claim2);
+      this.coordination.validateClaim(claim2, quick);
       assert2(active.length < this.config.maxAgents, "CAPACITY", "Project capacity reached");
-      if (claim2.teamId) {
+      if (claim2.teamId && task) {
         const team = this.get(claim2.teamId);
         assert2(
           team?.kind === "team" && team.data.deliveryId === task.data.deliveryId,
@@ -22185,8 +22512,8 @@ var Store = class {
       ).run(claim2.taskId, fence);
       const agent2 = {
         ...claim2,
-        executionId: claim2.executionId ?? crypto3.randomUUID(),
-        token: crypto3.randomBytes(32).toString("base64url"),
+        executionId: claim2.executionId ?? crypto4.randomUUID(),
+        token: crypto4.randomBytes(32).toString("base64url"),
         fence,
         startedAt: Date.now(),
         expiresAt: Date.now() + claim2.ttlSeconds * 1e3,
@@ -22202,16 +22529,20 @@ var Store = class {
         JSON.stringify(agent2),
         agent2.expiresAt
       );
-      this.coordination.begin(agent2);
+      if (!quick) this.coordination.begin(agent2);
       return agent2;
     });
+    if (quick) {
+      this.changed(false);
+      return agent;
+    }
     try {
       const task = this.get(claim2.taskId), delivery = this.get(task.data.deliveryId);
       if (delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase === "queued") {
         const active = (claim2.role === "reviewer" ? delivery.data.workflow.find((s) => s.phase === "review") : void 0) ?? delivery.data.workflow.find((s) => s.phase === "active");
         if (active)
           this.execute({
-            commandId: crypto3.randomUUID(),
+            commandId: crypto4.randomUUID(),
             actor: claim2.agentId,
             op: "update",
             kind: "task",
@@ -22223,7 +22554,7 @@ var Store = class {
       }
       if (delivery.data.status === "planned")
         this.execute({
-          commandId: crypto3.randomUUID(),
+          commandId: crypto4.randomUUID(),
           actor: claim2.agentId,
           op: "update",
           kind: "delivery",
@@ -22282,7 +22613,7 @@ var Store = class {
 function normalizeScope(scope) {
   const s = scope.replaceAll("\\", "/").replace(/\/$/, "");
   assert2(
-    s === "." || !s.startsWith("/") && !s.includes(":") && !s.split("/").includes("..") && !s.includes("*"),
+    s === "." || s.length > 0 && !s.split("/").some((p) => p === "." || !p) && !s.startsWith("/") && !s.includes(":") && !s.split("/").includes("..") && !s.includes("*"),
     "INVALID_SCOPE",
     "Use explicit relative paths without .. or globs",
     400
@@ -22290,6 +22621,10 @@ function normalizeScope(scope) {
   return s;
 }
 function overlap(a, b) {
+  if (process.platform === "win32") {
+    a = a.toLowerCase();
+    b = b.toLowerCase();
+  }
   return a === "." || b === "." || a === b || a.startsWith(b + "/") || b.startsWith(a + "/");
 }
 function assertAcyclic(start, next, message) {

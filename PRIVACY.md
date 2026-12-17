@@ -6,7 +6,7 @@ Nexo is a local, open-source Claude Code plugin. The project maintainer does not
 
 Nexo processes the project location, Claude lifecycle events, task and delivery content, agent and session identifiers, ownership claims, activity and completion evidence used to coordinate work. Content you or an agent supplies may contain names, email addresses or other personal information. Nexo does not require contact details to run.
 
-Durable project history is stored in `.nexo/` event records and closed SQLite snapshots. Live databases, ownership credentials, leases and logs are kept in ignored local state. The native helper and Node caches are stored in Claude's plugin data directory. The authenticated board communicates with the coordinator over the local loopback interface.
+New projects store durable events in `.nexo/project.sqlite`. Legacy projects also store per-event JSON files until migration. The local database stores browser session digests and expiry times for reconnecting. Live databases, ownership credentials, leases and logs are kept in ignored local state. The native helper and Node caches are stored in Claude's plugin data directory. The authenticated board communicates with the coordinator over the local loopback interface.
 
 Local history has no automatic retention deadline. You control local deletion, backups and whether project history is committed or pushed to a Git remote. Git commits, remote copies and backups can retain earlier content after a local edit or deletion. Review the data before sharing it, and do not put secrets in titles, descriptions, results or evidence. Ignored local state and runtime caches should not be committed.
 

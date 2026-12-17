@@ -9,6 +9,7 @@ import { syncDirectory } from './files.js';
 const configSchema = z
   .object({
     schemaVersion: z.literal(1),
+    history: z.literal('sqlite-v1').optional(),
     id: z.string().uuid(),
     name: z.string().min(1).max(200),
     maxAgents: z.number().int().min(1).max(128),
@@ -113,7 +114,11 @@ export function loadConfig(root: string): Config {
   );
   return configSchema.parse(JSON.parse(fs.readFileSync(path.join(dir, 'project.json'), 'utf8')));
 }
-export function initialize(cwd = process.cwd(), name?: string, options: { exact?: boolean } = {}) {
+export function initialize(
+  cwd = process.cwd(),
+  name?: string,
+  options: { exact?: boolean; legacyHistory?: boolean } = {},
+) {
   let root = fs.realpathSync.native(cwd);
   // Initialize the current repository, but preserve explicit nested project directories.
   if (!options.exact)
@@ -137,6 +142,7 @@ export function initialize(cwd = process.cwd(), name?: string, options: { exact?
   );
   const config: Config = {
     schemaVersion: 1,
+    ...(options.legacyHistory ? {} : { history: 'sqlite-v1' as const }),
     id: crypto.randomUUID(),
     name: name ?? path.basename(root),
     maxAgents: 8,
@@ -156,7 +162,7 @@ export function initialize(cwd = process.cwd(), name?: string, options: { exact?
     path.join(dir, '.gitattributes'),
     'project.sqlite binary\nevents/*.json text eol=lf\n',
   );
-  fs.mkdirSync(path.join(dir, 'events'), { recursive: true });
+  if (!config.history) fs.mkdirSync(path.join(dir, 'events'), { recursive: true });
   const command = path.join(root, '.claude', 'commands', 'board.md');
   if (!fs.existsSync(command))
     atomicWrite(
@@ -167,7 +173,7 @@ export function initialize(cwd = process.cwd(), name?: string, options: { exact?
   if (!fs.existsSync(rule))
     atomicWrite(
       rule,
-      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. Use focused Nexo MCP query context before starting work.\nUse `nexo:planner` to organize new implementation requests before execution.\nNew requests after an accepted delivery create a new delivery. Preserve accepted history.\nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n",
+      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. A new chat is not a new delivery. Answer questions, inspect files with read tools and report status without creating records. Reuse a related open card first. For an isolated minor edit or shell inspection use quick with narrow scopes and release it when done. Never use quick to bypass tracked work, blockers, evidence, gates, delegation or an explicit tracking request. If quick is disabled, follow the project policy. Create a task only for work needing independent ownership, verification or follow-up. Create a delivery only for a separately acceptable outcome. Preserve accepted history.\nUse nexo:planner for complex plans. \nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n",
     );
   return { root, config, created: true };
 }

@@ -10,6 +10,7 @@ const backend = await build({
     './src/cli.ts',
     './src/mcp.ts',
     './src/store.ts',
+    './src/snapshot-worker.ts',
     './src/server.ts',
     './src/project.ts',
     './src/hooks.ts',

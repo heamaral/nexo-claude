@@ -185,6 +185,8 @@ test('parallel branch changes create a deterministic explicit merge conflict', (
   try {
     command(a.store, 'delivery', 'd', { title: 'Original' });
     b.store.close();
+    // A real clone receives tracked files, never the previous project's local database.
+    fs.rmSync(path.join(b.root, '.nexo/local/state.sqlite'));
     fs.copyFileSync(
       path.join(a.root, '.nexo/project.json'),
       path.join(b.root, '.nexo/project.json'),

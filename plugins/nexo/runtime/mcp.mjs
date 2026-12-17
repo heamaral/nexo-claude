@@ -36782,6 +36782,15 @@ var claimSchema = external_exports.object({
   model: external_exports.string().max(100).optional(),
   effort: external_exports.enum(["low", "medium", "high", "max"]).optional()
 }).strict();
+var quickSchema = claimSchema.pick({
+  agentId: true,
+  sessionId: true,
+  name: true,
+  scopes: true,
+  workspaceId: true,
+  activity: true,
+  ttlSeconds: true
+}).extend({ sessionId: external_exports.string().min(1).max(200) }).strict();
 var NexoError = class extends Error {
   constructor(code, message, status = 409, details) {
     super(message);
@@ -36812,6 +36821,7 @@ function syncDirectory(dir) {
 // src/project.ts
 var configSchema = external_exports.object({
   schemaVersion: external_exports.literal(1),
+  history: external_exports.literal("sqlite-v1").optional(),
   id: external_exports.string().uuid(),
   name: external_exports.string().min(1).max(200),
   maxAgents: external_exports.number().int().min(1).max(128),
@@ -36937,6 +36947,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
   );
   const config2 = {
     schemaVersion: 1,
+    ...options.legacyHistory ? {} : { history: "sqlite-v1" },
     id: crypto.randomUUID(),
     name: name ?? path.basename(root2),
     maxAgents: 8,
@@ -36955,7 +36966,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
     path.join(dir, ".gitattributes"),
     "project.sqlite binary\nevents/*.json text eol=lf\n"
   );
-  fs2.mkdirSync(path.join(dir, "events"), { recursive: true });
+  if (!config2.history) fs2.mkdirSync(path.join(dir, "events"), { recursive: true });
   const command = path.join(root2, ".claude", "commands", "board.md");
   if (!fs2.existsSync(command))
     atomicWrite(
@@ -36966,7 +36977,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
   if (!fs2.existsSync(rule))
     atomicWrite(
       rule,
-      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. Use focused Nexo MCP query context before starting work.\nUse `nexo:planner` to organize new implementation requests before execution.\nNew requests after an accepted delivery create a new delivery. Preserve accepted history.\nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n"
+      "# Nexo\n\nThis project uses `.nexo/` as its delivery record. A new chat is not a new delivery. Answer questions, inspect files with read tools and report status without creating records. Reuse a related open card first. For an isolated minor edit or shell inspection use quick with narrow scopes and release it when done. Never use quick to bypass tracked work, blockers, evidence, gates, delegation or an explicit tracking request. If quick is disabled, follow the project policy. Create a task only for work needing independent ownership, verification or follow-up. Create a delivery only for a separately acceptable outcome. Preserve accepted history.\nUse nexo:planner for complex plans. \nModel hierarchy and execution dependencies separately. Never complete cards without evidence.\nBefore delegating, associate each agent with its card and team, declare write scopes and acquire a lease.\nRenew leases during work and release them when finished. A subagent response does not prove task completion.\nUse separate worktrees for teams writing in parallel. Validate the integrated commit before acceptance.\nDo not edit SQLite or events manually. Use MCP and `/nexo:board` to inspect progress.\n\n## Language\n\nTechnical instructions use English. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n"
     );
   return { root: root2, config: config2, created: true };
 }
@@ -36989,7 +37000,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // src/version.ts
-var VERSION = "1.1.0-rc.1";
+var VERSION = "1.1.0-rc.2";
 function compareVersions(a, b) {
   const parse3 = (s) => {
     const match = /^(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?(?:\+[\w.-]+)?$/.exec(s);
@@ -37243,7 +37254,7 @@ async function ensureServer(root2 = findProject()) {
     });
     child.unref();
     fs5.closeSync(log);
-    for (let attempt = 0; attempt < 60; attempt++) {
+    for (let attempt = 0; attempt < 300; attempt++) {
       if (spawnError) throw spawnError;
       const value = await existing();
       if (reusable(value)) return value;
@@ -37314,6 +37325,7 @@ var executionSummarySchema = external_exports.object({
 }).strict();
 var configSchema2 = external_exports.object({
   schema: external_exports.literal(1),
+  quickWork: external_exports.boolean().default(true),
   telemetry: external_exports.boolean().default(false),
   resources: external_exports.array(
     external_exports.object({
@@ -37369,6 +37381,7 @@ var querySchema = external_exports.object({
   deliveryId: id.optional(),
   cursor: external_exports.string().max(200).optional(),
   limit: external_exports.number().int().min(1).max(100).default(30),
+  detail: external_exports.enum(["focused", "full"]).default("focused"),
   fields: external_exports.array(
     external_exports.enum([
       "description",
@@ -37465,7 +37478,7 @@ server.registerTool(
 for (const [name, description, inputSchema, route, readOnly] of [
   [
     "query",
-    "Bounded project queries: summary, task context, delivery page, assignment recovery, search by ID/path/alias, changes since durableRevision, diagnostics, execution history, explicit export. Preserve versions; page with nextCursor. maxBytes is an output budget. Never treat omitted data as absent.",
+    "For task context detail=focused returns short relations; request detail=full or section=evidence for verification. Bounded project queries: summary, task context, delivery page, assignment recovery, search by ID/path/alias, changes since durableRevision, diagnostics, execution history, explicit export. Preserve versions; page with nextCursor. maxBytes is an output budget. Never treat omitted data as absent.",
     querySchema,
     "query",
     true
@@ -37545,21 +37558,51 @@ server.registerTool(
   "command",
   {
     title: "Nexo command",
-    description: "Create/update delivery, task or team; accept a delivery. Explicit commandId is idempotent; expectedVersion prevents overwrites. Create expectedVersion=0. Completed tasks require result + evidence (commit for gated workflows), resolved dependencies/children/blockers; leaseToken required for claimed tasks. Accepted delivery is immutable. Workflow is an array of {id,name,phase:queued|active|review|done,gate?}. Task fields: deliveryId,title,parentId?,teamId?,stageId,dependencies[],criteria[],blocker?,result,evidence:[{label,commit?,url?}]. Team: deliveryId,title,engine,workspace,maxAgents. Delivery: title,description,workflow,status,result,revisionOf?. Clear blocker using empty string.",
-    inputSchema: commandSchema,
+    description: "Returns id/version/status by default, returnEntity=true for full data. Create/update delivery, task or team; accept a delivery. Explicit commandId is idempotent; expectedVersion prevents overwrites. Create expectedVersion=0. Completed tasks require result + evidence (commit for gated workflows), resolved dependencies/children/blockers; leaseToken required for claimed tasks. Accepted delivery is immutable. Workflow is an array of {id,name,phase:queued|active|review|done,gate?}. Task fields: deliveryId,title,parentId?,teamId?,stageId,dependencies[],criteria[],blocker?,result,evidence:[{label,commit?,url?}]. Team: deliveryId,title,engine,workspace,maxAgents. Delivery: title,description,workflow,status,result,revisionOf?. Clear blocker using empty string.",
+    inputSchema: commandSchema.extend({ returnEntity: external_exports.boolean().default(false) }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true }
   },
-  wrap(async (a) => request("command", a, root()))
+  wrap(async ({ returnEntity, ...args }) => {
+    const result = await request("command", args, root());
+    if (returnEntity) return result;
+    const e = result.entity;
+    return {
+      id: e.id,
+      version: e.version,
+      stageId: e.data.stageId,
+      status: e.data.status,
+      duplicate: result.duplicate
+    };
+  })
 );
 server.registerTool(
   "claim",
   {
     title: "Nexo claim",
-    description: "Register an agent on a card before work. Use native agentId and sessionId from hook context. Returns secret ephemeral lease token + monotonic fencing value. One executor per card; collaborators explicit; reviewers read only. Scopes are explicit relative files/directories, no globs. Overlapping writers and capacity excess are rejected. Claim moves queued task into active stage. Heartbeat before TTL, default 120s, max 600s.",
+    description: "Register an agent on a card before work. Use native agentId and sessionId from hook context. Returns token, fence and post-claim taskVersion. Use taskVersion for expectedVersion. On AGENT_ACTIVE recover assignment before switching. One executor per card; collaborators explicit; reviewers read only. Scopes are explicit relative files/directories, no globs. Overlapping writers and capacity excess are rejected. Claim moves queued task into active stage. Heartbeat before TTL, default 120s, max 600s.",
     inputSchema: claimSchema,
     annotations: { readOnlyHint: false }
   },
-  wrap(async (a) => request("claim", a, root()))
+  wrap(async (a) => {
+    const { token, fence, taskId, taskVersion, executionId, expiresAt, duplicate } = await request(
+      "claim",
+      a,
+      root()
+    );
+    return { token, fence, taskId, taskVersion, executionId, expiresAt, duplicate };
+  })
+);
+server.registerTool(
+  "quick",
+  {
+    description: "Temporary scoped lease for a standalone minor edit or shell inspection without a card. Use narrow paths, release when done. Never use for tracked, delegated, gated or blocked work.",
+    inputSchema: quickSchema,
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  wrap(async (a) => {
+    const { token, fence, expiresAt } = await request("quick", a, root());
+    return { token, fence, expiresAt };
+  })
 );
 server.registerTool(
   "heartbeat",
@@ -37609,7 +37652,7 @@ server.registerTool(
   "snapshot",
   {
     title: "Nexo snapshot",
-    description: "Flush a closed standalone SQLite snapshot through the durable generation visible at invocation before a Git commit. Concurrent requests share a publisher; transient file-sharing errors retry with a deadline. Failure preserves the live SQLite/outbox and last complete snapshot; inspect state.snapshot and retry before committing. Quiesce project changes for a commit that requires the latest generation. JSON events remain the merge/rebuild source. Never commit .nexo/local.",
+    description: "Flush a closed standalone SQLite snapshot through the durable generation visible at invocation before a Git commit. Concurrent requests share a publisher; transient file-sharing errors retry with a deadline. Failure preserves the live SQLite/outbox and last complete snapshot; inspect state.snapshot and retry before committing. Quiesce project changes for a commit that requires the latest generation. SQLite history includes the event log. Legacy projects retain JSON events until migrated. Never commit .nexo/local.",
     inputSchema: {},
     annotations: { readOnlyHint: false, idempotentHint: true }
   },

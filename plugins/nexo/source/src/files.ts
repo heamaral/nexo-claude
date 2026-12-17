@@ -20,12 +20,14 @@ export async function replaceFile(
   target: string,
   onRetry: (code: string, attempt: number) => void,
   timeoutMs = 3000,
+  beforeReplace = () => {},
 ) {
   const deadline = Date.now() + timeoutMs;
   let attempt = 0;
   for (;;) {
     attempt++;
     try {
+      beforeReplace();
       await fs.promises.rename(source, target);
       syncDirectory(path.dirname(target));
       return attempt;

@@ -28,9 +28,28 @@ export async function startServer(
     token = options.token ?? crypto.randomBytes(32).toString('base64url'),
     instance = crypto.randomUUID();
   const assets = options.assets ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'web');
+  const streamExpiry = new WeakMap<http.ServerResponse, string>();
   const clients = new Set<http.ServerResponse>(),
-    tickets = new Map<string, number>(),
-    sessions = new Map<string, number>();
+    tickets = new Map<string, number>();
+  // Local only. The snapshot worker copies an explicit allowlist of tables.
+  store.db.exec(
+    'CREATE TABLE IF NOT EXISTS board_sessions(digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+  );
+  const ttl = 8 * 3600_000;
+  const sessionKey = (cookie: string) =>
+    crypto
+      .createHash('sha256')
+      .update(root + '\0' + store.config.id + '\0' + cookie)
+      .digest('hex');
+  const renew = (cookie: string, res: http.ServerResponse) => {
+    store.db
+      .prepare('INSERT OR REPLACE INTO board_sessions VALUES(?,?)')
+      .run(sessionKey(cookie), Date.now() + ttl);
+    res.setHeader(
+      'Set-Cookie',
+      cookieName + '=' + cookie + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' + ttl / 1000,
+    );
+  };
   // Cookies are not isolated by TCP port. Give each project/check-out its own name.
   const cookieName =
     'nexo_' +
@@ -66,6 +85,7 @@ export async function startServer(
       'telemetry-clear',
       'run-check',
       'executions-export',
+      'quick',
       'claim',
       'heartbeat',
       'release',
@@ -98,7 +118,21 @@ export async function startServer(
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(output);
   };
+  let lastPresence = '';
   const broadcast = (durable = true) => {
+    if (!clients.size) return;
+    const payload = JSON.stringify({
+      revision: store.revision,
+      durableRevision: store.durableRevision,
+      instance,
+      ...(durable
+        ? {}
+        : { agents: store.agents().map(({ token: _, ...a }) => a), project: store.config }),
+      error,
+      snapshot: store.snapshots.state(),
+    });
+    if (!durable && payload === lastPresence) return;
+    lastPresence = durable ? '' : payload;
     for (const res of clients) {
       if (res.destroyed || res.writableEnded) {
         clients.delete(res);
@@ -109,12 +143,12 @@ export async function startServer(
         clients.delete(res);
       } else
         res.write(
-          `id: ${instance}:${store.revision}\nevent: ${durable ? 'change' : 'presence'}\ndata: ${JSON.stringify({ revision: store.revision, durableRevision: store.durableRevision, instance, ...(durable ? {} : { agents: store.agents().map(({ token: _, ...a }) => a), project: store.config }), error, snapshot: store.snapshots.state() })}\n\n`,
+          `id: ${instance}:${store.revision}\nevent: ${durable ? 'change' : 'presence'}\ndata: ${payload}\n\n`,
         );
     }
   };
   store.onChange = broadcast;
-  store.snapshots.onChange = broadcast;
+  store.snapshots.onChange = () => broadcast(false);
   async function readBody(req: http.IncomingMessage) {
     let size = 0;
     const chunks: Buffer[] = [];
@@ -170,7 +204,22 @@ export async function startServer(
       const cookie = String(req.headers.cookie ?? '').match(
         new RegExp('(?:^|;\\s*)' + cookieName + '=([a-zA-Z0-9_-]+)'),
       )?.[1];
-      const loggedIn = !!cookie && (sessions.get(cookie) ?? 0) > Date.now();
+      const expiry = cookie
+        ? Number(
+            store.db
+              .prepare('SELECT expires FROM board_sessions WHERE digest=?')
+              .get(sessionKey(cookie))?.expires ?? 0,
+          )
+        : 0;
+      const loggedIn = expiry > Date.now();
+      if (
+        loggedIn &&
+        cookie &&
+        req.method === 'GET' &&
+        url.pathname.startsWith('/api/') &&
+        expiry - Date.now() < ttl - 3600_000
+      )
+        renew(cookie, res);
       if (url.pathname === '/api/bootstrap' && req.method === 'POST') {
         const body = await readBody(req);
         assert(
@@ -181,15 +230,13 @@ export async function startServer(
         );
         tickets.delete(body.ticket);
         const session = crypto.randomBytes(32).toString('base64url');
-        sessions.set(session, Date.now() + 8 * 3600_000);
-        res.setHeader(
-          'Set-Cookie',
-          `${cookieName}=${session}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800`,
-        );
+        renew(session, res);
         return send(res, 200, { ok: true });
       }
       if (url.pathname.startsWith('/api/')) {
         assert(privileged || loggedIn, 'AUTH_REQUIRED', 'Local authentication required', 401);
+        if (req.method === 'GET' && url.pathname === '/api/session')
+          return send(res, 200, { instance });
         if (req.method === 'GET' && url.pathname === '/api/state')
           return send(res, 200, {
             ...store.state(),
@@ -208,7 +255,7 @@ export async function startServer(
             ...result,
             resetRequired: result.resetRequired || url.searchParams.get('instance') !== instance,
             instance,
-            eventCount: store.state().eventCount,
+            eventCount: Number(store.db.prepare('SELECT COUNT(*) n FROM events').get()?.n),
             project: store.config,
             conflicts: store.conflicts(),
             snapshot: store.snapshots.state(),
@@ -239,6 +286,7 @@ export async function startServer(
           });
           res.write('retry: 1500\n\n');
           clients.add(res);
+          if (!privileged && cookie) streamExpiry.set(res, sessionKey(cookie));
           res.write(`id: ${instance}:${store.revision}\nevent: change\ndata: {}\n\n`);
           req.on('close', () => clients.delete(res));
           return;
@@ -336,7 +384,11 @@ export async function startServer(
           return send(res, 200, await store.coordination.runCheck(body));
         if (url.pathname === '/api/executions-export')
           return send(res, 200, store.coordination.exportExecutions());
-        if (url.pathname === '/api/claim') return send(res, 200, store.claim(body));
+        if (url.pathname === '/api/quick') return send(res, 200, store.quick(body));
+        if (url.pathname === '/api/claim') {
+          const lease = store.claim(body);
+          return send(res, 200, { ...lease, taskVersion: store.get(lease.taskId)?.version });
+        }
         if (url.pathname === '/api/heartbeat') {
           assert(typeof body.token === 'string', 'INVALID_TOKEN', 'Token required', 400);
           const a = store.heartbeat(body.token, body.activity);
@@ -398,7 +450,7 @@ export async function startServer(
               assert(
                 a,
                 'CLAIM_REQUIRED',
-                'Before using write or shell tools, register this agent on a card with claim. agentId=' +
+                'Use claim for tracked work or quick for a standalone minor edit or inspection. agentId=' +
                   body.agentId,
               );
             if (
@@ -503,11 +555,31 @@ export async function startServer(
   server.headersTimeout = 10_000;
   server.maxHeadersCount = 50;
   try {
-    await new Promise<void>((resolve, reject) => {
-      server.once('error', reject);
-      server.listen(options.port ?? 0, '127.0.0.1', () => resolve());
-    });
+    const listen = (port: number) =>
+      new Promise<void>((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(port, '127.0.0.1', () => {
+          server.off('error', reject);
+          resolve();
+        });
+      });
+    const last = Number(
+      store.db.prepare("SELECT value FROM meta WHERE key='boardPort'").get()?.value,
+    );
+    try {
+      await listen(
+        options.port ?? (Number.isInteger(last) && last >= 1024 && last <= 65535 ? last : 0),
+      );
+    } catch (err) {
+      if (
+        options.port !== undefined ||
+        !['EADDRINUSE', 'EACCES'].includes((err as NodeJS.ErrnoException).code ?? '')
+      )
+        throw err;
+      await listen(0);
+    }
     const port = (server.address() as any).port;
+    store.db.prepare("INSERT OR REPLACE INTO meta VALUES('boardPort',?)").run(String(port));
     origin = `http://127.0.0.1:${port}`;
     const registry = {
       version: 1,
@@ -526,7 +598,7 @@ export async function startServer(
     store.close();
     throw e;
   }
-  const synchronize = () => {
+  const synchronize = (force = true) => {
     try {
       const config = loadConfig(root);
       try {
@@ -535,7 +607,7 @@ export async function startServer(
         telemetry = false;
       }
       assert(
-        config.id === store.config.id,
+        config.id === store.config.id && config.history === store.config.history,
         'PROJECT_CHANGED',
         'Project identity changed. Restart the service in the correct directory.',
       );
@@ -543,7 +615,7 @@ export async function startServer(
         store.config = config;
         store.changed(false);
       }
-      store.sync();
+      store.sync(force);
       store.readResolutions();
       if (error) {
         error = undefined;
@@ -558,12 +630,14 @@ export async function startServer(
     }
   };
   let reconcile: NodeJS.Timeout | undefined;
-  let watcher: fs.FSWatcher;
+  let watcher: fs.FSWatcher | undefined;
   try {
-    watcher = fs.watch(store.eventsDir, () => {
-      clearTimeout(reconcile);
-      reconcile = setTimeout(synchronize, 150);
-    });
+    if (!store.config.history)
+      watcher = fs.watch(store.eventsDir, (_, name) => {
+        if (!store.historyChanged(name)) return;
+        clearTimeout(reconcile);
+        reconcile = setTimeout(synchronize, 150);
+      });
   } catch (e) {
     await new Promise<void>((resolve) => server.close(() => resolve()));
     if (options.registry !== false)
@@ -571,16 +645,30 @@ export async function startServer(
     store.close();
     throw e;
   }
+  let tick = 0;
   const periodic = setInterval(() => {
-    synchronize();
+    tick++;
+    synchronize(!!error || tick % 20 === 0);
     store.snapshots.verify();
     broadcast(false);
     for (const [k, expiry] of tickets) if (expiry < Date.now()) tickets.delete(k);
-    for (const [k, expiry] of sessions) if (expiry < Date.now()) sessions.delete(k);
+    if (tick % 20 === 0)
+      store.db.prepare('DELETE FROM board_sessions WHERE expires<=?').run(Date.now());
   }, 3000);
   periodic.unref();
   const heartbeat = setInterval(() => {
-    for (const res of clients) res.write(': heartbeat\n\n');
+    for (const res of clients) {
+      const key = streamExpiry.get(res);
+      if (
+        key &&
+        !store.db
+          .prepare('SELECT 1 FROM board_sessions WHERE digest=? AND expires>?')
+          .get(key, Date.now())
+      ) {
+        clients.delete(res);
+        res.end();
+      } else res.write(': heartbeat\n\n');
+    }
   }, 15000);
   heartbeat.unref();
   function close(): Promise<void> {
@@ -591,7 +679,7 @@ export async function startServer(
       clearTimeout(reconcile);
       clearInterval(periodic);
       clearInterval(heartbeat);
-      watcher.close();
+      watcher?.close();
       for (const client of clients) client.end();
       clients.clear();
       // Drain accepted HTTP work before capturing the final durable generation.
