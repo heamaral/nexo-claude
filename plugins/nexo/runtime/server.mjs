@@ -236,10 +236,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema2) {
   return mergeDefs(schema2._zod.def);
 }
-function getElementAtPath(obj, path8) {
-  if (!path8)
+function getElementAtPath(obj, path9) {
+  if (!path9)
     return obj;
-  return path8.reduce((acc, key) => acc?.[key], obj);
+  return path9.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -498,11 +498,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path8, issues) {
+function prefixIssues(path9, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path8);
+    iss.path.unshift(path9);
     return iss;
   });
 }
@@ -1035,16 +1035,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1083,17 +1083,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1132,8 +1132,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path8 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path8) {
+  const path9 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path9) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -1580,13 +1580,13 @@ var init_checks = __esm({
     };
     $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst, def) => {
       $ZodCheck.init(inst, def);
-      const origin = numericOriginMap[typeof def.value];
+      const origin2 = numericOriginMap[typeof def.value];
       inst._zod.check = (payload) => {
         if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
           return;
         }
         payload.issues.push({
-          origin: numericOriginMap[typeof payload.value] ?? origin,
+          origin: numericOriginMap[typeof payload.value] ?? origin2,
           code: "too_big",
           maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
           input: payload.value,
@@ -1598,13 +1598,13 @@ var init_checks = __esm({
     });
     $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", (inst, def) => {
       $ZodCheck.init(inst, def);
-      const origin = numericOriginMap[typeof def.value];
+      const origin2 = numericOriginMap[typeof def.value];
       inst._zod.check = (payload) => {
         if (def.inclusive ? payload.value >= def.value : payload.value > def.value) {
           return;
         }
         payload.issues.push({
-          origin: numericOriginMap[typeof payload.value] ?? origin,
+          origin: numericOriginMap[typeof payload.value] ?? origin2,
           code: "too_small",
           minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
           input: payload.value,
@@ -1639,14 +1639,14 @@ var init_checks = __esm({
       $ZodCheck.init(inst, def);
       def.format = def.format || "float64";
       const isInt = def.format?.includes("int");
-      const origin = isInt ? "int" : "number";
+      const origin2 = isInt ? "int" : "number";
       const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
       inst._zod.check = (payload) => {
         const input2 = payload.value;
         if (isInt) {
           if (!Number.isInteger(input2)) {
             payload.issues.push({
-              expected: origin,
+              expected: origin2,
               format: def.format,
               code: "invalid_type",
               continue: false,
@@ -1663,7 +1663,7 @@ var init_checks = __esm({
                 maximum: Number.MAX_SAFE_INTEGER,
                 note: "Integers must be within the safe integer range.",
                 inst,
-                origin,
+                origin: origin2,
                 inclusive: true,
                 continue: !def.abort
               });
@@ -1674,7 +1674,7 @@ var init_checks = __esm({
                 minimum: Number.MIN_SAFE_INTEGER,
                 note: "Integers must be within the safe integer range.",
                 inst,
-                origin,
+                origin: origin2,
                 inclusive: true,
                 continue: !def.abort
               });
@@ -1806,9 +1806,9 @@ var init_checks = __esm({
         const length = typeof input2 === "string" && units > def.maximum ? codePointLength(input2) : units;
         if (length <= def.maximum)
           return;
-        const origin = getLengthableOrigin(input2);
+        const origin2 = getLengthableOrigin(input2);
         payload.issues.push({
-          origin,
+          origin: origin2,
           code: "too_big",
           maximum: def.maximum,
           inclusive: true,
@@ -1828,9 +1828,9 @@ var init_checks = __esm({
         const length = typeof input2 === "string" && units >= def.minimum && units < def.minimum * 2 ? codePointLength(input2) : units;
         if (length >= def.minimum)
           return;
-        const origin = getLengthableOrigin(input2);
+        const origin2 = getLengthableOrigin(input2);
         payload.issues.push({
-          origin,
+          origin: origin2,
           code: "too_small",
           minimum: def.minimum,
           inclusive: true,
@@ -1850,10 +1850,10 @@ var init_checks = __esm({
         const length = typeof input2 === "string" && units >= def.length && units <= def.length * 2 ? codePointLength(input2) : units;
         if (length === def.length)
           return;
-        const origin = getLengthableOrigin(input2);
+        const origin2 = getLengthableOrigin(input2);
         const tooBig = length > def.length;
         payload.issues.push({
-          origin,
+          origin: origin2,
           ...tooBig ? { code: "too_big", maximum: def.length } : { code: "too_small", minimum: def.length },
           inclusive: true,
           exact: true,
@@ -4844,8 +4844,8 @@ var init_ar = __esm({
         set: { unit: "\u0639\u0646\u0635\u0631", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
         map: { unit: "\u0639\u0646\u0635\u0631", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0645\u062F\u062E\u0644",
@@ -4962,8 +4962,8 @@ var init_az = __esm({
         set: { unit: "element", verb: "olmal\u0131d\u0131r" },
         map: { unit: "element", verb: "olmal\u0131d\u0131r" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -5129,8 +5129,8 @@ var init_be = __esm({
           verb: "\u043C\u0435\u0446\u044C"
         }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0443\u0432\u043E\u0434",
@@ -5254,8 +5254,8 @@ var init_bg = __esm({
         set: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
         map: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0445\u043E\u0434",
@@ -5386,8 +5386,8 @@ var init_bn = __esm({
         set: { unit: "\u0986\u0987\u099F\u09C7\u09AE", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
         map: { unit: "\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0987\u09A8\u09AA\u09C1\u099F",
@@ -5506,8 +5506,8 @@ var init_ca = __esm({
         set: { unit: "elements", verb: "contenir" },
         map: { unit: "elements", verb: "contenir" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "entrada",
@@ -5626,8 +5626,8 @@ var init_ckb = __esm({
         set: { unit: "\u062F\u0627\u0646\u06D5", verb: "\u0628\u06CE\u062A" },
         map: { unit: "\u062F\u0627\u0646\u06D5", verb: "\u0628\u06CE\u062A" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regex",
@@ -5765,8 +5765,8 @@ var init_cs = __esm({
         set: { unit: "prvk\u016F", verb: "m\xEDt" },
         map: { unit: "prvk\u016F", verb: "m\xEDt" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regul\xE1rn\xED v\xFDraz",
@@ -5888,8 +5888,8 @@ var init_da = __esm({
         set: { unit: "elementer", verb: "indeholdt" },
         map: { unit: "elementer", verb: "indeholdt" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -5953,19 +5953,19 @@ var init_da = __esm({
           case "too_big": {
             const adj = issue2.inclusive ? "<=" : "<";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing)
-              return `For stor: forventede ${origin ?? "value"} ${sizing.verb} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
-            return `For stor: forventede ${origin ?? "value"} havde ${adj} ${issue2.maximum.toString()}`;
+              return `For stor: forventede ${origin2 ?? "value"} ${sizing.verb} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
+            return `For stor: forventede ${origin2 ?? "value"} havde ${adj} ${issue2.maximum.toString()}`;
           }
           case "too_small": {
             const adj = issue2.inclusive ? ">=" : ">";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing) {
-              return `For lille: forventede ${origin} ${sizing.verb} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+              return `For lille: forventede ${origin2} ${sizing.verb} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
             }
-            return `For lille: forventede ${origin} havde ${adj} ${issue2.minimum.toString()}`;
+            return `For lille: forventede ${origin2} havde ${adj} ${issue2.minimum.toString()}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -6015,8 +6015,8 @@ var init_de = __esm({
         set: { unit: "Elemente", verb: "zu haben" },
         map: { unit: "Elemente", verb: "zu haben" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "Eingabe",
@@ -6135,8 +6135,8 @@ var init_el = __esm({
         set: { unit: "\u03C3\u03C4\u03BF\u03B9\u03C7\u03B5\u03AF\u03B1", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
         map: { unit: "\u03BA\u03B1\u03C4\u03B1\u03C7\u03C9\u03C1\u03AE\u03C3\u03B5\u03B9\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u03B5\u03AF\u03C3\u03BF\u03B4\u03BF\u03C2",
@@ -6254,8 +6254,8 @@ var init_en = __esm({
         set: { unit: "items", verb: "to have" },
         map: { unit: "entries", verb: "to have" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -6385,8 +6385,8 @@ var init_eo = __esm({
         set: { unit: "elementojn", verb: "havi" },
         map: { unit: "elementojn", verb: "havi" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "enigo",
@@ -6505,8 +6505,8 @@ var init_es = __esm({
         array: { unit: "elementos", verb: "tener" },
         set: { unit: "elementos", verb: "tener" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "entrada",
@@ -6587,19 +6587,19 @@ var init_es = __esm({
           case "too_big": {
             const adj = issue2.inclusive ? "<=" : "<";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing)
-              return `Demasiado grande: se esperaba que ${origin ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
-            return `Demasiado grande: se esperaba que ${origin ?? "valor"} fuera ${adj}${issue2.maximum.toString()}`;
+              return `Demasiado grande: se esperaba que ${origin2 ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
+            return `Demasiado grande: se esperaba que ${origin2 ?? "valor"} fuera ${adj}${issue2.maximum.toString()}`;
           }
           case "too_small": {
             const adj = issue2.inclusive ? ">=" : ">";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing) {
-              return `Demasiado peque\xF1o: se esperaba que ${origin} tuviera ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+              return `Demasiado peque\xF1o: se esperaba que ${origin2} tuviera ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
             }
-            return `Demasiado peque\xF1o: se esperaba que ${origin} fuera ${adj}${issue2.minimum.toString()}`;
+            return `Demasiado peque\xF1o: se esperaba que ${origin2} fuera ${adj}${issue2.minimum.toString()}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -6649,8 +6649,8 @@ var init_fa = __esm({
         set: { unit: "\u0622\u06CC\u062A\u0645", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
         map: { unit: "\u0622\u06CC\u062A\u0645", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0648\u0631\u0648\u062F\u06CC",
@@ -6779,8 +6779,8 @@ var init_fi = __esm({
         int: { unit: "", subject: "kokonaisluvun" },
         date: { unit: "", subject: "p\xE4iv\xE4m\xE4\xE4r\xE4n" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "s\xE4\xE4nn\xF6llinen lauseke",
@@ -6898,8 +6898,8 @@ var init_fr = __esm({
         array: { unit: "\xE9l\xE9ments", verb: "avoir" },
         set: { unit: "\xE9l\xE9ments", verb: "avoir" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "expression r\xE9guli\xE8re",
@@ -7035,8 +7035,8 @@ var init_fr_CA = __esm({
         set: { unit: "\xE9l\xE9ments", verb: "avoir" },
         map: { unit: "\xE9l\xE9ments", verb: "avoir" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "entr\xE9e",
@@ -7154,8 +7154,8 @@ var init_gu = __esm({
         set: { unit: "\u0A86\u0A87\u0A9F\u0AAE", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
         map: { unit: "\u0A8F\u0AA8\u0ACD\u0A9F\u0ACD\u0AB0\u0AC0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0A87\u0AA8\u0AAA\u0AC1\u0A9F",
@@ -7308,10 +7308,10 @@ var init_he = __esm({
         const gender = e?.gender ?? "m";
         return gender === "f" ? "\u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA" : "\u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA";
       };
-      const getSizing = (origin) => {
-        if (!origin)
+      const getSizing = (origin2) => {
+        if (!origin2)
           return null;
-        return Sizable[origin] ?? null;
+        return Sizable[origin2] ?? null;
       };
       const FormatDictionary = {
         regex: { label: "\u05E7\u05DC\u05D8", gender: "m" },
@@ -7482,8 +7482,8 @@ var init_hi = __esm({
         set: { unit: "\u0924\u0924\u094D\u0935", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
         map: { unit: "\u092A\u094D\u0930\u0935\u093F\u0937\u094D\u091F\u093F\u092F\u093E\u0901", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0907\u0928\u092A\u0941\u091F",
@@ -7599,8 +7599,8 @@ var init_hr = __esm({
         array: { unit: "stavki", verb: "imati" },
         set: { unit: "stavki", verb: "imati" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "unos",
@@ -7671,19 +7671,19 @@ var init_hr = __esm({
           case "too_big": {
             const adj = issue2.inclusive ? "<=" : "<";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing)
-              return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemenata"}`;
-            return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} bude ${adj}${issue2.maximum.toString()}`;
+              return `Preveliko: o\u010Dekivano da ${origin2 ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemenata"}`;
+            return `Preveliko: o\u010Dekivano da ${origin2 ?? "vrijednost"} bude ${adj}${issue2.maximum.toString()}`;
           }
           case "too_small": {
             const adj = issue2.inclusive ? ">=" : ">";
             const sizing = getSizing(issue2.origin);
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             if (sizing) {
-              return `Premalo: o\u010Dekivano da ${origin} ima ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+              return `Premalo: o\u010Dekivano da ${origin2} ima ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
             }
-            return `Premalo: o\u010Dekivano da ${origin} bude ${adj}${issue2.minimum.toString()}`;
+            return `Premalo: o\u010Dekivano da ${origin2} bude ${adj}${issue2.minimum.toString()}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -7733,8 +7733,8 @@ var init_hu = __esm({
         set: { unit: "elem", verb: "legyen" },
         map: { unit: "elem", verb: "legyen" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "bemenet",
@@ -7893,8 +7893,8 @@ var init_hy = __esm({
           verb: "\u0578\u0582\u0576\u0565\u0576\u0561\u056C"
         }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0574\u0578\u0582\u057F\u0584",
@@ -8018,8 +8018,8 @@ var init_id = __esm({
         set: { unit: "item", verb: "memiliki" },
         map: { unit: "item", verb: "memiliki" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -8136,8 +8136,8 @@ var init_is = __esm({
         set: { unit: "hluti", verb: "a\xF0 hafa" },
         map: { unit: "hluti", verb: "a\xF0 hafa" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "gildi",
@@ -8257,8 +8257,8 @@ var init_it = __esm({
         set: { unit: "elementi", verb: "avere" },
         map: { unit: "elementi", verb: "avere" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -8377,8 +8377,8 @@ var init_ja = __esm({
         set: { unit: "\u8981\u7D20", verb: "\u3067\u3042\u308B" },
         map: { unit: "\u8981\u7D20", verb: "\u3067\u3042\u308B" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u5165\u529B\u5024",
@@ -8496,8 +8496,8 @@ var init_ka = __esm({
         set: { unit: "\u10D4\u10DA\u10D4\u10DB\u10D4\u10DC\u10E2\u10D8", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
         map: { unit: "\u10D4\u10DA\u10D4\u10DB\u10D4\u10DC\u10E2\u10D8", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u10E8\u10D4\u10E7\u10D5\u10D0\u10DC\u10D0",
@@ -8620,8 +8620,8 @@ var init_km = __esm({
         set: { unit: "\u1792\u17B6\u178F\u17BB", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
         map: { unit: "\u1792\u17B6\u178F\u17BB", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u1791\u17B7\u1793\u17D2\u1793\u1793\u17D0\u1799\u1794\u1789\u17D2\u1785\u17BC\u179B",
@@ -8752,8 +8752,8 @@ var init_kn = __esm({
         set: { unit: "\u0CB5\u0CB8\u0CCD\u0CA4\u0CC1\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
         map: { unit: "entries", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0C87\u0CA8\u0CCD\u0CAA\u0CC1\u0C9F\u0CCD",
@@ -8874,8 +8874,8 @@ var init_ko = __esm({
         set: { unit: "\uAC1C", verb: "to have" },
         map: { unit: "\uAC1C", verb: "to have" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\uC785\uB825",
@@ -8999,8 +8999,8 @@ var capitalizeFirstCharacter, error33;
 var init_lt = __esm({
   "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js"() {
     init_util();
-    capitalizeFirstCharacter = (text2) => {
-      return text2.charAt(0).toUpperCase() + text2.slice(1);
+    capitalizeFirstCharacter = (text3) => {
+      return text3.charAt(0).toUpperCase() + text3.slice(1);
     };
     error33 = () => {
       const Sizable = {
@@ -9073,8 +9073,8 @@ var init_lt = __esm({
           }
         }
       };
-      function getSizing(origin, unitType, inclusive, targetShouldBe) {
-        const result = Sizable[origin] ?? null;
+      function getSizing(origin2, unitType, inclusive, targetShouldBe) {
+        const result = Sizable[origin2] ?? null;
         if (result === null)
           return result;
         return {
@@ -9145,20 +9145,20 @@ var init_lt = __esm({
               return `Privalo b\u016Bti ${stringifyPrimitive(issue2.values[0])}`;
             return `Privalo b\u016Bti vienas i\u0161 ${joinValues(issue2.values, "|")} pasirinkim\u0173`;
           case "too_big": {
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.maximum)), issue2.inclusive ?? false, "smaller");
             if (sizing?.verb)
-              return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.maximum.toString()} ${sizing.unit ?? "element\u0173"}`;
+              return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.maximum.toString()} ${sizing.unit ?? "element\u0173"}`;
             const adj = issue2.inclusive ? "ne didesnis kaip" : "ma\u017Eesnis kaip";
-            return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing?.unit}`;
+            return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing?.unit}`;
           }
           case "too_small": {
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
             const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.minimum)), issue2.inclusive ?? false, "bigger");
             if (sizing?.verb)
-              return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.minimum.toString()} ${sizing.unit ?? "element\u0173"}`;
+              return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.minimum.toString()} ${sizing.unit ?? "element\u0173"}`;
             const adj = issue2.inclusive ? "ne ma\u017Eesnis kaip" : "didesnis kaip";
-            return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing?.unit}`;
+            return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing?.unit}`;
           }
           case "invalid_format": {
             const _issue = issue2;
@@ -9182,8 +9182,8 @@ var init_lt = __esm({
           case "invalid_union":
             return "Klaidinga \u012Fvestis";
           case "invalid_element": {
-            const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-            return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi klaiding\u0105 \u012Fvest\u012F`;
+            const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
+            return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi klaiding\u0105 \u012Fvest\u012F`;
           }
           default:
             return "Klaidinga \u012Fvestis";
@@ -9211,8 +9211,8 @@ var init_mk = __esm({
         set: { unit: "\u0441\u0442\u0430\u0432\u043A\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
         map: { unit: "\u0441\u0442\u0430\u0432\u043A\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u043D\u0435\u0441",
@@ -9332,8 +9332,8 @@ var init_ms = __esm({
         set: { unit: "elemen", verb: "mempunyai" },
         map: { unit: "elemen", verb: "mempunyai" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -9451,8 +9451,8 @@ var init_ne = __esm({
         set: { unit: "\u0924\u0924\u094D\u0935", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
         map: { unit: "\u092A\u094D\u0930\u0935\u093F\u0937\u094D\u091F\u093F", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0907\u0928\u092A\u0941\u091F",
@@ -9569,8 +9569,8 @@ var init_nl = __esm({
         set: { unit: "elementen", verb: "heeft" },
         map: { unit: "elementen", verb: "heeft" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "invoer",
@@ -9691,8 +9691,8 @@ var init_nn = __esm({
         set: { unit: "element", verb: "\xE5 innehalde" },
         map: { unit: "element", verb: "\xE5 innehalde" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -9811,8 +9811,8 @@ var init_no = __esm({
         set: { unit: "elementer", verb: "\xE5 inneholde" },
         map: { unit: "elementer", verb: "\xE5 inneholde" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "input",
@@ -9931,8 +9931,8 @@ var init_ota = __esm({
         set: { unit: "unsur", verb: "olmal\u0131d\u0131r" },
         map: { unit: "unsur", verb: "olmal\u0131d\u0131r" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "giren",
@@ -10052,8 +10052,8 @@ var init_ps = __esm({
         set: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
         map: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0648\u0631\u0648\u062F\u064A",
@@ -10178,8 +10178,8 @@ var init_pl = __esm({
         set: { unit: "element\xF3w", verb: "mie\u0107" },
         map: { unit: "element\xF3w", verb: "mie\u0107" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "wyra\u017Cenie",
@@ -10299,8 +10299,8 @@ var init_pt = __esm({
         set: { unit: "elementos" },
         map: { unit: "entradas" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "a entrada",
@@ -10449,8 +10449,8 @@ var init_pt_BR = __esm({
         set: { unit: "elementos" },
         map: { unit: "entradas" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "a entrada",
@@ -10600,8 +10600,8 @@ var init_ro = __esm({
         set: { unit: "elemente", verb: "s\u0103 aib\u0103" },
         map: { unit: "intr\u0103ri", verb: "s\u0103 aib\u0103" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "intrare",
@@ -10779,8 +10779,8 @@ var init_ru = __esm({
           verb: "\u0438\u043C\u0435\u0442\u044C"
         }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0432\u043E\u0434",
@@ -10904,8 +10904,8 @@ var init_sk = __esm({
         set: { unit: "prvkov", verb: "ma\u0165" },
         map: { unit: "polo\u017Eiek", verb: "ma\u0165" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regul\xE1rny v\xFDraz",
@@ -11027,8 +11027,8 @@ var init_sl = __esm({
         set: { unit: "elementov", verb: "imeti" },
         map: { unit: "elementov", verb: "imeti" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "vnos",
@@ -11148,8 +11148,8 @@ var init_sv = __esm({
         set: { unit: "objekt", verb: "att inneh\xE5lla" },
         map: { unit: "objekt", verb: "att inneh\xE5lla" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "regulj\xE4rt uttryck",
@@ -11270,8 +11270,8 @@ var init_ta = __esm({
         set: { unit: "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
         map: { unit: "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0B89\u0BB3\u0BCD\u0BB3\u0BC0\u0B9F\u0BC1",
@@ -11392,8 +11392,8 @@ var init_tg = __esm({
         set: { unit: "\u0443\u043D\u0441\u0443\u0440", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
         map: { unit: "\u0441\u0430\u0431\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0443\u0440\u0443\u0434",
@@ -11515,8 +11515,8 @@ var init_th = __esm({
         set: { unit: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
         map: { unit: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E35\u0E48\u0E1B\u0E49\u0E2D\u0E19",
@@ -11637,8 +11637,8 @@ var init_tk = __esm({
         set: { unit: "elementler", verb: "bolmaly" },
         map: { unit: "elementler", verb: "bolmaly" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "giri\u015F",
@@ -11751,8 +11751,8 @@ var init_tr = __esm({
         set: { unit: "\xF6\u011Fe", verb: "olmal\u0131" },
         map: { unit: "\xF6\u011Fe", verb: "olmal\u0131" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "girdi",
@@ -11868,8 +11868,8 @@ var init_uk = __esm({
         set: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
         map: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0432\u0445\u0456\u0434\u043D\u0456 \u0434\u0430\u043D\u0456",
@@ -11998,8 +11998,8 @@ var init_ur = __esm({
         set: { unit: "\u0622\u0626\u0679\u0645\u0632", verb: "\u06C1\u0648\u0646\u0627" },
         map: { unit: "\u0622\u0626\u0679\u0645\u0632", verb: "\u06C1\u0648\u0646\u0627" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0627\u0646 \u067E\u0679",
@@ -12120,8 +12120,8 @@ var init_uz = __esm({
         set: { unit: "element", verb: "bo\u2018lishi kerak" },
         map: { unit: "yozuv", verb: "bo\u2018lishi kerak" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "kirish",
@@ -12240,8 +12240,8 @@ var init_vi = __esm({
         set: { unit: "ph\u1EA7n t\u1EED", verb: "c\xF3" },
         map: { unit: "ph\u1EA7n t\u1EED", verb: "c\xF3" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u0111\u1EA7u v\xE0o",
@@ -12360,8 +12360,8 @@ var init_zh_CN = __esm({
         set: { unit: "\u9879", verb: "\u5305\u542B" },
         map: { unit: "\u9879", verb: "\u5305\u542B" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u8F93\u5165",
@@ -12481,8 +12481,8 @@ var init_zh_TW = __esm({
         set: { unit: "\u9805\u76EE", verb: "\u64C1\u6709" },
         map: { unit: "\u9805\u76EE", verb: "\u64C1\u6709" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u8F38\u5165",
@@ -12600,8 +12600,8 @@ var init_yo = __esm({
         set: { unit: "nkan", verb: "n\xED" },
         map: { unit: "nkan", verb: "n\xED" }
       };
-      function getSizing(origin) {
-        return Sizable[origin] ?? null;
+      function getSizing(origin2) {
+        return Sizable[origin2] ?? null;
       }
       const FormatDictionary = {
         regex: "\u1EB9\u0300r\u1ECD \xECb\xE1w\u1ECDl\xE9",
@@ -15872,7 +15872,7 @@ function foldIntersection(json2) {
     if (Object.keys(union2).length !== 1)
       return;
     const rest = allOf.filter((m) => m !== union2);
-    const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
+    const branches = union2[keyword].map((branch2) => foldObjects([...rest, branch2]));
     if (branches.some((b) => !b))
       return;
     folded = { [keyword]: branches };
@@ -16170,8 +16170,8 @@ function stringifyKeyNames(bySchema, json2, visited) {
     const branches = json2[keyword];
     if (!Array.isArray(branches))
       continue;
-    const mapped = branches.map((branch) => stringifyKeyNames(bySchema, branch, visited));
-    if (mapped.some((branch, i) => branch !== branches[i]))
+    const mapped = branches.map((branch2) => stringifyKeyNames(bySchema, branch2, visited));
+    if (mapped.some((branch2, i) => branch2 !== branches[i]))
       json2 = { ...json2, [keyword]: mapped };
   }
   const types = Array.isArray(json2.type) ? json2.type : [json2.type];
@@ -19165,13 +19165,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path8 = ref.slice(1).split("/").filter(Boolean);
-  if (path8.length === 0) {
+  const path9 = ref.slice(1).split("/").filter(Boolean);
+  if (path9.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path8[0] === defsKey) {
-    const key = path8[1] === void 0 ? void 0 : decodeJSONPointerSegment(path8[1]);
+  if (path9[0] === defsKey) {
+    const key = path9[1] === void 0 ? void 0 : decodeJSONPointerSegment(path9[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -20576,16 +20576,16 @@ var init_model = __esm({
 });
 
 // src/files.ts
-import fs2 from "node:fs";
+import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 function syncDirectory(dir) {
   if (process.platform === "win32") return;
-  const fd = fs2.openSync(dir, "r");
+  const fd = fs.openSync(dir, "r");
   try {
-    fs2.fsyncSync(fd);
+    fs.fsyncSync(fd);
   } finally {
-    fs2.closeSync(fd);
+    fs.closeSync(fd);
   }
 }
 async function replaceFile(source, target, onRetry, timeoutMs = 3e3, beforeReplace = () => {
@@ -20596,7 +20596,7 @@ async function replaceFile(source, target, onRetry, timeoutMs = 3e3, beforeRepla
     attempt++;
     try {
       beforeReplace();
-      await fs2.promises.rename(source, target);
+      await fs.promises.rename(source, target);
       syncDirectory(path.dirname(target));
       return attempt;
     } catch (e) {
@@ -20616,36 +20616,36 @@ var init_files = __esm({
 });
 
 // src/project.ts
-import fs3 from "node:fs";
+import fs2 from "node:fs";
 import path2 from "node:path";
-import crypto2 from "node:crypto";
+import crypto from "node:crypto";
 function atomicWrite(file2, data, mode = 384) {
-  fs3.mkdirSync(path2.dirname(file2), { recursive: true });
-  const temp = file2 + "." + crypto2.randomUUID() + ".tmp";
+  fs2.mkdirSync(path2.dirname(file2), { recursive: true });
+  const temp = file2 + "." + crypto.randomUUID() + ".tmp";
   try {
-    const fd = fs3.openSync(temp, "wx", mode);
+    const fd = fs2.openSync(temp, "wx", mode);
     try {
-      fs3.writeFileSync(fd, data);
-      fs3.fsyncSync(fd);
+      fs2.writeFileSync(fd, data);
+      fs2.fsyncSync(fd);
     } finally {
-      fs3.closeSync(fd);
+      fs2.closeSync(fd);
     }
-    fs3.renameSync(temp, file2);
+    fs2.renameSync(temp, file2);
     syncDirectory(path2.dirname(file2));
   } catch (e) {
     try {
-      fs3.rmSync(temp, { force: true });
+      fs2.rmSync(temp, { force: true });
     } catch {
     }
     throw e;
   }
 }
 function gitDirectory(cwd) {
-  let current = fs3.realpathSync.native(cwd);
+  let current = fs2.realpathSync.native(cwd);
   for (; ; ) {
     const entry = path2.join(current, ".git");
-    if (fs3.existsSync(entry)) {
-      const stat = fs3.lstatSync(entry);
+    if (fs2.existsSync(entry)) {
+      const stat = fs2.lstatSync(entry);
       assert2(
         !stat.isSymbolicLink(),
         "UNSAFE_GIT_DIRECTORY",
@@ -20657,9 +20657,9 @@ function gitDirectory(cwd) {
         "UNSAFE_GIT_DIRECTORY",
         "Invalid Git worktree pointer"
       );
-      const match = /^gitdir:\s*([^\r\n]+)\s*$/.exec(fs3.readFileSync(entry, "utf8"));
+      const match = /^gitdir:\s*([^\r\n]+)\s*$/.exec(fs2.readFileSync(entry, "utf8"));
       assert2(match, "UNSAFE_GIT_DIRECTORY", "Invalid Git worktree pointer");
-      return fs3.realpathSync.native(path2.resolve(current, match[1].trim()));
+      return fs2.realpathSync.native(path2.resolve(current, match[1].trim()));
     }
     const parent = path2.dirname(current);
     if (parent === current) return;
@@ -20669,18 +20669,18 @@ function gitDirectory(cwd) {
 function loadConfig(root) {
   const dir = path2.join(root, ".nexo");
   assert2(
-    !fs3.lstatSync(dir).isSymbolicLink(),
+    !fs2.lstatSync(dir).isSymbolicLink(),
     "UNSAFE_PATH",
     ".nexo must not be a symbolic link",
     400
   );
-  return configSchema.parse(JSON.parse(fs3.readFileSync(path2.join(dir, "project.json"), "utf8")));
+  return configSchema.parse(JSON.parse(fs2.readFileSync(path2.join(dir, "project.json"), "utf8")));
 }
 function localDir(root) {
   const dir = path2.join(root, ".nexo", "local");
-  fs3.mkdirSync(dir, { recursive: true, mode: 448 });
+  fs2.mkdirSync(dir, { recursive: true, mode: 448 });
   assert2(
-    !fs3.lstatSync(dir).isSymbolicLink(),
+    !fs2.lstatSync(dir).isSymbolicLink(),
     "UNSAFE_PATH",
     "local must not be a symbolic link",
     400
@@ -20689,9 +20689,9 @@ function localDir(root) {
 }
 function safeEventsDir(root) {
   const dir = path2.join(root, ".nexo", "events");
-  fs3.mkdirSync(dir, { recursive: true });
+  fs2.mkdirSync(dir, { recursive: true });
   assert2(
-    !fs3.lstatSync(dir).isSymbolicLink(),
+    !fs2.lstatSync(dir).isSymbolicLink(),
     "UNSAFE_PATH",
     "events must not be a symbolic link",
     400
@@ -20707,7 +20707,7 @@ var init_project = __esm({
     init_files();
     configSchema = external_exports.object({
       schemaVersion: external_exports.literal(1),
-      history: external_exports.literal("sqlite-v1").optional(),
+      history: external_exports.enum(["sqlite-v1", "sqlite-branch-v1"]).optional(),
       id: external_exports.string().uuid(),
       name: external_exports.string().min(1).max(200),
       maxAgents: external_exports.number().int().min(1).max(128),
@@ -21479,24 +21479,24 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           "Integrated PASS evidence with commit, runId and fingerprint required"
         );
         const root = fs6.realpathSync.native(path4.resolve(this.store.root, repo.path));
-        const git = (args) => gitRead(root, args);
+        const git2 = (args) => gitRead(root, args);
         assert2(
           /^[a-f0-9]{40,64}$/.test(e.commit),
           "FULL_COMMIT_REQUIRED",
           "Verified checks require a full commit ID"
         );
         assert2(
-          await git(["rev-parse", "--verify", `${e.commit}^{commit}`]) === e.commit,
+          await git2(["rev-parse", "--verify", `${e.commit}^{commit}`]) === e.commit,
           "COMMIT_MISSING",
           "Commit does not exist in the configured repository"
         );
         assert2(
-          await git(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) === e.commit,
+          await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) === e.commit,
           "STALE_CHECK",
           "Evidence does not match the current integrated ref"
         );
         assert2(
-          !await git(["status", "--porcelain", "--untracked-files=no"]),
+          !await git2(["status", "--porcelain", "--untracked-files=no"]),
           "DIRTY_INTEGRATION",
           "Integrated repository has tracked changes"
         );
@@ -21570,10 +21570,10 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
             "Claim the check resource before running"
           );
         const root = fs6.realpathSync.native(path4.resolve(this.store.root, repo.path));
-        const git = (args) => gitRead(root, args);
-        const commit = await git(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]);
+        const git2 = (args) => gitRead(root, args);
+        const commit = await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]);
         assert2(
-          !await git(["status", "--porcelain", "--untracked-files=no"]),
+          !await git2(["status", "--porcelain", "--untracked-files=no"]),
           "DIRTY_INTEGRATION",
           "Commit tracked changes before integrated checks"
         );
@@ -21627,7 +21627,7 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
           });
         });
         const stillOwned = this.store.agents().some((a) => a.token === input2.token && a.state === "working");
-        const same = commit === await git(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) && !await git(["status", "--porcelain", "--untracked-files=no"]);
+        const same = commit === await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) && !await git2(["status", "--porcelain", "--untracked-files=no"]);
         const status = !stillOwned || !same ? "STALE" : code === 0 ? "PASS" : "FAIL";
         const record2 = {
           schema: 1,
@@ -21931,26 +21931,29 @@ CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTE
 
 // src/server.ts
 import http from "node:http";
-import fs9 from "node:fs";
-import path7 from "node:path";
+
+// src/checkpoints.ts
+init_project();
+import { execFile as execFile2 } from "node:child_process";
+import fs8 from "node:fs";
+import path6 from "node:path";
 import crypto5 from "node:crypto";
-import { fileURLToPath } from "node:url";
 
 // src/history.ts
 init_model();
-import fs from "node:fs";
-import crypto from "node:crypto";
+import fs3 from "node:fs";
+import crypto2 from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 var loose = /^[0-9a-f-]{36}\.json$/;
 function stamp(file2) {
-  const st = fs.lstatSync(file2);
+  const st = fs3.lstatSync(file2);
   assert2(st.isFile() && !st.isSymbolicLink(), "INVALID_HISTORY", "Expected a regular file");
   return [st.ino, st.size, st.mtimeMs, st.ctimeMs].join(":");
 }
 function validateEvent(event, projectId) {
   const { hash: hash3, ...body } = event;
   assert2(
-    typeof event.id === "string" && loose.test(event.id + ".json") && event.schema === 1 && event.projectId === projectId && Array.isArray(event.parents) && event.parents.every((p) => typeof p === "string") && crypto.createHash("sha256").update(JSON.stringify(body)).digest("hex") === hash3,
+    typeof event.id === "string" && loose.test(event.id + ".json") && event.schema === 1 && event.projectId === projectId && Array.isArray(event.parents) && event.parents.every((p) => typeof p === "string") && crypto2.createHash("sha256").update(JSON.stringify(body)).digest("hex") === hash3,
     "INVALID_EVENT",
     "Invalid event integrity or project"
   );
@@ -21959,8 +21962,8 @@ function validateEvent(event, projectId) {
 }
 function looseEvent(file2, projectId) {
   stamp(file2);
-  assert2(fs.statSync(file2).size < 1024 * 1024, "INVALID_EVENT", "Invalid event file");
-  const e = validateEvent(JSON.parse(fs.readFileSync(file2, "utf8")), projectId);
+  assert2(fs3.statSync(file2).size < 1024 * 1024, "INVALID_EVENT", "Invalid event file");
+  const e = validateEvent(JSON.parse(fs3.readFileSync(file2, "utf8")), projectId);
   assert2(file2.endsWith(e.id + ".json"), "INVALID_EVENT", "Event filename mismatch");
   return e;
 }
@@ -21982,16 +21985,16 @@ function readHistory(file2, projectId) {
       "Corrupt snapshot"
     );
     const events = /* @__PURE__ */ new Map();
-    const digest2 = crypto.createHash("sha256");
+    const digest3 = crypto2.createHash("sha256");
     for (const row of db.prepare("SELECT id,event FROM events ORDER BY id").iterate()) {
       const e = validateEvent(JSON.parse(String(row.event)), projectId);
       assert2(row.id === e.id && !events.has(e.id), "INVALID_HISTORY", "Duplicate or invalid event");
       events.set(e.id, e);
-      digest2.update(e.hash);
+      digest3.update(e.hash);
     }
     const resolutions = db.prepare("SELECT event_id FROM resolutions ORDER BY event_id").all().map((r) => String(r.event_id));
     assert2(
-      digest2.update(JSON.stringify(resolutions)).digest("hex") === meta3("digest") && before === stamp(file2),
+      digest3.update(JSON.stringify(resolutions)).digest("hex") === meta3("digest") && before === stamp(file2),
       "INVALID_HISTORY",
       "Incomplete or changing history"
     );
@@ -22276,7 +22279,7 @@ var Store = class {
       );
       this.db.prepare("INSERT OR IGNORE INTO meta VALUES(?,?)").run("schema", "1");
       this.snapshots = new Snapshots(
-        path5.join(root, ".nexo", "project.sqlite"),
+        this.artifact,
         () => this.stageSnapshot(),
         () => this.guardHistory(),
         () => this.published()
@@ -22294,7 +22297,7 @@ var Store = class {
         "Restore the SQLite history configuration or use a separate checkout for legacy branches."
       );
       if (this.config.history) {
-        this.restoreHistory(options.mergeCurrent);
+        this.restoreHistory(options.mergeCurrent, options.importing);
         this.put("sqliteHistory", "1");
       } else this.sync();
       if (!this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")) {
@@ -22334,7 +22337,7 @@ var Store = class {
   publishedStamp = "";
   stagedGeneration = "";
   get artifact() {
-    return path5.join(this.root, ".nexo", "project.sqlite");
+    return this.config.history === "sqlite-branch-v1" ? path5.join(this.dir, "project.sqlite") : path5.join(this.root, ".nexo", "project.sqlite");
   }
   meta(key) {
     return this.db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
@@ -22361,9 +22364,14 @@ var Store = class {
     this.publishedStamp = stamp(this.artifact);
     this.put("published", this.stagedGeneration);
   }
-  restoreHistory(reconcile = false) {
+  restoreHistory(reconcile = false, importing = false) {
     const published = this.meta("published"), generation = this.meta("generation");
     if (!fs7.existsSync(this.artifact)) {
+      assert2(
+        this.config.history !== "sqlite-branch-v1" || importing,
+        "CHECKPOINT_REQUIRED",
+        "Run sync pull to restore the Nexo state branch before starting this checkout."
+      );
       assert2(
         !published,
         "MISSING_HISTORY",
@@ -22859,7 +22867,7 @@ var Store = class {
     this.db.exec("UPDATE events SET exported=1 WHERE exported=0");
     this.directoryStamp = String(fs7.statSync(this.eventsDir).mtimeMs);
   }
-  offline() {
+  requireIdle() {
     assert2(
       !this.agents().some((a) => a.state === "working"),
       "ACTIVE_LEASES",
@@ -22867,7 +22875,7 @@ var Store = class {
     );
   }
   async migrateHistory() {
-    this.offline();
+    this.requireIdle();
     this.sync();
     this.readResolutions();
     assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve history conflicts first");
@@ -22912,7 +22920,7 @@ var Store = class {
     return { events: events.length, removed, history: this.config.history };
   }
   async mergeHistory(file2) {
-    this.offline();
+    this.requireIdle();
     assert2(this.config.history, "HISTORY_FORMAT", "Migrate to SQLite history first");
     this.guardHistory();
     const other = readHistory(file2, this.config.id);
@@ -23091,6 +23099,9 @@ var Store = class {
       });
       this.changed();
     }
+  }
+  checkpointGeneration() {
+    return String(this.meta("published") ?? "");
   }
   snapshot() {
     return this.snapshots.flush();
@@ -23394,6 +23405,208 @@ function assertAcyclic(start, next, message) {
   }
 }
 
+// src/checkpoints.ts
+init_model();
+var branch = "refs/heads/nexo/state";
+var oid = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+var digest2 = (v) => crypto5.createHash("sha256").update(v).digest("hex");
+var interval = 3e5;
+function git(root, args, input2) {
+  return new Promise((resolve, reject) => {
+    const child = execFile2(
+      "git",
+      ["-C", root, "--no-replace-objects", ...args],
+      {
+        windowsHide: true,
+        timeout: 45e3,
+        maxBuffer: 96 * 1024 * 1024,
+        encoding: "buffer",
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "Never" }
+      },
+      (error62, out) => error62 ? reject(
+        new NexoError(
+          "GIT_SYNC_FAILED",
+          "Git " + args[0] + " failed. Check origin, credentials and connectivity. Local work is safe."
+        )
+      ) : resolve(out)
+    );
+    child.stdin?.on("error", () => {
+    });
+    child.stdin?.end(input2);
+  });
+}
+async function text2(root, args, input2) {
+  return (await git(root, args, input2)).toString().trim();
+}
+async function origin(root) {
+  const url2 = await text2(root, ["remote", "get-url", "--push", "--all", "origin"]);
+  const fetch2 = await text2(root, ["remote", "get-url", "origin"]);
+  assert2(
+    url2 && url2 === fetch2 && !/[\r\n]/.test(url2) && !url2.startsWith("-"),
+    "REMOTE_CONFIG",
+    "Use one matching fetch and push URL for origin."
+  );
+  return digest2(url2);
+}
+async function remoteTip(root) {
+  const line = await text2(root, ["ls-remote", "--refs", "origin", branch]);
+  if (!line) return "";
+  const id2 = line.split("	")[0];
+  assert2(
+    oid.test(id2) && line === id2 + "	" + branch,
+    "REMOTE_REF",
+    "Unexpected state branch response"
+  );
+  return id2;
+}
+function bindingFile(store) {
+  const dir = gitDirectory(store.root);
+  assert2(dir, "GIT_REQUIRED", "Open a Git checkout to use state checkpoints");
+  return path6.join(dir, "nexo-sync-" + store.config.id + ".json");
+}
+function binding(store) {
+  const file2 = bindingFile(store);
+  if (!fs8.existsSync(file2)) return;
+  stamp(file2);
+  const b = JSON.parse(fs8.readFileSync(file2, "utf8"));
+  assert2(
+    b.project === store.config.id && oid.test(b.tip) && typeof b.remote === "string" && typeof b.automatic === "boolean",
+    "SYNC_BINDING",
+    "Invalid private sync settings"
+  );
+  return b;
+}
+function save(store, b) {
+  atomicWrite(bindingFile(store), JSON.stringify(b));
+}
+function sameRemote(previous, remote) {
+  assert2(
+    !previous || previous.remote === remote,
+    "REMOTE_CHANGED",
+    "Origin changed. Review it and disable sync before changing publisher."
+  );
+}
+async function publish(store, prior, automatic) {
+  assert2(
+    !store.conflicts().length,
+    "MERGE_CONFLICT",
+    "Resolve history conflicts before publishing"
+  );
+  const root = store.root, remote = await origin(root);
+  sameRemote(prior, remote);
+  const tip = await remoteTip(root);
+  assert2(
+    tip === (prior?.tip ?? ""),
+    "REMOTE_DIVERGED",
+    "Remote history changed. Stop the coordinator and run sync pull before publishing."
+  );
+  store.snapshots.markDirty();
+  await store.snapshot();
+  store.sync(false);
+  const generation = store.checkpointGeneration();
+  if (prior && prior.published === generation) return { ...prior, automatic };
+  const file2 = store.artifact;
+  const before = stamp(file2);
+  assert2(fs8.statSync(file2).size <= 96 * 1024 * 1024, "SYNC_SIZE", "Checkpoint exceeds 96 MiB");
+  const blob = await text2(root, ["hash-object", "-w", "--no-filters", "--", file2]);
+  store.sync(false);
+  assert2(
+    before === stamp(file2) && oid.test(blob),
+    "SNAPSHOT_CHANGED",
+    "A newer snapshot is available. Retry publishing."
+  );
+  const tree = await text2(root, ["mktree"], "100644 blob " + blob + "	project.sqlite\n");
+  const commit = await text2(root, [
+    "commit-tree",
+    tree,
+    ...tip ? ["-p", tip] : [],
+    "-m",
+    "Nexo project checkpoint"
+  ]);
+  assert2(
+    oid.test(commit) && remote === await origin(root),
+    "REMOTE_CHANGED",
+    "Origin changed during publication"
+  );
+  await git(root, [
+    "-c",
+    "push.followTags=false",
+    "-c",
+    "remote.origin.mirror=false",
+    "push",
+    "--recurse-submodules=no",
+    "--force-with-lease=" + branch + ":" + tip,
+    "origin",
+    commit + ":" + branch
+  ]);
+  return { project: store.config.id, remote, tip: commit, published: generation, automatic };
+}
+var Checkpoints = class {
+  constructor(store) {
+    this.store = store;
+    if (store.config.history !== "sqlite-branch-v1") return;
+    try {
+      this.last = binding(store);
+      if (this.last?.automatic) this.state = "ready";
+    } catch {
+      this.state = "paused";
+      this.failure = "SYNC_BINDING";
+    }
+  }
+  store;
+  job;
+  timer;
+  state = "disabled";
+  failure;
+  closed = false;
+  last;
+  status() {
+    return {
+      storage: this.store.config.history ?? "legacy",
+      state: this.state,
+      tip: this.last?.tip,
+      error: this.failure,
+      pending: !!this.last && (this.store.snapshots.state().dirty || this.last.published !== this.store.checkpointGeneration())
+    };
+  }
+  start() {
+    if (this.state !== "ready") return;
+    this.timer = setInterval(() => void this.tick(), interval);
+    this.timer.unref();
+  }
+  tick() {
+    if (this.closed || !this.last?.automatic || this.state === "paused" || !this.status().pending)
+      return;
+    if (this.job) return this.job;
+    this.state = "publishing";
+    this.job = publish(this.store, this.last, true).then((next) => {
+      save(this.store, next);
+      this.last = next;
+      this.state = "ready";
+      this.failure = void 0;
+    }).catch((error62) => {
+      this.failure = error62.code ?? "GIT_SYNC_FAILED";
+      this.state = ["GIT_SYNC_FAILED", "SNAPSHOT_PENDING", "SNAPSHOT_CHANGED"].includes(
+        this.failure
+      ) ? "retrying" : "paused";
+    }).finally(() => {
+      this.job = void 0;
+    });
+    return this.job;
+  }
+  async stop() {
+    this.closed = true;
+    clearInterval(this.timer);
+    await this.job;
+  }
+};
+
+// src/server.ts
+import fs10 from "node:fs";
+import path8 from "node:path";
+import crypto6 from "node:crypto";
+import { fileURLToPath } from "node:url";
+
 // src/version.ts
 var VERSION = "1.1.0-rc.2";
 
@@ -23404,12 +23617,12 @@ init_project();
 // src/registry.ts
 init_project();
 init_model();
-import fs8 from "node:fs";
-import path6 from "node:path";
+import fs9 from "node:fs";
+import path7 from "node:path";
 function readRegistry(root) {
   let raw;
   try {
-    raw = fs8.readFileSync(path6.join(localDir(root), "server.json"), "utf8");
+    raw = fs9.readFileSync(path7.join(localDir(root), "server.json"), "utf8");
   } catch (e) {
     if (e.code === "ENOENT") return;
     throw e;
@@ -23446,7 +23659,7 @@ function processAlive(pid) {
 
 // src/server.ts
 async function startServer(root, options = {}) {
-  root = fs9.realpathSync.native(root);
+  root = fs10.realpathSync.native(root);
   if (options.registry !== false) {
     const prior = readRegistry(root);
     if (prior)
@@ -23457,15 +23670,16 @@ async function startServer(root, options = {}) {
         503
       );
   }
-  const store = new Store(root), token = options.token ?? crypto5.randomBytes(32).toString("base64url"), instance = crypto5.randomUUID();
-  const assets = options.assets ?? path7.join(path7.dirname(fileURLToPath(import.meta.url)), "web");
+  const store = new Store(root), token = options.token ?? crypto6.randomBytes(32).toString("base64url"), instance = crypto6.randomUUID();
+  const checkpoints = new Checkpoints(store);
+  const assets = options.assets ?? path8.join(path8.dirname(fileURLToPath(import.meta.url)), "web");
   const streamExpiry = /* @__PURE__ */ new WeakMap();
   const clients = /* @__PURE__ */ new Set(), tickets = /* @__PURE__ */ new Map();
   store.db.exec(
     "CREATE TABLE IF NOT EXISTS board_sessions(digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)"
   );
   const ttl = 8 * 36e5;
-  const sessionKey = (cookie) => crypto5.createHash("sha256").update(root + "\0" + store.config.id + "\0" + cookie).digest("hex");
+  const sessionKey = (cookie) => crypto6.createHash("sha256").update(root + "\0" + store.config.id + "\0" + cookie).digest("hex");
   const renew = (cookie, res) => {
     store.db.prepare("INSERT OR REPLACE INTO board_sessions VALUES(?,?)").run(sessionKey(cookie), Date.now() + ttl);
     res.setHeader(
@@ -23473,8 +23687,8 @@ async function startServer(root, options = {}) {
       cookieName + "=" + cookie + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" + ttl / 1e3
     );
   };
-  const cookieName = "nexo_" + crypto5.createHash("sha256").update(root + "\0" + store.config.id).digest("hex").slice(0, 16);
-  let origin = "", error62, shuttingDown = false;
+  const cookieName = "nexo_" + crypto6.createHash("sha256").update(root + "\0" + store.config.id).digest("hex").slice(0, 16);
+  let origin2 = "", error62, shuttingDown = false;
   let closing;
   const measurements = /* @__PURE__ */ new WeakMap();
   const metricRoutes = new Set(
@@ -23587,14 +23801,14 @@ data: ${payload}
       "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     );
     try {
-      const url2 = new URL(req.url ?? "/", origin);
+      const url2 = new URL(req.url ?? "/", origin2);
       measurements.set(res, {
         start: performance.now(),
         route: metricRoutes.has(url2.pathname) ? url2.pathname : "other"
       });
-      assert2(req.headers.host === new URL(origin).host, "HOST_DENIED", "Invalid Host", 403);
+      assert2(req.headers.host === new URL(origin2).host, "HOST_DENIED", "Invalid Host", 403);
       assert2(
-        !req.headers.origin || req.headers.origin === origin,
+        !req.headers.origin || req.headers.origin === origin2,
         "ORIGIN_DENIED",
         "Invalid Origin",
         403
@@ -23609,7 +23823,7 @@ data: ${payload}
         return send(res, 200, { instance, version: VERSION, draining: shuttingDown });
       const bearer = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : "";
       const candidate = Buffer.from(bearer), secret = Buffer.from(token);
-      const privileged = candidate.length === secret.length && crypto5.timingSafeEqual(candidate, secret);
+      const privileged = candidate.length === secret.length && crypto6.timingSafeEqual(candidate, secret);
       const cookie = String(req.headers.cookie ?? "").match(
         new RegExp("(?:^|;\\s*)" + cookieName + "=([a-zA-Z0-9_-]+)")
       )?.[1];
@@ -23628,17 +23842,20 @@ data: ${payload}
           401
         );
         tickets.delete(body.ticket);
-        const session = crypto5.randomBytes(32).toString("base64url");
+        const session = crypto6.randomBytes(32).toString("base64url");
         renew(session, res);
         return send(res, 200, { ok: true });
       }
       if (url2.pathname.startsWith("/api/")) {
         assert2(privileged || loggedIn, "AUTH_REQUIRED", "Local authentication required", 401);
+        if (req.method === "GET" && url2.pathname === "/api/checkpoints")
+          return send(res, 200, checkpoints.status());
         if (req.method === "GET" && url2.pathname === "/api/session")
           return send(res, 200, { instance });
         if (req.method === "GET" && url2.pathname === "/api/state")
           return send(res, 200, {
             ...store.state(),
+            checkpoints: checkpoints.status(),
             durableRevision: store.durableRevision,
             instance,
             runtimeVersion: VERSION,
@@ -23663,7 +23880,11 @@ data: ${payload}
         }
         if (req.method === "GET" && url2.pathname === "/api/diagnostics") {
           await store.coordination.refreshChecks();
-          return send(res, 200, { ...store.coordination.diagnostics(), runtimeVersion: VERSION });
+          return send(res, 200, {
+            ...store.coordination.diagnostics(),
+            runtimeVersion: VERSION,
+            checkpoints: checkpoints.status()
+          });
         }
         if (req.method === "GET" && url2.pathname === "/api/executions")
           return send(
@@ -23720,9 +23941,9 @@ data: {}
           error62 ?? "Synchronization error"
         );
         if (url2.pathname === "/api/ticket") {
-          const ticket = crypto5.randomBytes(32).toString("base64url");
+          const ticket = crypto6.randomBytes(32).toString("base64url");
           tickets.set(ticket, Date.now() + 6e4);
-          return send(res, 200, { url: origin + "/#ticket=" + ticket });
+          return send(res, 200, { url: origin2 + "/#ticket=" + ticket });
         }
         if (url2.pathname === "/api/command") {
           await store.coordination.prepareCommands([body]);
@@ -23740,7 +23961,11 @@ data: {}
             });
           if (["task", "diagnostics"].includes(body.view))
             await store.coordination.refreshChecks(body.view === "task" ? body.id : void 0);
-          return send(res, 200, { ...store.coordination.query(body), instance });
+          return send(res, 200, {
+            ...store.coordination.query(body),
+            instance,
+            ...body.view === "diagnostics" ? { checkpoints: checkpoints.status() } : {}
+          });
         }
         if (url2.pathname === "/api/batch") {
           assert2(
@@ -23845,16 +24070,16 @@ data: {}
             if (a && body.event === "PreToolUse" && ["Write", "Edit", "MultiEdit"].includes(body.toolName)) {
               assert2(a.role !== "reviewer", "READ_ONLY_CLAIM", "Reviewers have no write scope");
               assert2(typeof body.filePath === "string", "PATH_REQUIRED", "File path required", 400);
-              const workspace = typeof body.workspace === "string" ? fs9.realpathSync.native(body.workspace) : root;
+              const workspace = typeof body.workspace === "string" ? fs10.realpathSync.native(body.workspace) : root;
               const registered = a.workspaceId ? store.coordination.workspace(a.workspaceId)?.path : root;
               assert2(
                 workspace === registered,
                 "WORKSPACE_MISMATCH",
                 "Register the effective worktree and include workspaceId in the claim"
               );
-              const absolute = path7.resolve(workspace, body.filePath), relative = path7.relative(workspace, absolute).replaceAll("\\", "/");
+              const absolute = path8.resolve(workspace, body.filePath), relative = path8.relative(workspace, absolute).replaceAll("\\", "/");
               assert2(
-                relative && !relative.startsWith("../") && !path7.isAbsolute(relative) || store.coordination.allowedExternal(a, absolute),
+                relative && !relative.startsWith("../") && !path8.isAbsolute(relative) || store.coordination.allowedExternal(a, absolute),
                 "SCOPE_DENIED",
                 "File is outside the workspace"
               );
@@ -23865,21 +24090,21 @@ data: {}
                 "SCOPE_DENIED",
                 "File is outside the registered scope"
               );
-              let parent = path7.dirname(absolute);
+              let parent = path8.dirname(absolute);
               while (parent !== workspace) {
-                if (fs9.existsSync(parent))
+                if (fs10.existsSync(parent))
                   assert2(
-                    !fs9.lstatSync(parent).isSymbolicLink(),
+                    !fs10.lstatSync(parent).isSymbolicLink(),
                     "SYMLINK_DENIED",
                     "Do not write through symlinks"
                   );
-                const up = path7.dirname(parent);
+                const up = path8.dirname(parent);
                 if (up === parent) break;
                 parent = up;
               }
-              if (fs9.existsSync(absolute))
+              if (fs10.existsSync(absolute))
                 assert2(
-                  !fs9.lstatSync(absolute).isSymbolicLink(),
+                  !fs10.lstatSync(absolute).isSymbolicLink(),
                   "SYMLINK_DENIED",
                   "Do not write through symlinks"
                 );
@@ -23916,7 +24141,7 @@ data: {}
       };
       const entry = files[url2.pathname];
       assert2(entry, "NOT_FOUND", "File not found", 404);
-      const content = fs9.readFileSync(path7.join(assets, entry[0]));
+      const content = fs10.readFileSync(path8.join(assets, entry[0]));
       res.writeHead(200, { "Content-Type": entry[1] });
       res.end(req.method === "HEAD" ? void 0 : content);
     } catch (e) {
@@ -23953,7 +24178,7 @@ data: {}
     }
     const port2 = server.address().port;
     store.db.prepare("INSERT OR REPLACE INTO meta VALUES('boardPort',?)").run(String(port2));
-    origin = `http://127.0.0.1:${port2}`;
+    origin2 = `http://127.0.0.1:${port2}`;
     const registry3 = {
       version: 1,
       writerProtocol: 2,
@@ -23965,7 +24190,7 @@ data: {}
       root
     };
     if (options.registry !== false)
-      atomicWrite(path7.join(localDir(root), "server.json"), JSON.stringify(registry3));
+      atomicWrite(path8.join(localDir(root), "server.json"), JSON.stringify(registry3));
   } catch (e) {
     await new Promise((resolve) => server.close(() => resolve()));
     store.close();
@@ -24006,7 +24231,7 @@ data: {}
   let watcher;
   try {
     if (!store.config.history)
-      watcher = fs9.watch(store.eventsDir, (_, name) => {
+      watcher = fs10.watch(store.eventsDir, (_, name) => {
         if (!store.historyChanged(name)) return;
         clearTimeout(reconcile);
         reconcile = setTimeout(synchronize, 150);
@@ -24014,7 +24239,7 @@ data: {}
   } catch (e) {
     await new Promise((resolve) => server.close(() => resolve()));
     if (options.registry !== false)
-      fs9.rmSync(path7.join(localDir(root), "server.json"), { force: true });
+      fs10.rmSync(path8.join(localDir(root), "server.json"), { force: true });
     store.close();
     throw e;
   }
@@ -24053,6 +24278,7 @@ data: {}
       const drained = new Promise((resolve) => server.close(() => resolve()));
       server.closeIdleConnections();
       await drained;
+      await checkpoints.stop();
       try {
         await store.snapshot();
       } catch (e) {
@@ -24061,10 +24287,10 @@ data: {}
           String(e)
         );
       }
-      const file2 = path7.join(localDir(root), "server.json");
+      const file2 = path8.join(localDir(root), "server.json");
       try {
-        if (options.registry !== false && JSON.parse(fs9.readFileSync(file2, "utf8")).instance === instance)
-          fs9.rmSync(file2);
+        if (options.registry !== false && JSON.parse(fs10.readFileSync(file2, "utf8")).instance === instance)
+          fs10.rmSync(file2);
       } catch {
       }
       store.close();
@@ -24072,6 +24298,7 @@ data: {}
     return closing;
   }
   store.snapshots.start();
+  checkpoints.start();
   const port = server.address().port;
   const registry2 = {
     version: 1,
@@ -24083,7 +24310,7 @@ data: {}
     token,
     root
   };
-  return { server, store, registry: registry2, origin, close };
+  return { server, store, registry: registry2, origin: origin2, close };
 }
 export {
   startServer

@@ -25091,6 +25091,13 @@ function RuntimeDiagnostics() {
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: data.conflicts })
         ] })
       ] }),
+      data.checkpoints?.storage === "sqlite-branch-v1" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "operation-list", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+          "Git checkpoints \xB7 nexo/state",
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: data.checkpoints.error ? "Check sync status before publishing \xB7 " + data.checkpoints.error : data.checkpoints.pending ? "Local changes awaiting publication" : data.checkpoints.tip?.slice(0, 10) ?? "Local only" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { className: data.checkpoints.error ? "warning-text" : "", children: data.checkpoints.state })
+      ] }) }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: "Canonical coordinator" }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("code", { className: "break-path", children: data.canonicalRoot }),
       data.resources.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [

@@ -36821,7 +36821,7 @@ function syncDirectory(dir) {
 // src/project.ts
 var configSchema = external_exports.object({
   schemaVersion: external_exports.literal(1),
-  history: external_exports.literal("sqlite-v1").optional(),
+  history: external_exports.enum(["sqlite-v1", "sqlite-branch-v1"]).optional(),
   id: external_exports.string().uuid(),
   name: external_exports.string().min(1).max(200),
   maxAgents: external_exports.number().int().min(1).max(128),

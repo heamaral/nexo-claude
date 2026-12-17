@@ -43,7 +43,19 @@ Keep both closed files. Use a clean isolated checkout with one version as `.nexo
 
 If a different snapshot replaced the local published file while unpublished work was pending, startup reports `HISTORY_DIVERGED`. Back up both the closed file and stopped local directory before explicitly combining them with `merge-history --from .nexo/project.sqlite`. To keep separate branch histories, restore the previous snapshot first and publish the pending branch separately.
 
-A shared local coordinator can serve several registered code worktrees. Git is optional checkpoint transport. Keep one publisher per project if using a separate history branch. Nexo does not push, switch branches or replicate leases across machines.
+## Dedicated Git checkpoints
+
+This is optional. Use one coordinator with registered worktrees for live work on a single machine. For backups across machines, designate one publisher. All readers of the origin repository can read card history, evidence and commit metadata. Review that audience before enabling. Branches share repository permissions.
+
+Use the installed launcher in the project root. Set up Git author identity and noninteractive authentication for a trusted `origin` with a single matching push and fetch URL. Use Git 2.29 or newer. Back up the existing history. Finish all leases and run `stop` before maintenance commands. Upgrade legacy projects with `migrate-history` first.
+
+- `sync enable` immediately publishes a closed, filtered SQLite checkpoint to `origin/nexo/state`. It changes `project.json` to `sqlite-branch-v1`, keeps the portable copy under ignored `.nexo/local/` and removes the verified old `.nexo/project.sqlite` after successful publication. Review and commit the manifest and deletion on the code branch. Propagate this configuration to participating branches. Keep normal project rules in Git. One Nexo project per dedicated branch is supported.
+- On a fresh checkout with this manifest, run `sync pull` before starting. It validates the project ID and event history, then merges with any local events. A clone does not become a publisher. Run `sync enable` only when this checkout should publish. The permission is recorded in private Git metadata and pinned to the remote.
+- `sync status` and the board's Runtime health panel show publisher status. While the coordinator runs, it checks for pending publication every five minutes. It skips unchanged generations. After a network outage it retries on the next interval. Pending local work survives a restart. Use `stop` then `sync push` for an immediate checkpoint before changing machines.
+- A changed remote tip pauses publishing. Run `stop` and `sync pull` to combine validated histories. Inspect conflicts with `doctor` and resolve them explicitly before publishing. Each push compares the expected remote tip and commits directly on top of it. A racing update is rejected. Nexo does not switch branches or stage code.
+- `sync disable` removes automatic publication permission locally. This preserves both histories and leaves dedicated storage in place. To resume after disabling, review origin, pull and enable again.
+
+Only the portable `project.sqlite` enters the dedicated branch. No remote access is required for ordinary local work. Live reservations, local metrics and browser authentication stay on the coordinator. Checkpoints are limited to 96 MiB and subject to remote limits. Retain independent backups. Cross-machine leases and automatic distributed conflict resolution are outside this mode.
 
 ## Legacy JSON history
 
@@ -71,4 +83,4 @@ Never use Claude's internal `~/.claude/teams` directory as Nexo storage. Claude 
 
 SQLite has one writer and local queries with FTS5 search. SQLite event history and complete replay favor auditability and recovery. The board fetches complete state and paginates list rendering; it has no complete virtualization or distributed service. Measure replay latency and snapshot size before adopting tens of thousands of events. No large-project SLO has been validated.
 
-There is no network replication, team authentication, vector search, remote synchronization, major-schema migration engine, account-wide Anthropic budget control or filesystem sandbox. Unknown schema versions are rejected instead of destructively migrated. These capabilities need separate implementation and validation for concrete requirements.
+There is no live network replication, team authentication, vector search, major-schema migration engine, account-wide Anthropic budget control or filesystem sandbox. Unknown schema versions are rejected instead of destructively migrated. These capabilities need separate implementation and validation for concrete requirements.

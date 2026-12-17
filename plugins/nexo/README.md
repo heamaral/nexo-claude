@@ -19,3 +19,7 @@ Focused queries, waiting reasons, checkpoints, resource capacities and registere
 Readable application and native helper sources are bundled under `source/`, and the browser bundle is unminified. See the [review guide](REVIEW.md) and [coordination documentation](https://github.com/heamaral/nexo-claude/blob/main/docs/COORDINATION.md). Anthropic publisher verification and human review are separate requirements for directory approval; local validation does not grant that approval.
 
 Licensed under MIT. Third-party licenses are preserved in runtime/THIRD_PARTY_NOTICES.md, bootstrap/THIRD_PARTY_NOTICES.md and the downloaded runtime's LICENSE.
+
+## Optional Git publication
+
+Publishing is off by default. Explicit `sync enable` sends the closed project database, including card content, evidence and event history, to the configured Git origin on `nexo/state`. The running coordinator checks for pending uploads every five minutes. Git uses your existing credentials and author identity. Repository readers can access the history. `sync pull` retrieves it explicitly. Live leases, tokens, browser session digests, measurements and logs are excluded. Stop the coordinator and use `sync disable` to stop automatic publication. Existing commits remain on the remote.

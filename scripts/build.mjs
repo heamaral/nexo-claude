@@ -14,6 +14,7 @@ const backend = await build({
     './src/server.ts',
     './src/project.ts',
     './src/hooks.ts',
+    './src/checkpoints.ts',
   ],
   outdir: out,
   outExtension: { '.js': '.mjs' },

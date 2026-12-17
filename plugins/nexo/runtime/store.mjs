@@ -19984,7 +19984,7 @@ async function replaceFile(source, target, onRetry, timeoutMs = 3e3, beforeRepla
 // src/project.ts
 var configSchema = external_exports.object({
   schemaVersion: external_exports.literal(1),
-  history: external_exports.literal("sqlite-v1").optional(),
+  history: external_exports.enum(["sqlite-v1", "sqlite-branch-v1"]).optional(),
   id: external_exports.string().uuid(),
   name: external_exports.string().min(1).max(200),
   maxAgents: external_exports.number().int().min(1).max(128),
@@ -21525,7 +21525,7 @@ var Store = class {
       );
       this.db.prepare("INSERT OR IGNORE INTO meta VALUES(?,?)").run("schema", "1");
       this.snapshots = new Snapshots(
-        path5.join(root, ".nexo", "project.sqlite"),
+        this.artifact,
         () => this.stageSnapshot(),
         () => this.guardHistory(),
         () => this.published()
@@ -21543,7 +21543,7 @@ var Store = class {
         "Restore the SQLite history configuration or use a separate checkout for legacy branches."
       );
       if (this.config.history) {
-        this.restoreHistory(options.mergeCurrent);
+        this.restoreHistory(options.mergeCurrent, options.importing);
         this.put("sqliteHistory", "1");
       } else this.sync();
       if (!this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")) {
@@ -21583,7 +21583,7 @@ var Store = class {
   publishedStamp = "";
   stagedGeneration = "";
   get artifact() {
-    return path5.join(this.root, ".nexo", "project.sqlite");
+    return this.config.history === "sqlite-branch-v1" ? path5.join(this.dir, "project.sqlite") : path5.join(this.root, ".nexo", "project.sqlite");
   }
   meta(key) {
     return this.db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
@@ -21610,9 +21610,14 @@ var Store = class {
     this.publishedStamp = stamp(this.artifact);
     this.put("published", this.stagedGeneration);
   }
-  restoreHistory(reconcile = false) {
+  restoreHistory(reconcile = false, importing = false) {
     const published = this.meta("published"), generation = this.meta("generation");
     if (!fs7.existsSync(this.artifact)) {
+      assert2(
+        this.config.history !== "sqlite-branch-v1" || importing,
+        "CHECKPOINT_REQUIRED",
+        "Run sync pull to restore the Nexo state branch before starting this checkout."
+      );
       assert2(
         !published,
         "MISSING_HISTORY",
@@ -22108,7 +22113,7 @@ var Store = class {
     this.db.exec("UPDATE events SET exported=1 WHERE exported=0");
     this.directoryStamp = String(fs7.statSync(this.eventsDir).mtimeMs);
   }
-  offline() {
+  requireIdle() {
     assert2(
       !this.agents().some((a) => a.state === "working"),
       "ACTIVE_LEASES",
@@ -22116,7 +22121,7 @@ var Store = class {
     );
   }
   async migrateHistory() {
-    this.offline();
+    this.requireIdle();
     this.sync();
     this.readResolutions();
     assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve history conflicts first");
@@ -22161,7 +22166,7 @@ var Store = class {
     return { events: events.length, removed, history: this.config.history };
   }
   async mergeHistory(file2) {
-    this.offline();
+    this.requireIdle();
     assert2(this.config.history, "HISTORY_FORMAT", "Migrate to SQLite history first");
     this.guardHistory();
     const other = readHistory(file2, this.config.id);
@@ -22340,6 +22345,9 @@ var Store = class {
       });
       this.changed();
     }
+  }
+  checkpointGeneration() {
+    return String(this.meta("published") ?? "");
   }
   snapshot() {
     return this.snapshots.flush();

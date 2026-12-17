@@ -135,6 +135,8 @@ your-project/
 
 New projects keep immutable events and conflict acknowledgments in `project.sqlite`. Existing projects keep their existing format until [offline migration](docs/ARCHITECTURE.md#sqlite-history). Run `snapshot` before committing durable Nexo data. SQLite binaries cannot be semantically merged by Git; event history supports reconstruction and explicit conflict handling. Never commit `.nexo/local/` or put secrets in cards and evidence.
 
+For projects with several code branches, [optional Git checkpoints](docs/ARCHITECTURE.md#dedicated-git-checkpoints) keep the database on `origin/nexo/state`. Publishing requires explicit activation on each coordinator. Code branches retain project identity and rules. Choose one publisher and review the remote audience first.
+
 The board service binds to `127.0.0.1`. The browser is an authenticated, read-only view; updates flow through MCP. Nexo does not require a hosted Nexo service. Claude itself remains subject to the services and settings you use.
 
 ## Release status and validation

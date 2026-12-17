@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.1.0-rc.2 (unreleased)
+## 1.1.0-rc.2 - 2026-12-17
 
 - Store event history and conflict resolutions inside the portable SQLite snapshot for new projects. Existing JSON projects can use offline migration. See [recovery and merge instructions](docs/ARCHITECTURE.md#sqlite-history).
+- Add optional Git checkpoints on `nexo/state` with a per-checkout publisher, offline recovery and explicit reconciliation after divergence.
 - Build snapshots in a worker using a consistent read transaction. Avoid repeated scans, index child and delivery lookups and restrict durable updates to affected entities.
 - Reuse the board port when available, renew active browser sessions and reconnect after service restarts. Keep authentication digests local.
 - Reserve scoped, temporary work without creating deliveries or cards. Projects can disable quick work.

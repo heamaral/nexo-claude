@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { Checkpoints } from './checkpoints.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -27,6 +28,7 @@ export async function startServer(
   const store = new Store(root),
     token = options.token ?? crypto.randomBytes(32).toString('base64url'),
     instance = crypto.randomUUID();
+  const checkpoints = new Checkpoints(store);
   const assets = options.assets ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'web');
   const streamExpiry = new WeakMap<http.ServerResponse, string>();
   const clients = new Set<http.ServerResponse>(),
@@ -235,11 +237,14 @@ export async function startServer(
       }
       if (url.pathname.startsWith('/api/')) {
         assert(privileged || loggedIn, 'AUTH_REQUIRED', 'Local authentication required', 401);
+        if (req.method === 'GET' && url.pathname === '/api/checkpoints')
+          return send(res, 200, checkpoints.status());
         if (req.method === 'GET' && url.pathname === '/api/session')
           return send(res, 200, { instance });
         if (req.method === 'GET' && url.pathname === '/api/state')
           return send(res, 200, {
             ...store.state(),
+            checkpoints: checkpoints.status(),
             durableRevision: store.durableRevision,
             instance,
             runtimeVersion: VERSION,
@@ -264,7 +269,11 @@ export async function startServer(
         }
         if (req.method === 'GET' && url.pathname === '/api/diagnostics') {
           await store.coordination.refreshChecks();
-          return send(res, 200, { ...store.coordination.diagnostics(), runtimeVersion: VERSION });
+          return send(res, 200, {
+            ...store.coordination.diagnostics(),
+            runtimeVersion: VERSION,
+            checkpoints: checkpoints.status(),
+          });
         }
         if (req.method === 'GET' && url.pathname === '/api/executions')
           return send(
@@ -339,7 +348,11 @@ export async function startServer(
             });
           if (['task', 'diagnostics'].includes(body.view))
             await store.coordination.refreshChecks(body.view === 'task' ? body.id : undefined);
-          return send(res, 200, { ...store.coordination.query(body), instance });
+          return send(res, 200, {
+            ...store.coordination.query(body),
+            instance,
+            ...(body.view === 'diagnostics' ? { checkpoints: checkpoints.status() } : {}),
+          });
         }
         if (url.pathname === '/api/batch') {
           assert(
@@ -687,6 +700,7 @@ export async function startServer(
       const drained = new Promise<void>((resolve) => server.close(() => resolve()));
       server.closeIdleConnections();
       await drained;
+      await checkpoints.stop();
       try {
         await store.snapshot();
       } catch (e) {
@@ -708,6 +722,7 @@ export async function startServer(
     return closing;
   }
   store.snapshots.start();
+  checkpoints.start();
   const port = (server.address() as any).port;
   const registry = {
     version: 1,

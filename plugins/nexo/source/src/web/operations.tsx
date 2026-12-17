@@ -55,6 +55,25 @@ export function RuntimeDiagnostics() {
               <strong>{data.conflicts}</strong>
             </div>
           </div>
+          {data.checkpoints?.storage === 'sqlite-branch-v1' && (
+            <div className="operation-list">
+              <div>
+                <span>
+                  Git checkpoints · nexo/state
+                  <small>
+                    {data.checkpoints.error
+                      ? 'Check sync status before publishing · ' + data.checkpoints.error
+                      : data.checkpoints.pending
+                        ? 'Local changes awaiting publication'
+                        : (data.checkpoints.tip?.slice(0, 10) ?? 'Local only')}
+                  </small>
+                </span>
+                <strong className={data.checkpoints.error ? 'warning-text' : ''}>
+                  {data.checkpoints.state}
+                </strong>
+              </div>
+            </div>
+          )}
           <small>Canonical coordinator</small>
           <code className="break-path">{data.canonicalRoot}</code>
           {data.resources.length > 0 && (

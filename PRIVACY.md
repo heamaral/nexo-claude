@@ -29,3 +29,7 @@ Claude Code sends information according to your Claude configuration and Anthrop
 If you open a public issue, the information you include becomes public under GitHub's policies. Do not include private project data, prompts, tokens or logs containing secrets. Report vulnerabilities privately to the repository owner as described in [SECURITY.md](SECURITY.md).
 
 Nexo is distributed under the [MIT license](LICENSE). This disclosure describes the current implementation; review release changes and your own environment before adoption.
+
+## Optional Git publication
+
+Publishing is off by default. Explicit `sync enable` sends the closed project database, including card content, evidence and event history, to the configured Git origin on `nexo/state`. The running coordinator checks for pending uploads every five minutes. Git uses your existing credentials and author identity. Repository readers can access the history. `sync pull` retrieves it explicitly. Live leases, tokens, browser session digests, measurements and logs are excluded. Stop the coordinator and use `sync disable` to stop automatic publication. Existing commits remain on the remote.

@@ -9,7 +9,7 @@ import { syncDirectory } from './files.js';
 const configSchema = z
   .object({
     schemaVersion: z.literal(1),
-    history: z.literal('sqlite-v1').optional(),
+    history: z.enum(['sqlite-v1', 'sqlite-branch-v1']).optional(),
     id: z.string().uuid(),
     name: z.string().min(1).max(200),
     maxAgents: z.number().int().min(1).max(128),

@@ -42,6 +42,30 @@ async function main() {
     );
     return;
   }
+  if (action === 'sync') {
+    const root = findProject(cwd);
+    const mode = args[0] ?? 'status';
+    if (mode === 'status') {
+      const { readRegistry, probeRegistry } = await import('./registry.js');
+      const registry = readRegistry(root);
+      if (registry && (await probeRegistry(registry))) {
+        console.log(JSON.stringify(await request('checkpoints', undefined, root)));
+      } else {
+        const { Store } = await import('./store.js');
+        const { Checkpoints } = await import('./checkpoints.js');
+        const store = new Store(root);
+        try {
+          console.log(JSON.stringify(new Checkpoints(store).status()));
+        } finally {
+          store.close();
+        }
+      }
+    } else {
+      const { syncCommand } = await import('./checkpoints.js');
+      console.log(JSON.stringify(await syncCommand(root, mode)));
+    }
+    return;
+  }
   if (action === 'migrate-history' || action === 'merge-history') {
     const { Store } = await import('./store.js');
     const root = findProject(cwd);
@@ -49,7 +73,15 @@ async function main() {
     if (merging && !flag('--from')) throw new Error('Supply --from <snapshot.sqlite>');
     const from = path.resolve(flag('--from') ?? '');
     const store = new Store(root, {
-      mergeCurrent: merging && from === path.join(root, '.nexo', 'project.sqlite'),
+      mergeCurrent:
+        merging &&
+        from ===
+          path.join(
+            root,
+            '.nexo',
+            loadConfig(root).history === 'sqlite-branch-v1' ? 'local' : '',
+            'project.sqlite',
+          ),
     });
     try {
       console.log(
@@ -176,13 +208,21 @@ async function main() {
           healthError: state.healthError,
           runtimeVersion: state.runtimeVersion,
           snapshot: state.snapshot,
+          checkpoints: state.checkpoints,
           conflicts: state.conflicts,
           eventCount: state.eventCount,
           agents: state.agents,
           checks: {
             loopback: true,
             exclusiveWriter: true,
-            sqliteSnapshot: fs.existsSync(path.join(root, '.nexo', 'project.sqlite')),
+            sqliteSnapshot: fs.existsSync(
+              path.join(
+                root,
+                '.nexo',
+                config.history === 'sqlite-branch-v1' ? 'local' : '',
+                'project.sqlite',
+              ),
+            ),
             projectAlias: fs.existsSync(path.join(root, '.claude', 'commands', 'board.md')),
           },
         },
@@ -242,7 +282,7 @@ async function main() {
     return;
   }
   console.log(
-    'Nexo · init | board [--no-open] | doctor | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project.',
+    'Nexo · init | board [--no-open] | doctor | sync enable|push|pull|status|disable | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project.',
   );
 }
 main().catch((e) => {
