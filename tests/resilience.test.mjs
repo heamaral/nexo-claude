@@ -182,3 +182,37 @@ test('a different manifest cannot adopt the previous local database', async () =
     b.close();
   }
 });
+
+test('a concurrent write after OS rename but before callback retains the next generation', async () => {
+  const f = fixture();
+  const rename = fs.promises.rename;
+  try {
+    seed(f.store);
+    await f.store.migrateHistory();
+    command(f.store, 'delivery', 'first', { title: 'Before rename' });
+    let injected = false;
+    fs.promises.rename = async (from, to) => {
+      await rename(from, to);
+      if (to === file(f) && !injected) {
+        injected = true;
+        command(f.store, 'delivery', 'second', { title: 'After rename' });
+      }
+    };
+    await f.store.snapshot();
+    assert.equal(injected, true);
+    assert.equal(f.store.snapshots.state().dirty, true);
+    await f.store.snapshot();
+    const db = new DatabaseSync(file(f), { readOnly: true });
+    try {
+      assert.equal(
+        db.prepare("SELECT count(*) n FROM entities WHERE id IN ('first','second')").get().n,
+        2,
+      );
+    } finally {
+      db.close();
+    }
+  } finally {
+    fs.promises.rename = rename;
+    f.close();
+  }
+});

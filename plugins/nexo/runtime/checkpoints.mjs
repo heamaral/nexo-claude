@@ -21586,6 +21586,18 @@ var Store = class {
   files = /* @__PURE__ */ new Map();
   publishedStamp = "";
   stagedGeneration = "";
+  stagedIdentity = "";
+  // rename may already have completed on disk while its JS callback is queued.
+  // A rename can change ctime, but preserves the file ID, size and mtime.
+  fileIdentity(file2) {
+    const stat = fs7.lstatSync(file2, { bigint: true });
+    assert2(
+      stat.isFile() && !stat.isSymbolicLink(),
+      "INVALID_HISTORY",
+      "Expected a regular snapshot"
+    );
+    return [stat.dev, stat.ino, stat.size, stat.mtimeNs].join(":");
+  }
   get artifact() {
     return this.config.history === "sqlite-branch-v1" ? path5.join(this.dir, "project.sqlite") : path5.join(this.root, ".nexo", "project.sqlite");
   }
@@ -21605,12 +21617,18 @@ var Store = class {
     if (!this.config.history) return;
     const current = fs7.existsSync(this.artifact) ? stamp(this.artifact) : "";
     assert2(
-      current === this.publishedStamp,
+      current === this.publishedStamp || current !== "" && this.snapshots.busy && this.stagedIdentity !== "" && this.fileIdentity(this.artifact) === this.stagedIdentity,
       "HISTORY_CHANGED",
       "The versioned database changed outside Nexo. Stop and reconcile before resuming."
     );
   }
   published() {
+    assert2(
+      this.fileIdentity(this.artifact) === this.stagedIdentity,
+      "HISTORY_CHANGED",
+      "Snapshot was replaced during publication"
+    );
+    this.stagedIdentity = "";
     this.publishedStamp = stamp(this.artifact);
     this.put("published", this.stagedGeneration);
   }
@@ -22357,6 +22375,7 @@ var Store = class {
     return this.snapshots.flush();
   }
   async stageSnapshot() {
+    this.stagedIdentity = "";
     this.guardHistory();
     this.exportEvents();
     const temp = path5.join(this.dir, "snapshot-v2-" + crypto4.randomUUID() + ".sqlite");
@@ -22380,6 +22399,7 @@ var Store = class {
           (code) => code === 0 ? resolve() : reject(new Error("Snapshot worker exited with code " + code))
         );
       });
+      this.stagedIdentity = this.fileIdentity(temp);
       return temp;
     } catch (error62) {
       await fs7.promises.rm(temp, { force: true }).catch(() => {
