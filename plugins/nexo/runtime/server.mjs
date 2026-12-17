@@ -23628,7 +23628,7 @@ import crypto6 from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 // src/version.ts
-var VERSION = "1.1.0-rc.2";
+var VERSION = "1.1.0-rc.3";
 
 // src/server.ts
 init_model();

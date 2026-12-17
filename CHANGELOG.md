@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0-rc.3 - 2026-12-17
+
+- Add /nexo:version and the native version command to show the loaded plugin version and verified board server version or offline. The probe does not start the board, initialize a project or fetch updates.
+
 ## 1.1.0-rc.2 - 2026-12-17
 
 - Store event history and conflict resolutions inside the portable SQLite snapshot for new projects. Existing JSON projects can use offline migration. See [recovery and merge instructions](docs/ARCHITECTURE.md#sqlite-history).

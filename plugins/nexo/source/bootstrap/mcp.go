@@ -69,6 +69,12 @@ func bridge(ctx context.Context, m *Manager, root string, in io.Reader, out, log
 		}
 		return write(map[string]any{"jsonrpc": "2.0", "id": id, "error": map[string]any{"code": code, "message": message}})
 	}
+	versionTool := map[string]any{
+		"name":        "version",
+		"description": "Read the loaded Nexo plugin and live board server versions without starting the board.",
+		"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false},
+		"annotations": map[string]any{"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false},
+	}
 	statusTool := map[string]any{"name": "runtime_status", "description": "Read Nexo private runtime preparation status. Installation starts automatically; no global Node or PATH changes are made. If preparation fails, report the diagnostic and retry the MCP connection or run the Nexo launcher setup command.", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false}, "annotations": map[string]any{"readOnlyHint": true, "idempotentHint": true}}
 	setup := make(chan struct {
 		node string
@@ -239,6 +245,13 @@ func bridge(ctx context.Context, m *Manager, root string, in io.Reader, out, log
 					Name string `json:"name"`
 				}
 				_ = json.Unmarshal(q.Params, &p)
+				if p.Name == "version" {
+					report := versionReport(m.Manifest.ApplicationVersion)
+					if err := response(q.ID, map[string]any{"content": []any{map[string]any{"type": "text", "text": report}}}); err != nil {
+						return err
+					}
+					continue
+				}
 				if p.Name == "runtime_status" {
 					state, _ := json.Marshal(m.State())
 					if err := response(q.ID, map[string]any{"content": []any{map[string]any{"type": "text", "text": string(state)}}}); err != nil {
@@ -257,7 +270,7 @@ func bridge(ctx context.Context, m *Manager, root string, in io.Reader, out, log
 				continue
 			}
 			if q.Method == "tools/list" {
-				if err := response(q.ID, map[string]any{"tools": []any{statusTool}}); err != nil {
+				if err := response(q.ID, map[string]any{"tools": []any{statusTool, versionTool}}); err != nil {
 					return err
 				}
 				continue
@@ -318,7 +331,7 @@ func bridge(ctx context.Context, m *Manager, root string, in io.Reader, out, log
 					if err := json.Unmarshal(result["tools"], &tools); err != nil {
 						return err
 					}
-					tools = append(tools, statusTool)
+					tools = append(tools, statusTool, versionTool)
 					result["tools"], _ = json.Marshal(tools)
 					q.Result, _ = json.Marshal(result)
 				}
