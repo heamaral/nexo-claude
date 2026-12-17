@@ -77,10 +77,13 @@ In Claude Code:
 Then, from a project directory:
 
 ```text
+/nexo:version
 /nexo:init
 /nexo:plan Implement password recovery with tests and review
 /board
 ```
+
+Use /nexo:version to compare the loaded plugin with the live board server. An absent or unverified server appears as offline. The check only reads local metadata and probes loopback. It works before project initialization.
 
 `/nexo:board` always provides the namespaced command. Initialization creates `/board` as a project alias without overwriting an existing command. This is a **Claude Code plugin**, not a general Claude Desktop chat extension.
 

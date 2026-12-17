@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -161,6 +162,47 @@ test('native plugin starts without Node on PATH and reuses a verified offline ru
     connection = await runtimeClient(f, env);
     const tools = await discover(connection.client, 15000);
     assert.ok(tools.tools.some((t) => t.name === 'runtime_status'));
+    assert.equal(tools.tools.filter((t) => t.name === 'version').length, 1);
+    const versions = async () => {
+      const result = await connection.client.callTool({ name: 'version', arguments: {} });
+      assert.ok(!result.isError);
+      return result.content[0].text;
+    };
+    const report = (server) =>
+      'Nexo plugin   ' + manifest.applicationVersion + '\nBoard server  ' + server;
+    assert.equal(await versions(), report('offline'));
+    const dir = path.join(f.project, '.nexo');
+    assert.equal(fs.existsSync(dir), false);
+    fs.mkdirSync(path.join(dir, 'local'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'project.json'), '{}');
+    assert.equal(await versions(), report('offline'));
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'local')), []);
+    let instance = 'current';
+    const server = http.createServer((req, res) => {
+      assert.equal(req.url, '/api/health');
+      assert.equal(req.headers.authorization, undefined);
+      res.end(JSON.stringify({ instance, version: '1.1.0-rc.1' }));
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const registry = path.join(dir, 'local', 'server.json');
+      const raw = JSON.stringify({
+        version: 1,
+        root: f.project,
+        port: server.address().port,
+        instance,
+        token: 'private',
+        runtimeVersion: 'stale',
+      });
+      fs.writeFileSync(registry, raw);
+      assert.equal(await versions(), report('1.1.0-rc.1'));
+      instance = 'unrelated';
+      assert.equal(await versions(), report('offline'));
+      assert.equal(fs.readFileSync(registry, 'utf8'), raw);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+    assert.equal(await versions(), report('offline'));
     const state = JSON.parse(
       (await connection.client.callTool({ name: 'runtime_status', arguments: {} })).content[0].text,
     );
@@ -190,6 +232,16 @@ test('native plugin starts without Node on PATH and reuses a verified offline ru
 test('uninitialized-project hooks do not need Node or an installed runtime', () => {
   const f = isolatedRuntimeFixture();
   try {
+    const version = f.command(['version']);
+    assert.equal(version.status, 0, version.stderr);
+    const pluginVersion = JSON.parse(
+      fs.readFileSync(path.join(f.plugin, '.claude-plugin/plugin.json')),
+    ).version;
+    assert.equal(
+      version.stdout.trim(),
+      'Nexo plugin   ' + pluginVersion + '\nBoard server  offline',
+    );
+    assert.equal(fs.existsSync(path.join(f.project, '.nexo')), false);
     const result = spawnSync(f.launcher, ['--data', f.data, 'hook'], {
       env: f.env,
       cwd: f.project,

@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -110,13 +111,18 @@ func TestMCPRespondsDuringSetupAndDiscoversApplicationTools(t *testing.T) {
 			Name string `json:"name"`
 		} `json:"tools"`
 	}
-	if err = json.Unmarshal(list.Result, &initial); err != nil || len(initial.Tools) != 1 || initial.Tools[0].Name != "runtime_status" {
+	if err = json.Unmarshal(list.Result, &initial); err != nil || len(initial.Tools) != 2 || initial.Tools[0].Name != "runtime_status" || initial.Tools[1].Name != "version" {
 		t.Fatal("missing first-run diagnostic tool", string(list.Result), err)
 	}
 	_ = input.Encode(map[string]any{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": map[string]any{"name": "runtime_status", "arguments": map[string]any{}}})
 	status := read()
 	if len(status.Error) != 0 || string(status.ID) != "3" {
 		t.Fatal("status was not available during setup")
+	}
+	_ = input.Encode(map[string]any{"jsonrpc": "2.0", "id": 30, "method": "tools/call", "params": map[string]any{"name": "version", "arguments": map[string]any{}}})
+	version := read()
+	if len(version.Error) != 0 || string(version.ID) != "30" || !strings.Contains(string(version.Result), "Nexo plugin") {
+		t.Fatal("version unavailable while setup is pending")
 	}
 	// This application request is accepted while setup is pending, then forwarded
 	// exactly once to the SDK server after the native handshake finishes.

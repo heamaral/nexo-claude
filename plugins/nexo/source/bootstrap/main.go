@@ -74,6 +74,10 @@ func run() error {
 		args = []string{"help"}
 	}
 	m.Force = args[0] == "setup"
+	if args[0] == "version" {
+		fmt.Println(versionReport(manifest.ApplicationVersion))
+		return nil
+	}
 	if args[0] == "mcp" {
 		return bridge(ctx, m, root, os.Stdin, os.Stdout, os.Stderr)
 	}
@@ -141,17 +145,7 @@ func hasProject(dir string) bool {
 		return false
 	}
 	for {
-		gitEntry := filepath.Join(dir, ".git")
-		if s, e := os.Stat(gitEntry); e == nil {
-			gitDir := gitEntry
-			if s.Mode().IsRegular() && s.Size() <= 8192 {
-				if raw, e := os.ReadFile(gitEntry); e == nil && strings.HasPrefix(string(raw), "gitdir:") {
-					gitDir = strings.TrimSpace(strings.TrimPrefix(string(raw), "gitdir:"))
-					if !filepath.IsAbs(gitDir) {
-						gitDir = filepath.Join(dir, gitDir)
-					}
-				}
-			}
+		if gitDir := projectGitDir(dir); gitDir != "" {
 			if link, e := os.Stat(filepath.Join(gitDir, "nexo-coordinator.json")); e == nil && link.Mode().IsRegular() && link.Size() <= 8192 {
 				// Node validates the registered project identity. Do not silently
 				// skip a registered worktree whose tracked .nexo files are absent.
@@ -167,4 +161,21 @@ func hasProject(dir string) bool {
 		}
 		dir = parent
 	}
+}
+
+func projectGitDir(dir string) string {
+	gitEntry := filepath.Join(dir, ".git")
+	if s, e := os.Lstat(gitEntry); e == nil && (s.IsDir() || s.Mode().IsRegular()) {
+		gitDir := gitEntry
+		if s.Mode().IsRegular() && s.Size() <= 8192 {
+			if raw, e := os.ReadFile(gitEntry); e == nil && strings.HasPrefix(string(raw), "gitdir:") {
+				gitDir = strings.TrimSpace(strings.TrimPrefix(string(raw), "gitdir:"))
+				if !filepath.IsAbs(gitDir) {
+					gitDir = filepath.Join(dir, gitDir)
+				}
+			}
+		}
+		return gitDir
+	}
+	return ""
 }
