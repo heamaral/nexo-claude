@@ -1061,58 +1061,58 @@ var require_util = __commonJS({
     var codegen_1 = require_codegen();
     var code_1 = require_code();
     function toHash(arr) {
-      const hash2 = {};
+      const hash3 = {};
       for (const item of arr)
-        hash2[item] = true;
-      return hash2;
+        hash3[item] = true;
+      return hash3;
     }
     exports.toHash = toHash;
-    function alwaysValidSchema(it, schema) {
-      if (typeof schema == "boolean")
-        return schema;
-      if (Object.keys(schema).length === 0)
+    function alwaysValidSchema(it, schema2) {
+      if (typeof schema2 == "boolean")
+        return schema2;
+      if (Object.keys(schema2).length === 0)
         return true;
-      checkUnknownRules(it, schema);
-      return !schemaHasRules(schema, it.self.RULES.all);
+      checkUnknownRules(it, schema2);
+      return !schemaHasRules(schema2, it.self.RULES.all);
     }
     exports.alwaysValidSchema = alwaysValidSchema;
-    function checkUnknownRules(it, schema = it.schema) {
+    function checkUnknownRules(it, schema2 = it.schema) {
       const { opts, self } = it;
       if (!opts.strictSchema)
         return;
-      if (typeof schema === "boolean")
+      if (typeof schema2 === "boolean")
         return;
       const rules = self.RULES.keywords;
-      for (const key in schema) {
+      for (const key in schema2) {
         if (!rules[key])
           checkStrictMode(it, `unknown keyword: "${key}"`);
       }
     }
     exports.checkUnknownRules = checkUnknownRules;
-    function schemaHasRules(schema, rules) {
-      if (typeof schema == "boolean")
-        return !schema;
-      for (const key in schema)
+    function schemaHasRules(schema2, rules) {
+      if (typeof schema2 == "boolean")
+        return !schema2;
+      for (const key in schema2)
         if (rules[key])
           return true;
       return false;
     }
     exports.schemaHasRules = schemaHasRules;
-    function schemaHasRulesButRef(schema, RULES) {
-      if (typeof schema == "boolean")
-        return !schema;
-      for (const key in schema)
+    function schemaHasRulesButRef(schema2, RULES) {
+      if (typeof schema2 == "boolean")
+        return !schema2;
+      for (const key in schema2)
         if (key !== "$ref" && RULES.all[key])
           return true;
       return false;
     }
     exports.schemaHasRulesButRef = schemaHasRulesButRef;
-    function schemaRefOrVal({ topSchemaRef, schemaPath }, schema, keyword, $data) {
+    function schemaRefOrVal({ topSchemaRef, schemaPath }, schema2, keyword, $data) {
       if (!$data) {
-        if (typeof schema == "number" || typeof schema == "boolean")
-          return schema;
-        if (typeof schema == "string")
-          return (0, codegen_1._)`${schema}`;
+        if (typeof schema2 == "number" || typeof schema2 == "boolean")
+          return schema2;
+        if (typeof schema2 == "string")
+          return (0, codegen_1._)`${schema2}`;
       }
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword)}`;
     }
@@ -1393,10 +1393,10 @@ var require_boolSchema = __commonJS({
       message: "boolean schema is false"
     };
     function topBoolOrEmptySchema(it) {
-      const { gen, schema, validateName } = it;
-      if (schema === false) {
+      const { gen, schema: schema2, validateName } = it;
+      if (schema2 === false) {
         falseSchemaError(it, false);
-      } else if (typeof schema == "object" && schema.$async === true) {
+      } else if (typeof schema2 == "object" && schema2.$async === true) {
         gen.return(names_1.default.data);
       } else {
         gen.assign((0, codegen_1._)`${validateName}.errors`, null);
@@ -1405,8 +1405,8 @@ var require_boolSchema = __commonJS({
     }
     exports.topBoolOrEmptySchema = topBoolOrEmptySchema;
     function boolOrEmptySchema(it, valid) {
-      const { gen, schema } = it;
-      if (schema === false) {
+      const { gen, schema: schema2 } = it;
+      if (schema2 === false) {
         gen.var(valid, false);
         falseSchemaError(it);
       } else {
@@ -1468,18 +1468,18 @@ var require_applicability = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
-    function schemaHasRulesForType({ schema, self }, type) {
+    function schemaHasRulesForType({ schema: schema2, self }, type) {
       const group = self.RULES.types[type];
-      return group && group !== true && shouldUseGroup(schema, group);
+      return group && group !== true && shouldUseGroup(schema2, group);
     }
     exports.schemaHasRulesForType = schemaHasRulesForType;
-    function shouldUseGroup(schema, group) {
-      return group.rules.some((rule) => shouldUseRule(schema, rule));
+    function shouldUseGroup(schema2, group) {
+      return group.rules.some((rule) => shouldUseRule(schema2, rule));
     }
     exports.shouldUseGroup = shouldUseGroup;
-    function shouldUseRule(schema, rule) {
+    function shouldUseRule(schema2, rule) {
       var _a3;
-      return schema[rule.keyword] !== void 0 || ((_a3 = rule.definition.implements) === null || _a3 === void 0 ? void 0 : _a3.some((kwd) => schema[kwd] !== void 0));
+      return schema2[rule.keyword] !== void 0 || ((_a3 = rule.definition.implements) === null || _a3 === void 0 ? void 0 : _a3.some((kwd) => schema2[kwd] !== void 0));
     }
     exports.shouldUseRule = shouldUseRule;
   }
@@ -1501,17 +1501,17 @@ var require_dataType = __commonJS({
       DataType2[DataType2["Correct"] = 0] = "Correct";
       DataType2[DataType2["Wrong"] = 1] = "Wrong";
     })(DataType || (exports.DataType = DataType = {}));
-    function getSchemaTypes(schema) {
-      const types = getJSONTypes(schema.type);
+    function getSchemaTypes(schema2) {
+      const types = getJSONTypes(schema2.type);
       const hasNull = types.includes("null");
       if (hasNull) {
-        if (schema.nullable === false)
+        if (schema2.nullable === false)
           throw new Error("type: null contradicts nullable: false");
       } else {
-        if (!types.length && schema.nullable !== void 0) {
+        if (!types.length && schema2.nullable !== void 0) {
           throw new Error('"nullable" cannot be used without "type"');
         }
-        if (schema.nullable === true)
+        if (schema2.nullable === true)
           types.push("null");
       }
       return types;
@@ -1643,8 +1643,8 @@ var require_dataType = __commonJS({
     }
     exports.checkDataTypes = checkDataTypes;
     var typeError = {
-      message: ({ schema }) => `must be ${schema}`,
-      params: ({ schema, schemaValue }) => typeof schema == "string" ? (0, codegen_1._)`{type: ${schema}}` : (0, codegen_1._)`{type: ${schemaValue}}`
+      message: ({ schema: schema2 }) => `must be ${schema2}`,
+      params: ({ schema: schema2, schemaValue }) => typeof schema2 == "string" ? (0, codegen_1._)`{type: ${schema2}}` : (0, codegen_1._)`{type: ${schemaValue}}`
     };
     function reportTypeError(it) {
       const cxt = getTypeErrorContext(it);
@@ -1652,16 +1652,16 @@ var require_dataType = __commonJS({
     }
     exports.reportTypeError = reportTypeError;
     function getTypeErrorContext(it) {
-      const { gen, data, schema } = it;
-      const schemaCode = (0, util_1.schemaRefOrVal)(it, schema, "type");
+      const { gen, data, schema: schema2 } = it;
+      const schemaCode = (0, util_1.schemaRefOrVal)(it, schema2, "type");
       return {
         gen,
         keyword: "type",
         data,
-        schema: schema.type,
+        schema: schema2.type,
         schemaCode,
         schemaValue: schemaCode,
-        parentSchema: schema,
+        parentSchema: schema2,
         params: {},
         it
       };
@@ -1814,15 +1814,15 @@ var require_code2 = __commonJS({
     }
     exports.validateArray = validateArray;
     function validateUnion(cxt) {
-      const { gen, schema, keyword, it } = cxt;
-      if (!Array.isArray(schema))
+      const { gen, schema: schema2, keyword, it } = cxt;
+      if (!Array.isArray(schema2))
         throw new Error("ajv implementation error");
-      const alwaysValid = schema.some((sch) => (0, util_1.alwaysValidSchema)(it, sch));
+      const alwaysValid = schema2.some((sch) => (0, util_1.alwaysValidSchema)(it, sch));
       if (alwaysValid && !it.opts.unevaluated)
         return;
       const valid = gen.let("valid", false);
       const schValid = gen.name("_valid");
-      gen.block(() => schema.forEach((_sch, i) => {
+      gen.block(() => schema2.forEach((_sch, i) => {
         const schCxt = cxt.subschema({
           keyword,
           schemaProp: i,
@@ -1850,8 +1850,8 @@ var require_keyword = __commonJS({
     var code_1 = require_code2();
     var errors_1 = require_errors();
     function macroKeywordCode(cxt, def) {
-      const { gen, keyword, schema, parentSchema, it } = cxt;
-      const macroSchema = def.macro.call(it.self, schema, parentSchema, it);
+      const { gen, keyword, schema: schema2, parentSchema, it } = cxt;
+      const macroSchema = def.macro.call(it.self, schema2, parentSchema, it);
       const schemaRef = useKeyword(gen, keyword, macroSchema);
       if (it.opts.validateSchema !== false)
         it.self.validateSchema(macroSchema, true);
@@ -1868,9 +1868,9 @@ var require_keyword = __commonJS({
     exports.macroKeywordCode = macroKeywordCode;
     function funcKeywordCode(cxt, def) {
       var _a3;
-      const { gen, keyword, schema, parentSchema, $data, it } = cxt;
+      const { gen, keyword, schema: schema2, parentSchema, $data, it } = cxt;
       checkAsyncKeyword(it, def);
-      const validate2 = !$data && def.compile ? def.compile.call(it.self, schema, parentSchema, it) : def.validate;
+      const validate2 = !$data && def.compile ? def.compile.call(it.self, schema2, parentSchema, it) : def.validate;
       const validateRef = useKeyword(gen, keyword, validate2);
       const valid = gen.let("valid");
       cxt.block$data(valid, validateKeyword);
@@ -1930,20 +1930,20 @@ var require_keyword = __commonJS({
         throw new Error(`keyword "${keyword}" failed to compile`);
       return gen.scopeValue("keyword", typeof result == "function" ? { ref: result } : { ref: result, code: (0, codegen_1.stringify)(result) });
     }
-    function validSchemaType(schema, schemaType, allowUndefined = false) {
-      return !schemaType.length || schemaType.some((st) => st === "array" ? Array.isArray(schema) : st === "object" ? schema && typeof schema == "object" && !Array.isArray(schema) : typeof schema == st || allowUndefined && typeof schema == "undefined");
+    function validSchemaType(schema2, schemaType, allowUndefined = false) {
+      return !schemaType.length || schemaType.some((st) => st === "array" ? Array.isArray(schema2) : st === "object" ? schema2 && typeof schema2 == "object" && !Array.isArray(schema2) : typeof schema2 == st || allowUndefined && typeof schema2 == "undefined");
     }
     exports.validSchemaType = validSchemaType;
-    function validateKeywordUsage({ schema, opts, self, errSchemaPath }, def, keyword) {
+    function validateKeywordUsage({ schema: schema2, opts, self, errSchemaPath }, def, keyword) {
       if (Array.isArray(def.keyword) ? !def.keyword.includes(keyword) : def.keyword !== keyword) {
         throw new Error("ajv implementation error");
       }
       const deps = def.dependencies;
-      if (deps === null || deps === void 0 ? void 0 : deps.some((kwd) => !Object.prototype.hasOwnProperty.call(schema, kwd))) {
+      if (deps === null || deps === void 0 ? void 0 : deps.some((kwd) => !Object.prototype.hasOwnProperty.call(schema2, kwd))) {
         throw new Error(`parent schema must have dependencies of ${keyword}: ${deps.join(",")}`);
       }
       if (def.validateSchema) {
-        const valid = def.validateSchema(schema[keyword]);
+        const valid = def.validateSchema(schema2[keyword]);
         if (!valid) {
           const msg = `keyword "${keyword}" value is invalid at path "${errSchemaPath}": ` + self.errorsText(def.validateSchema.errors);
           if (opts.validateSchema === "log")
@@ -1965,8 +1965,8 @@ var require_subschema = __commonJS({
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
     var codegen_1 = require_codegen();
     var util_1 = require_util();
-    function getSubschema(it, { keyword, schemaProp, schema, schemaPath, errSchemaPath, topSchemaRef }) {
-      if (keyword !== void 0 && schema !== void 0) {
+    function getSubschema(it, { keyword, schemaProp, schema: schema2, schemaPath, errSchemaPath, topSchemaRef }) {
+      if (keyword !== void 0 && schema2 !== void 0) {
         throw new Error('both "keyword" and "schema" passed, only one allowed');
       }
       if (keyword !== void 0) {
@@ -1981,12 +1981,12 @@ var require_subschema = __commonJS({
           errSchemaPath: `${it.errSchemaPath}/${keyword}/${(0, util_1.escapeFragment)(schemaProp)}`
         };
       }
-      if (schema !== void 0) {
+      if (schema2 !== void 0) {
         if (schemaPath === void 0 || errSchemaPath === void 0 || topSchemaRef === void 0) {
           throw new Error('"schemaPath", "errSchemaPath" and "topSchemaRef" are required with "schema"');
         }
         return {
-          schema,
+          schema: schema2,
           schemaPath,
           topSchemaRef,
           errSchemaPath
@@ -2079,7 +2079,7 @@ var require_fast_deep_equal = __commonJS({
 var require_json_schema_traverse = __commonJS({
   "node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
-    var traverse = module.exports = function(schema, opts, cb) {
+    var traverse = module.exports = function(schema2, opts, cb) {
       if (typeof opts == "function") {
         cb = opts;
         opts = {};
@@ -2089,7 +2089,7 @@ var require_json_schema_traverse = __commonJS({
       };
       var post = cb.post || function() {
       };
-      _traverse(opts, pre, post, schema, "", schema);
+      _traverse(opts, pre, post, schema2, "", schema2);
     };
     traverse.keywords = {
       additionalItems: true,
@@ -2135,26 +2135,26 @@ var require_json_schema_traverse = __commonJS({
       maxProperties: true,
       minProperties: true
     };
-    function _traverse(opts, pre, post, schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex) {
-      if (schema && typeof schema == "object" && !Array.isArray(schema)) {
-        pre(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
-        for (var key in schema) {
-          var sch = schema[key];
+    function _traverse(opts, pre, post, schema2, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex) {
+      if (schema2 && typeof schema2 == "object" && !Array.isArray(schema2)) {
+        pre(schema2, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
+        for (var key in schema2) {
+          var sch = schema2[key];
           if (Array.isArray(sch)) {
             if (key in traverse.arrayKeywords) {
               for (var i = 0; i < sch.length; i++)
-                _traverse(opts, pre, post, sch[i], jsonPtr + "/" + key + "/" + i, rootSchema, jsonPtr, key, schema, i);
+                _traverse(opts, pre, post, sch[i], jsonPtr + "/" + key + "/" + i, rootSchema, jsonPtr, key, schema2, i);
             }
           } else if (key in traverse.propsKeywords) {
             if (sch && typeof sch == "object") {
               for (var prop in sch)
-                _traverse(opts, pre, post, sch[prop], jsonPtr + "/" + key + "/" + escapeJsonPtr(prop), rootSchema, jsonPtr, key, schema, prop);
+                _traverse(opts, pre, post, sch[prop], jsonPtr + "/" + key + "/" + escapeJsonPtr(prop), rootSchema, jsonPtr, key, schema2, prop);
             }
           } else if (key in traverse.keywords || opts.allKeys && !(key in traverse.skipKeywords)) {
-            _traverse(opts, pre, post, sch, jsonPtr + "/" + key, rootSchema, jsonPtr, key, schema);
+            _traverse(opts, pre, post, sch, jsonPtr + "/" + key, rootSchema, jsonPtr, key, schema2);
           }
         }
-        post(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
+        post(schema2, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
     function escapeJsonPtr(str) {
@@ -2190,14 +2190,14 @@ var require_resolve = __commonJS({
       "enum",
       "const"
     ]);
-    function inlineRef(schema, limit = true) {
-      if (typeof schema == "boolean")
+    function inlineRef(schema2, limit = true) {
+      if (typeof schema2 == "boolean")
         return true;
       if (limit === true)
-        return !hasRef(schema);
+        return !hasRef(schema2);
       if (!limit)
         return false;
-      return countKeys(schema) <= limit;
+      return countKeys(schema2) <= limit;
     }
     exports.inlineRef = inlineRef;
     var REF_KEYWORDS = /* @__PURE__ */ new Set([
@@ -2207,11 +2207,11 @@ var require_resolve = __commonJS({
       "$dynamicRef",
       "$dynamicAnchor"
     ]);
-    function hasRef(schema) {
-      for (const key in schema) {
+    function hasRef(schema2) {
+      for (const key in schema2) {
         if (REF_KEYWORDS.has(key))
           return true;
-        const sch = schema[key];
+        const sch = schema2[key];
         if (Array.isArray(sch) && sch.some(hasRef))
           return true;
         if (typeof sch == "object" && hasRef(sch))
@@ -2219,16 +2219,16 @@ var require_resolve = __commonJS({
       }
       return false;
     }
-    function countKeys(schema) {
+    function countKeys(schema2) {
       let count = 0;
-      for (const key in schema) {
+      for (const key in schema2) {
         if (key === "$ref")
           return Infinity;
         count++;
         if (SIMPLE_INLINED.has(key))
           continue;
-        if (typeof schema[key] == "object") {
-          (0, util_1.eachItem)(schema[key], (sch) => count += countKeys(sch));
+        if (typeof schema2[key] == "object") {
+          (0, util_1.eachItem)(schema2[key], (sch) => count += countKeys(sch));
         }
         if (count === Infinity)
           return Infinity;
@@ -2258,16 +2258,16 @@ var require_resolve = __commonJS({
     }
     exports.resolveUrl = resolveUrl;
     var ANCHOR = /^[a-z_][-a-z0-9._]*$/i;
-    function getSchemaRefs(schema, baseId) {
-      if (typeof schema == "boolean")
+    function getSchemaRefs(schema2, baseId) {
+      if (typeof schema2 == "boolean")
         return {};
       const { schemaId, uriResolver } = this.opts;
-      const schId = normalizeId(schema[schemaId] || baseId);
+      const schId = normalizeId(schema2[schemaId] || baseId);
       const baseIds = { "": schId };
       const pathPrefix = getFullPath(uriResolver, schId, false);
       const localRefs = {};
       const schemaRefs = /* @__PURE__ */ new Set();
-      traverse(schema, { allKeys: true }, (sch, jsonPtr, _, parentJsonPtr) => {
+      traverse(schema2, { allKeys: true }, (sch, jsonPtr, _, parentJsonPtr) => {
         if (parentJsonPtr === void 0)
           return;
         const fullPath = pathPrefix + jsonPtr;
@@ -2348,15 +2348,15 @@ var require_validate = __commonJS({
       validateFunction(it, () => (0, boolSchema_1.topBoolOrEmptySchema)(it));
     }
     exports.validateFunctionCode = validateFunctionCode;
-    function validateFunction({ gen, validateName, schema, schemaEnv, opts }, body) {
+    function validateFunction({ gen, validateName, schema: schema2, schemaEnv, opts }, body) {
       if (opts.code.es5) {
         gen.func(validateName, (0, codegen_1._)`${names_1.default.data}, ${names_1.default.valCxt}`, schemaEnv.$async, () => {
-          gen.code((0, codegen_1._)`"use strict"; ${funcSourceUrl(schema, opts)}`);
+          gen.code((0, codegen_1._)`"use strict"; ${funcSourceUrl(schema2, opts)}`);
           destructureValCxtES5(gen, opts);
           gen.code(body);
         });
       } else {
-        gen.func(validateName, (0, codegen_1._)`${names_1.default.data}, ${destructureValCxt(opts)}`, schemaEnv.$async, () => gen.code(funcSourceUrl(schema, opts)).code(body));
+        gen.func(validateName, (0, codegen_1._)`${names_1.default.data}, ${destructureValCxt(opts)}`, schemaEnv.$async, () => gen.code(funcSourceUrl(schema2, opts)).code(body));
       }
     }
     function destructureValCxt(opts) {
@@ -2380,9 +2380,9 @@ var require_validate = __commonJS({
       });
     }
     function topSchemaObjCode(it) {
-      const { schema, opts, gen } = it;
+      const { schema: schema2, opts, gen } = it;
       validateFunction(it, () => {
-        if (opts.$comment && schema.$comment)
+        if (opts.$comment && schema2.$comment)
           commentKeyword(it);
         checkNoDefault(it);
         gen.let(names_1.default.vErrors, null);
@@ -2400,8 +2400,8 @@ var require_validate = __commonJS({
       gen.if((0, codegen_1._)`${it.evaluated}.dynamicProps`, () => gen.assign((0, codegen_1._)`${it.evaluated}.props`, (0, codegen_1._)`undefined`));
       gen.if((0, codegen_1._)`${it.evaluated}.dynamicItems`, () => gen.assign((0, codegen_1._)`${it.evaluated}.items`, (0, codegen_1._)`undefined`));
     }
-    function funcSourceUrl(schema, opts) {
-      const schId = typeof schema == "object" && schema[opts.schemaId];
+    function funcSourceUrl(schema2, opts) {
+      const schId = typeof schema2 == "object" && schema2[opts.schemaId];
       return schId && (opts.code.source || opts.code.process) ? (0, codegen_1._)`/*# sourceURL=${schId} */` : codegen_1.nil;
     }
     function subschemaCode(it, valid) {
@@ -2414,10 +2414,10 @@ var require_validate = __commonJS({
       }
       (0, boolSchema_1.boolOrEmptySchema)(it, valid);
     }
-    function schemaCxtHasRules({ schema, self }) {
-      if (typeof schema == "boolean")
-        return !schema;
-      for (const key in schema)
+    function schemaCxtHasRules({ schema: schema2, self }) {
+      if (typeof schema2 == "boolean")
+        return !schema2;
+      for (const key in schema2)
         if (self.RULES.all[key])
           return true;
       return false;
@@ -2426,8 +2426,8 @@ var require_validate = __commonJS({
       return typeof it.schema != "boolean";
     }
     function subSchemaObjCode(it, valid) {
-      const { schema, gen, opts } = it;
-      if (opts.$comment && schema.$comment)
+      const { schema: schema2, gen, opts } = it;
+      if (opts.$comment && schema2.$comment)
         commentKeyword(it);
       updateContext(it);
       checkAsyncSchema(it);
@@ -2447,14 +2447,14 @@ var require_validate = __commonJS({
       schemaKeywords(it, types, !checkedTypes, errsCount);
     }
     function checkRefsAndKeywords(it) {
-      const { schema, errSchemaPath, opts, self } = it;
-      if (schema.$ref && opts.ignoreKeywordsWithRef && (0, util_1.schemaHasRulesButRef)(schema, self.RULES)) {
+      const { schema: schema2, errSchemaPath, opts, self } = it;
+      if (schema2.$ref && opts.ignoreKeywordsWithRef && (0, util_1.schemaHasRulesButRef)(schema2, self.RULES)) {
         self.logger.warn(`$ref: keywords ignored in schema at path "${errSchemaPath}"`);
       }
     }
     function checkNoDefault(it) {
-      const { schema, opts } = it;
-      if (schema.default !== void 0 && opts.useDefaults && opts.strictSchema) {
+      const { schema: schema2, opts } = it;
+      if (schema2.default !== void 0 && opts.useDefaults && opts.strictSchema) {
         (0, util_1.checkStrictMode)(it, "default is ignored in the schema root");
       }
     }
@@ -2467,8 +2467,8 @@ var require_validate = __commonJS({
       if (it.schema.$async && !it.schemaEnv.$async)
         throw new Error("async schema in sync schema");
     }
-    function commentKeyword({ gen, schemaEnv, schema, errSchemaPath, opts }) {
-      const msg = schema.$comment;
+    function commentKeyword({ gen, schemaEnv, schema: schema2, errSchemaPath, opts }) {
+      const msg = schema2.$comment;
       if (opts.$comment === true) {
         gen.code((0, codegen_1._)`${names_1.default.self}.logger.log(${msg})`);
       } else if (typeof opts.$comment == "function") {
@@ -2495,9 +2495,9 @@ var require_validate = __commonJS({
         gen.assign((0, codegen_1._)`${evaluated}.items`, items);
     }
     function schemaKeywords(it, types, typeErrors, errsCount) {
-      const { gen, schema, data, allErrors, opts, self } = it;
+      const { gen, schema: schema2, data, allErrors, opts, self } = it;
       const { RULES } = self;
-      if (schema.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema, RULES))) {
+      if (schema2.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema2, RULES))) {
         gen.block(() => keywordCode(it, "$ref", RULES.all.$ref.definition));
         return;
       }
@@ -2509,7 +2509,7 @@ var require_validate = __commonJS({
         groupKeywords(RULES.post);
       });
       function groupKeywords(group) {
-        if (!(0, applicability_1.shouldUseGroup)(schema, group))
+        if (!(0, applicability_1.shouldUseGroup)(schema2, group))
           return;
         if (group.type) {
           gen.if((0, dataType_2.checkDataType)(group.type, data, opts.strictNumbers));
@@ -2527,12 +2527,12 @@ var require_validate = __commonJS({
       }
     }
     function iterateKeywords(it, group) {
-      const { gen, schema, opts: { useDefaults } } = it;
+      const { gen, schema: schema2, opts: { useDefaults } } = it;
       if (useDefaults)
         (0, defaults_1.assignDefaults)(it, group.type);
       gen.block(() => {
         for (const rule of group.rules) {
-          if ((0, applicability_1.shouldUseRule)(schema, rule)) {
+          if ((0, applicability_1.shouldUseRule)(schema2, rule)) {
             keywordCode(it, rule.keyword, rule.definition, group.type);
           }
         }
@@ -2877,17 +2877,17 @@ var require_compile = __commonJS({
         var _a3;
         this.refs = {};
         this.dynamicAnchors = {};
-        let schema;
+        let schema2;
         if (typeof env.schema == "object")
-          schema = env.schema;
+          schema2 = env.schema;
         this.schema = env.schema;
         this.schemaId = env.schemaId;
         this.root = env.root || this;
-        this.baseId = (_a3 = env.baseId) !== null && _a3 !== void 0 ? _a3 : (0, resolve_1.normalizeId)(schema === null || schema === void 0 ? void 0 : schema[env.schemaId || "$id"]);
+        this.baseId = (_a3 = env.baseId) !== null && _a3 !== void 0 ? _a3 : (0, resolve_1.normalizeId)(schema2 === null || schema2 === void 0 ? void 0 : schema2[env.schemaId || "$id"]);
         this.schemaPath = env.schemaPath;
         this.localRefs = env.localRefs;
         this.meta = env.meta;
-        this.$async = schema === null || schema === void 0 ? void 0 : schema.$async;
+        this.$async = schema2 === null || schema2 === void 0 ? void 0 : schema2.$async;
         this.refs = {};
       }
     };
@@ -2986,10 +2986,10 @@ var require_compile = __commonJS({
         return schOrFunc;
       let _sch = resolve.call(this, root2, ref);
       if (_sch === void 0) {
-        const schema = (_a3 = root2.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
+        const schema2 = (_a3 = root2.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
-        if (schema)
-          _sch = new SchemaEnv({ schema, schemaId, root: root2, baseId });
+        if (schema2)
+          _sch = new SchemaEnv({ schema: schema2, schemaId, root: root2, baseId });
       }
       if (_sch === void 0)
         return;
@@ -3037,12 +3037,12 @@ var require_compile = __commonJS({
       if (!schOrRef.validate)
         compileSchema.call(this, schOrRef);
       if (id2 === (0, resolve_1.normalizeId)(ref)) {
-        const { schema } = schOrRef;
+        const { schema: schema2 } = schOrRef;
         const { schemaId } = this.opts;
-        const schId = schema[schemaId];
+        const schId = schema2[schemaId];
         if (schId)
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
-        return new SchemaEnv({ schema, schemaId, root: root2, baseId });
+        return new SchemaEnv({ schema: schema2, schemaId, root: root2, baseId });
       }
       return getJsonPointer.call(this, p, schOrRef);
     }
@@ -3054,29 +3054,29 @@ var require_compile = __commonJS({
       "dependencies",
       "definitions"
     ]);
-    function getJsonPointer(parsedRef, { baseId, schema, root: root2 }) {
+    function getJsonPointer(parsedRef, { baseId, schema: schema2, root: root2 }) {
       var _a3;
       if (((_a3 = parsedRef.fragment) === null || _a3 === void 0 ? void 0 : _a3[0]) !== "/")
         return;
       for (const part of parsedRef.fragment.slice(1).split("/")) {
-        if (typeof schema === "boolean")
+        if (typeof schema2 === "boolean")
           return;
-        const partSchema = schema[(0, util_1.unescapeFragment)(part)];
+        const partSchema = schema2[(0, util_1.unescapeFragment)(part)];
         if (partSchema === void 0)
           return;
-        schema = partSchema;
-        const schId = typeof schema === "object" && schema[this.opts.schemaId];
+        schema2 = partSchema;
+        const schId = typeof schema2 === "object" && schema2[this.opts.schemaId];
         if (!PREVENT_SCOPE_CHANGE.has(part) && schId) {
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
         }
       }
       let env;
-      if (typeof schema != "boolean" && schema.$ref && !(0, util_1.schemaHasRulesButRef)(schema, this.RULES)) {
-        const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema.$ref);
+      if (typeof schema2 != "boolean" && schema2.$ref && !(0, util_1.schemaHasRulesButRef)(schema2, this.RULES)) {
+        const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema2.$ref);
         env = resolveSchema.call(this, root2, $ref);
       }
       const { schemaId } = this.opts;
-      env = env || new SchemaEnv({ schema, schemaId, root: root2, baseId });
+      env = env || new SchemaEnv({ schema: schema2, schemaId, root: root2, baseId });
       if (env.schema !== env.root.schema)
         return env;
       return void 0;
@@ -3262,8 +3262,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path5) {
-      let input2 = path5;
+    function removeDotSegments(path10) {
+      let input2 = path10;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3337,11 +3337,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path5) {
-      if (path5 === "" || path5[0] === "/") {
-        return removeDotSegments(path5);
+    function removeDotSegmentsRelative(path10) {
+      if (path10 === "" || path10[0] === "/") {
+        return removeDotSegments(path10);
       }
-      const segments = path5.split("/");
+      const segments = path10.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3704,8 +3704,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path5 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path5 && path5 !== "/" ? path5 : void 0;
+        const path10 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path10 && path10 !== "/" ? path10 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3871,7 +3871,7 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse3(serialize(uri, options), options);
+        parse4(serialize(uri, options), options);
       }
       return uri;
     }
@@ -3914,8 +3914,8 @@ var require_fast_uri = __commonJS({
     function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse3(serialize(base, options), options);
-        relative = parse3(serialize(relative, options), options);
+        base = parse4(serialize(base, options), options);
+        relative = parse4(serialize(relative, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative.scheme) {
@@ -4233,7 +4233,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
-    function parse3(uri, opts) {
+    function parse4(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -4270,7 +4270,7 @@ var require_fast_uri = __commonJS({
       resolveComponent,
       equal,
       serialize,
-      parse: parse3
+      parse: parse4
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -4458,16 +4458,16 @@ var require_core = __commonJS({
           this.errors = v.errors;
         return valid;
       }
-      compile(schema, _meta) {
-        const sch = this._addSchema(schema, _meta);
+      compile(schema2, _meta) {
+        const sch = this._addSchema(schema2, _meta);
         return sch.validate || this._compileSchemaEnv(sch);
       }
-      compileAsync(schema, meta3) {
+      compileAsync(schema2, meta3) {
         if (typeof this.opts.loadSchema != "function") {
           throw new Error("options.loadSchema should be a function");
         }
         const { loadSchema } = this.opts;
-        return runCompileAsync.call(this, schema, meta3);
+        return runCompileAsync.call(this, schema2, meta3);
         async function runCompileAsync(_schema, _meta) {
           await loadMetaSchema.call(this, _schema.$schema);
           const sch = this._addSchema(_schema, _meta);
@@ -4513,37 +4513,37 @@ var require_core = __commonJS({
         }
       }
       // Adds schema to the instance
-      addSchema(schema, key, _meta, _validateSchema = this.opts.validateSchema) {
-        if (Array.isArray(schema)) {
-          for (const sch of schema)
+      addSchema(schema2, key, _meta, _validateSchema = this.opts.validateSchema) {
+        if (Array.isArray(schema2)) {
+          for (const sch of schema2)
             this.addSchema(sch, void 0, _meta, _validateSchema);
           return this;
         }
         let id2;
-        if (typeof schema === "object") {
+        if (typeof schema2 === "object") {
           const { schemaId } = this.opts;
-          id2 = schema[schemaId];
+          id2 = schema2[schemaId];
           if (id2 !== void 0 && typeof id2 != "string") {
             throw new Error(`schema ${schemaId} must be string`);
           }
         }
         key = (0, resolve_1.normalizeId)(key || id2);
         this._checkUnique(key);
-        this.schemas[key] = this._addSchema(schema, _meta, key, _validateSchema, true);
+        this.schemas[key] = this._addSchema(schema2, _meta, key, _validateSchema, true);
         return this;
       }
       // Add schema that will be used to validate other schemas
       // options in META_IGNORE_OPTIONS are alway set to false
-      addMetaSchema(schema, key, _validateSchema = this.opts.validateSchema) {
-        this.addSchema(schema, key, true, _validateSchema);
+      addMetaSchema(schema2, key, _validateSchema = this.opts.validateSchema) {
+        this.addSchema(schema2, key, true, _validateSchema);
         return this;
       }
       //  Validate schema against its meta-schema
-      validateSchema(schema, throwOrLogError) {
-        if (typeof schema == "boolean")
+      validateSchema(schema2, throwOrLogError) {
+        if (typeof schema2 == "boolean")
           return true;
         let $schema;
-        $schema = schema.$schema;
+        $schema = schema2.$schema;
         if ($schema !== void 0 && typeof $schema != "string") {
           throw new Error("$schema must be a string");
         }
@@ -4553,7 +4553,7 @@ var require_core = __commonJS({
           this.errors = null;
           return true;
         }
-        const valid = this.validate($schema, schema);
+        const valid = this.validate($schema, schema2);
         if (!valid && throwOrLogError) {
           const message = "schema is invalid: " + this.errorsText();
           if (this.opts.validateSchema === "log")
@@ -4681,7 +4681,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text3, msg) => text3 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -4696,9 +4696,9 @@ var require_core = __commonJS({
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
-            const schema = keywords[key];
-            if ($data && schema)
-              keywords[key] = schemaOrData(schema);
+            const schema2 = keywords[key];
+            if ($data && schema2)
+              keywords[key] = schemaOrData(schema2);
           }
         }
         return metaSchema;
@@ -4716,23 +4716,23 @@ var require_core = __commonJS({
           }
         }
       }
-      _addSchema(schema, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
+      _addSchema(schema2, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
         let id2;
         const { schemaId } = this.opts;
-        if (typeof schema == "object") {
-          id2 = schema[schemaId];
+        if (typeof schema2 == "object") {
+          id2 = schema2[schemaId];
         } else {
           if (this.opts.jtd)
             throw new Error("schema must be object");
-          else if (typeof schema != "boolean")
+          else if (typeof schema2 != "boolean")
             throw new Error("schema must be object or boolean");
         }
-        let sch = this._cache.get(schema);
+        let sch = this._cache.get(schema2);
         if (sch !== void 0)
           return sch;
         baseId = (0, resolve_1.normalizeId)(id2 || baseId);
-        const localRefs = resolve_1.getSchemaRefs.call(this, schema, baseId);
-        sch = new compile_1.SchemaEnv({ schema, schemaId, meta: meta3, baseId, localRefs });
+        const localRefs = resolve_1.getSchemaRefs.call(this, schema2, baseId);
+        sch = new compile_1.SchemaEnv({ schema: schema2, schemaId, meta: meta3, baseId, localRefs });
         this._cache.set(sch.schema, sch);
         if (addSchema && !baseId.startsWith("#")) {
           if (baseId)
@@ -4740,7 +4740,7 @@ var require_core = __commonJS({
           this.refs[baseId] = sch;
         }
         if (validateSchema)
-          this.validateSchema(schema, true);
+          this.validateSchema(schema2, true);
         return sch;
       }
       _checkUnique(id2) {
@@ -4894,8 +4894,8 @@ var require_core = __commonJS({
     var $dataRef = {
       $ref: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#"
     };
-    function schemaOrData(schema) {
-      return { anyOf: [schema, $dataRef] };
+    function schemaOrData(schema2) {
+      return { anyOf: [schema2, $dataRef] };
     }
   }
 });
@@ -5195,7 +5195,7 @@ var require_pattern = __commonJS({
       $data: true,
       error: error62,
       code(cxt) {
-        const { gen, data, $data, schema, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, schemaCode, it } = cxt;
         const u = it.opts.unicodeRegExp ? "u" : "";
         if ($data) {
           const { regExp } = it.opts.code;
@@ -5204,7 +5204,7 @@ var require_pattern = __commonJS({
           gen.try(() => gen.assign(valid, (0, codegen_1._)`${regExpCode}(${schemaCode}, ${u}).test(${data})`), () => gen.assign(valid, false));
           cxt.fail$data((0, codegen_1._)`!${valid}`);
         } else {
-          const regExp = (0, code_1.usePattern)(cxt, schema);
+          const regExp = (0, code_1.usePattern)(cxt, schema2);
           cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data})`);
         }
       }
@@ -5261,11 +5261,11 @@ var require_required = __commonJS({
       $data: true,
       error: error62,
       code(cxt) {
-        const { gen, schema, schemaCode, data, $data, it } = cxt;
+        const { gen, schema: schema2, schemaCode, data, $data, it } = cxt;
         const { opts } = it;
-        if (!$data && schema.length === 0)
+        if (!$data && schema2.length === 0)
           return;
-        const useLoop = schema.length >= opts.loopRequired;
+        const useLoop = schema2.length >= opts.loopRequired;
         if (it.allErrors)
           allErrorsMode();
         else
@@ -5273,7 +5273,7 @@ var require_required = __commonJS({
         if (opts.strictRequired) {
           const props = cxt.parentSchema.properties;
           const { definedProperties } = cxt.it;
-          for (const requiredKey of schema) {
+          for (const requiredKey of schema2) {
             if ((props === null || props === void 0 ? void 0 : props[requiredKey]) === void 0 && !definedProperties.has(requiredKey)) {
               const schemaPath = it.schemaEnv.baseId + it.errSchemaPath;
               const msg = `required property "${requiredKey}" is not defined at "${schemaPath}" (strictRequired)`;
@@ -5285,7 +5285,7 @@ var require_required = __commonJS({
           if (useLoop || $data) {
             cxt.block$data(codegen_1.nil, loopAllRequired);
           } else {
-            for (const prop of schema) {
+            for (const prop of schema2) {
               (0, code_1.checkReportMissingProp)(cxt, prop);
             }
           }
@@ -5297,7 +5297,7 @@ var require_required = __commonJS({
             cxt.block$data(valid, () => loopUntilMissing(missing, valid));
             cxt.ok(valid);
           } else {
-            gen.if((0, code_1.checkMissingProp)(cxt, schema, missing));
+            gen.if((0, code_1.checkMissingProp)(cxt, schema2, missing));
             (0, code_1.reportMissingProp)(cxt, missing);
             gen.else();
           }
@@ -5384,8 +5384,8 @@ var require_uniqueItems = __commonJS({
       $data: true,
       error: error62,
       code(cxt) {
-        const { gen, data, $data, schema, parentSchema, schemaCode, it } = cxt;
-        if (!$data && !schema)
+        const { gen, data, $data, schema: schema2, parentSchema, schemaCode, it } = cxt;
+        if (!$data && !schema2)
           return;
         const valid = gen.let("valid");
         const itemTypes = parentSchema.items ? (0, dataType_1.getSchemaTypes)(parentSchema.items) : [];
@@ -5448,11 +5448,11 @@ var require_const = __commonJS({
       $data: true,
       error: error62,
       code(cxt) {
-        const { gen, data, $data, schemaCode, schema } = cxt;
-        if ($data || schema && typeof schema == "object") {
+        const { gen, data, $data, schemaCode, schema: schema2 } = cxt;
+        if ($data || schema2 && typeof schema2 == "object") {
           cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data}, ${schemaCode})`);
         } else {
-          cxt.fail((0, codegen_1._)`${schema} !== ${data}`);
+          cxt.fail((0, codegen_1._)`${schema2} !== ${data}`);
         }
       }
     };
@@ -5478,10 +5478,10 @@ var require_enum = __commonJS({
       $data: true,
       error: error62,
       code(cxt) {
-        const { gen, data, $data, schema, schemaCode, it } = cxt;
-        if (!$data && schema.length === 0)
+        const { gen, data, $data, schema: schema2, schemaCode, it } = cxt;
+        if (!$data && schema2.length === 0)
           throw new Error("enum must have non-empty array");
-        const useLoop = schema.length >= it.opts.loopEnum;
+        const useLoop = schema2.length >= it.opts.loopEnum;
         let eql;
         const getEql = () => eql !== null && eql !== void 0 ? eql : eql = (0, util_1.useFunc)(gen, equal_1.default);
         let valid;
@@ -5489,10 +5489,10 @@ var require_enum = __commonJS({
           valid = gen.let("valid");
           cxt.block$data(valid, loopEnum);
         } else {
-          if (!Array.isArray(schema))
+          if (!Array.isArray(schema2))
             throw new Error("ajv implementation error");
           const vSchema = gen.const("vSchema", schemaCode);
-          valid = (0, codegen_1.or)(...schema.map((_x, i) => equalCode(vSchema, i)));
+          valid = (0, codegen_1.or)(...schema2.map((_x, i) => equalCode(vSchema, i)));
         }
         cxt.pass(valid);
         function loopEnum() {
@@ -5500,7 +5500,7 @@ var require_enum = __commonJS({
           gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data}, ${v})`, () => gen.assign(valid, true).break()));
         }
         function equalCode(vSchema, i) {
-          const sch = schema[i];
+          const sch = schema2[i];
           return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data}, ${vSchema}[${i}])` : (0, codegen_1._)`${data} === ${sch}`;
         }
       }
@@ -5576,13 +5576,13 @@ var require_additionalItems = __commonJS({
       }
     };
     function validateAdditionalItems(cxt, items) {
-      const { gen, schema, data, keyword, it } = cxt;
+      const { gen, schema: schema2, data, keyword, it } = cxt;
       it.items = true;
       const len = gen.const("len", (0, codegen_1._)`${data}.length`);
-      if (schema === false) {
+      if (schema2 === false) {
         cxt.setParams({ len: items.length });
         cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
-      } else if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it, schema)) {
+      } else if (typeof schema2 == "object" && !(0, util_1.alwaysValidSchema)(it, schema2)) {
         const valid = gen.var("valid", (0, codegen_1._)`${len} <= ${items.length}`);
         gen.if((0, codegen_1.not)(valid), () => validateItems(valid));
         cxt.ok(valid);
@@ -5615,11 +5615,11 @@ var require_items = __commonJS({
       schemaType: ["object", "array", "boolean"],
       before: "uniqueItems",
       code(cxt) {
-        const { schema, it } = cxt;
-        if (Array.isArray(schema))
-          return validateTuple(cxt, "additionalItems", schema);
+        const { schema: schema2, it } = cxt;
+        if (Array.isArray(schema2))
+          return validateTuple(cxt, "additionalItems", schema2);
         it.items = true;
-        if ((0, util_1.alwaysValidSchema)(it, schema))
+        if ((0, util_1.alwaysValidSchema)(it, schema2))
           return;
         cxt.ok((0, code_1.validateArray)(cxt));
       }
@@ -5694,10 +5694,10 @@ var require_items2020 = __commonJS({
       before: "uniqueItems",
       error: error62,
       code(cxt) {
-        const { schema, parentSchema, it } = cxt;
+        const { schema: schema2, parentSchema, it } = cxt;
         const { prefixItems } = parentSchema;
         it.items = true;
-        if ((0, util_1.alwaysValidSchema)(it, schema))
+        if ((0, util_1.alwaysValidSchema)(it, schema2))
           return;
         if (prefixItems)
           (0, additionalItems_1.validateAdditionalItems)(cxt, prefixItems);
@@ -5728,7 +5728,7 @@ var require_contains = __commonJS({
       trackErrors: true,
       error: error62,
       code(cxt) {
-        const { gen, schema, parentSchema, data, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, it } = cxt;
         let min;
         let max;
         const { minContains, maxContains } = parentSchema;
@@ -5749,7 +5749,7 @@ var require_contains = __commonJS({
           cxt.fail();
           return;
         }
-        if ((0, util_1.alwaysValidSchema)(it, schema)) {
+        if ((0, util_1.alwaysValidSchema)(it, schema2)) {
           let cond = (0, codegen_1._)`${len} >= ${min}`;
           if (max !== void 0)
             cond = (0, codegen_1._)`${cond} && ${len} <= ${max}`;
@@ -5834,14 +5834,14 @@ var require_dependencies = __commonJS({
         validateSchemaDeps(cxt, schDeps);
       }
     };
-    function splitDependencies({ schema }) {
+    function splitDependencies({ schema: schema2 }) {
       const propertyDeps = {};
       const schemaDeps = {};
-      for (const key in schema) {
+      for (const key in schema2) {
         if (key === "__proto__")
           continue;
-        const deps = Array.isArray(schema[key]) ? propertyDeps : schemaDeps;
-        deps[key] = schema[key];
+        const deps = Array.isArray(schema2[key]) ? propertyDeps : schemaDeps;
+        deps[key] = schema2[key];
       }
       return [propertyDeps, schemaDeps];
     }
@@ -5914,8 +5914,8 @@ var require_propertyNames = __commonJS({
       schemaType: ["object", "boolean"],
       error: error62,
       code(cxt) {
-        const { gen, schema, data, it } = cxt;
-        if ((0, util_1.alwaysValidSchema)(it, schema))
+        const { gen, schema: schema2, data, it } = cxt;
+        if ((0, util_1.alwaysValidSchema)(it, schema2))
           return;
         const valid = gen.name("valid");
         gen.forIn("key", data, (key) => {
@@ -5961,12 +5961,12 @@ var require_additionalProperties = __commonJS({
       trackErrors: true,
       error: error62,
       code(cxt) {
-        const { gen, schema, parentSchema, data, errsCount, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, errsCount, it } = cxt;
         if (!errsCount)
           throw new Error("ajv implementation error");
         const { allErrors, opts } = it;
         it.props = true;
-        if (opts.removeAdditional !== "all" && (0, util_1.alwaysValidSchema)(it, schema))
+        if (opts.removeAdditional !== "all" && (0, util_1.alwaysValidSchema)(it, schema2))
           return;
         const props = (0, code_1.allSchemaProperties)(parentSchema.properties);
         const patProps = (0, code_1.allSchemaProperties)(parentSchema.patternProperties);
@@ -5999,18 +5999,18 @@ var require_additionalProperties = __commonJS({
           gen.code((0, codegen_1._)`delete ${data}[${key}]`);
         }
         function additionalPropertyCode(key) {
-          if (opts.removeAdditional === "all" || opts.removeAdditional && schema === false) {
+          if (opts.removeAdditional === "all" || opts.removeAdditional && schema2 === false) {
             deleteAdditional(key);
             return;
           }
-          if (schema === false) {
+          if (schema2 === false) {
             cxt.setParams({ additionalProperty: key });
             cxt.error();
             if (!allErrors)
               gen.break();
             return;
           }
-          if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it, schema)) {
+          if (typeof schema2 == "object" && !(0, util_1.alwaysValidSchema)(it, schema2)) {
             const valid = gen.name("valid");
             if (opts.removeAdditional === "failing") {
               applyAdditionalSchema(key, valid, false);
@@ -6060,18 +6060,18 @@ var require_properties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema, parentSchema, data, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, it } = cxt;
         if (it.opts.removeAdditional === "all" && parentSchema.additionalProperties === void 0) {
           additionalProperties_1.default.code(new validate_1.KeywordCxt(it, additionalProperties_1.default, "additionalProperties"));
         }
-        const allProps = (0, code_1.allSchemaProperties)(schema);
+        const allProps = (0, code_1.allSchemaProperties)(schema2);
         for (const prop of allProps) {
           it.definedProperties.add(prop);
         }
         if (it.opts.unevaluated && allProps.length && it.props !== true) {
           it.props = util_1.mergeEvaluated.props(gen, (0, util_1.toHash)(allProps), it.props);
         }
-        const properties = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema[p]));
+        const properties = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema2[p]));
         if (properties.length === 0)
           return;
         const valid = gen.name("valid");
@@ -6089,7 +6089,7 @@ var require_properties = __commonJS({
           cxt.ok(valid);
         }
         function hasDefault(prop) {
-          return it.opts.useDefaults && !it.compositeRule && schema[prop].default !== void 0;
+          return it.opts.useDefaults && !it.compositeRule && schema2[prop].default !== void 0;
         }
         function applyPropertySchema(prop) {
           cxt.subschema({
@@ -6118,10 +6118,10 @@ var require_patternProperties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema, data, parentSchema, it } = cxt;
+        const { gen, schema: schema2, data, parentSchema, it } = cxt;
         const { opts } = it;
-        const patterns = (0, code_1.allSchemaProperties)(schema);
-        const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema[p]));
+        const patterns = (0, code_1.allSchemaProperties)(schema2);
+        const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema2[p]));
         if (patterns.length === 0 || alwaysValidPatterns.length === patterns.length && (!it.opts.unevaluated || it.props === true)) {
           return;
         }
@@ -6189,8 +6189,8 @@ var require_not = __commonJS({
       schemaType: ["object", "boolean"],
       trackErrors: true,
       code(cxt) {
-        const { gen, schema, it } = cxt;
-        if ((0, util_1.alwaysValidSchema)(it, schema)) {
+        const { gen, schema: schema2, it } = cxt;
+        if ((0, util_1.alwaysValidSchema)(it, schema2)) {
           cxt.fail();
           return;
         }
@@ -6243,12 +6243,12 @@ var require_oneOf = __commonJS({
       trackErrors: true,
       error: error62,
       code(cxt) {
-        const { gen, schema, parentSchema, it } = cxt;
-        if (!Array.isArray(schema))
+        const { gen, schema: schema2, parentSchema, it } = cxt;
+        if (!Array.isArray(schema2))
           throw new Error("ajv implementation error");
         if (it.opts.discriminator && parentSchema.discriminator)
           return;
-        const schArr = schema;
+        const schArr = schema2;
         const valid = gen.let("valid", false);
         const passing = gen.let("passing", null);
         const schValid = gen.name("_valid");
@@ -6294,11 +6294,11 @@ var require_allOf = __commonJS({
       keyword: "allOf",
       schemaType: "array",
       code(cxt) {
-        const { gen, schema, it } = cxt;
-        if (!Array.isArray(schema))
+        const { gen, schema: schema2, it } = cxt;
+        if (!Array.isArray(schema2))
           throw new Error("ajv implementation error");
         const valid = gen.name("valid");
-        schema.forEach((sch, i) => {
+        schema2.forEach((sch, i) => {
           if ((0, util_1.alwaysValidSchema)(it, sch))
             return;
           const schCxt = cxt.subschema({ keyword: "allOf", schemaProp: i }, valid);
@@ -6373,8 +6373,8 @@ var require_if = __commonJS({
       }
     };
     function hasSchema(it, keyword) {
-      const schema = it.schema[keyword];
-      return schema !== void 0 && !(0, util_1.alwaysValidSchema)(it, schema);
+      const schema2 = it.schema[keyword];
+      return schema2 !== void 0 && !(0, util_1.alwaysValidSchema)(it, schema2);
     }
     exports.default = def;
   }
@@ -6463,7 +6463,7 @@ var require_format = __commonJS({
       $data: true,
       error: error62,
       code(cxt, ruleType) {
-        const { gen, data, $data, schema, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, schemaCode, it } = cxt;
         const { opts, errSchemaPath, schemaEnv, self } = it;
         if (!opts.validateFormats)
           return;
@@ -6493,7 +6493,7 @@ var require_format = __commonJS({
           }
         }
         function validateFormat() {
-          const formatDef = self.formats[schema];
+          const formatDef = self.formats[schema2];
           if (!formatDef) {
             unknownFormat();
             return;
@@ -6510,12 +6510,12 @@ var require_format = __commonJS({
             }
             throw new Error(unknownMsg());
             function unknownMsg() {
-              return `unknown format "${schema}" ignored in schema at path "${errSchemaPath}"`;
+              return `unknown format "${schema2}" ignored in schema at path "${errSchemaPath}"`;
             }
           }
           function getFormat(fmtDef) {
-            const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema2)}` : void 0;
+            const fmt = gen.scopeValue("formats", { key: schema2, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
               return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
             }
@@ -6626,15 +6626,15 @@ var require_discriminator = __commonJS({
       schemaType: "object",
       error: error62,
       code(cxt) {
-        const { gen, data, schema, parentSchema, it } = cxt;
+        const { gen, data, schema: schema2, parentSchema, it } = cxt;
         const { oneOf } = parentSchema;
         if (!it.opts.discriminator) {
           throw new Error("discriminator: requires discriminator option");
         }
-        const tagName = schema.propertyName;
+        const tagName = schema2.propertyName;
         if (typeof tagName != "string")
           throw new Error("discriminator: requires propertyName");
-        if (schema.mapping)
+        if (schema2.mapping)
           throw new Error("discriminator: mapping is not supported");
         if (!oneOf)
           throw new Error("discriminator: requires oneOf keyword");
@@ -7242,12 +7242,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs6, exportName) {
+    function addFormats(ajv, list, fs12, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs6[f]);
+        ajv.addFormat(f, fs12[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7629,8 +7629,8 @@ function getErrorMap() {
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path5, errorMaps, issueData } = params;
-  const fullPath = [...path5, ...issueData.path || []];
+  const { data, path: path10, errorMaps, issueData } = params;
+  const fullPath = [...path10, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7745,11 +7745,11 @@ var errorUtil;
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path5, key) {
+  constructor(parent, value, path10, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path5;
+    this._path = path10;
     this._key = key;
   }
   get path() {
@@ -9482,9 +9482,9 @@ var ZodArray = class _ZodArray extends ZodType {
     return this.min(1, message);
   }
 };
-ZodArray.create = (schema, params) => {
+ZodArray.create = (schema2, params) => {
   return new ZodArray({
-    type: schema,
+    type: schema2,
     minLength: null,
     maxLength: null,
     exactLength: null,
@@ -9492,30 +9492,30 @@ ZodArray.create = (schema, params) => {
     ...processCreateParams(params)
   });
 };
-function deepPartialify(schema) {
-  if (schema instanceof ZodObject) {
+function deepPartialify(schema2) {
+  if (schema2 instanceof ZodObject) {
     const newShape = {};
-    for (const key in schema.shape) {
-      const fieldSchema = schema.shape[key];
+    for (const key in schema2.shape) {
+      const fieldSchema = schema2.shape[key];
       newShape[key] = ZodOptional.create(deepPartialify(fieldSchema));
     }
     return new ZodObject({
-      ...schema._def,
+      ...schema2._def,
       shape: () => newShape
     });
-  } else if (schema instanceof ZodArray) {
+  } else if (schema2 instanceof ZodArray) {
     return new ZodArray({
-      ...schema._def,
-      type: deepPartialify(schema.element)
+      ...schema2._def,
+      type: deepPartialify(schema2.element)
     });
-  } else if (schema instanceof ZodOptional) {
-    return ZodOptional.create(deepPartialify(schema.unwrap()));
-  } else if (schema instanceof ZodNullable) {
-    return ZodNullable.create(deepPartialify(schema.unwrap()));
-  } else if (schema instanceof ZodTuple) {
-    return ZodTuple.create(schema.items.map((item) => deepPartialify(item)));
+  } else if (schema2 instanceof ZodOptional) {
+    return ZodOptional.create(deepPartialify(schema2.unwrap()));
+  } else if (schema2 instanceof ZodNullable) {
+    return ZodNullable.create(deepPartialify(schema2.unwrap()));
+  } else if (schema2 instanceof ZodTuple) {
+    return ZodTuple.create(schema2.items.map((item) => deepPartialify(item)));
   } else {
-    return schema;
+    return schema2;
   }
 }
 var ZodObject = class _ZodObject extends ZodType {
@@ -9731,8 +9731,8 @@ var ZodObject = class _ZodObject extends ZodType {
   //   }) as any;
   //   return merged;
   // }
-  setKey(key, schema) {
-    return this.augment({ [key]: schema });
+  setKey(key, schema2) {
+    return this.augment({ [key]: schema2 });
   }
   // merge<Incoming extends AnyZodObject>(
   //   merging: Incoming
@@ -10182,10 +10182,10 @@ var ZodTuple = class _ZodTuple extends ZodType {
       status.dirty();
     }
     const items = [...ctx.data].map((item, itemIndex) => {
-      const schema = this._def.items[itemIndex] || this._def.rest;
-      if (!schema)
+      const schema2 = this._def.items[itemIndex] || this._def.rest;
+      if (!schema2)
         return null;
-      return schema._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
+      return schema2._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
     }).filter((x) => !!x);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
@@ -10699,9 +10699,9 @@ var ZodPromise = class extends ZodType {
     }));
   }
 };
-ZodPromise.create = (schema, params) => {
+ZodPromise.create = (schema2, params) => {
   return new ZodPromise({
-    type: schema,
+    type: schema2,
     typeName: ZodFirstPartyTypeKind.ZodPromise,
     ...processCreateParams(params)
   });
@@ -10829,17 +10829,17 @@ var ZodEffects = class extends ZodType {
     util.assertNever(effect);
   }
 };
-ZodEffects.create = (schema, effect, params) => {
+ZodEffects.create = (schema2, effect, params) => {
   return new ZodEffects({
-    schema,
+    schema: schema2,
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     effect,
     ...processCreateParams(params)
   });
 };
-ZodEffects.createWithPreprocess = (preprocess2, schema, params) => {
+ZodEffects.createWithPreprocess = (preprocess2, schema2, params) => {
   return new ZodEffects({
-    schema,
+    schema: schema2,
     effect: { type: "preprocess", transform: preprocess2 },
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     ...processCreateParams(params)
@@ -11554,7 +11554,7 @@ function assertNotEqual(val) {
   return val;
 }
 function toZod() {
-  return (schema) => schema;
+  return (schema2) => schema2;
 }
 function assertIs(_arg) {
 }
@@ -11647,8 +11647,8 @@ function rawShape(def) {
   const desc = Object.getOwnPropertyDescriptor(def, "shape");
   return desc?.get ? desc.get.raw : desc?.value;
 }
-function sourceShape(schema) {
-  return rawShape(schema._zod.def) ?? schema._zod.def.shape;
+function sourceShape(schema2) {
+  return rawShape(schema2._zod.def) ?? schema2._zod.def.shape;
 }
 function deferProp(target, key, getter) {
   Object.defineProperty(target, key, {
@@ -11701,13 +11701,13 @@ function mergeDefs(...defs) {
   }
   return Object.defineProperties({}, mergedDescriptors);
 }
-function cloneDef(schema) {
-  return mergeDefs(schema._zod.def);
+function cloneDef(schema2) {
+  return mergeDefs(schema2._zod.def);
 }
-function getElementAtPath(obj, path5) {
-  if (!path5)
+function getElementAtPath(obj, path10) {
+  if (!path10)
     return obj;
-  return path5.reduce((acc, key) => acc?.[key], obj);
+  return path10.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -11924,19 +11924,19 @@ var BIGINT_FORMAT_RANGES = {
   int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
   uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
 };
-function pick(schema, mask) {
-  const currDef = schema._zod.def;
+function pick(schema2, mask) {
+  const currDef = schema2._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     throw new Error(".pick() cannot be used on object schemas containing refinements");
   }
   const newShape = {};
-  mirrorShape(newShape, schema, maskedKeys(schema, mask));
-  return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
+  mirrorShape(newShape, schema2, maskedKeys(schema2, mask));
+  return clone(schema2, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
-function maskedKeys(schema, mask) {
-  const raw = sourceShape(schema);
+function maskedKeys(schema2, mask) {
+  const raw = sourceShape(schema2);
   const keys = [];
   for (const key of Reflect.ownKeys(mask)) {
     if (!Object.getOwnPropertyDescriptor(raw, key)?.enumerable) {
@@ -11947,45 +11947,45 @@ function maskedKeys(schema, mask) {
   }
   return keys;
 }
-function omit(schema, mask) {
-  const currDef = schema._zod.def;
+function omit(schema2, mask) {
+  const currDef = schema2._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     throw new Error(".omit() cannot be used on object schemas containing refinements");
   }
-  const omitted = new Set(maskedKeys(schema, mask));
+  const omitted = new Set(maskedKeys(schema2, mask));
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
-  return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
+  mirrorShape(newShape, schema2, Reflect.ownKeys(sourceShape(schema2)).filter((key) => !omitted.has(key)));
+  return clone(schema2, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
-function extend(schema, shape) {
+function extend(schema2, shape) {
   if (!isPlainObject(shape)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
-  const checks = schema._zod.def.checks;
+  const checks = schema2._zod.def.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    const existingShape = sourceShape(schema);
+    const existingShape = sourceShape(schema2);
     for (const key of Reflect.ownKeys(shape)) {
       if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  return clone(schema2, mergeDefs(schema2._zod.def, { shape: extended(schema2, shape) }));
 }
-function extended(schema, shape) {
+function extended(schema2, shape) {
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
+  mirrorShape(newShape, schema2, Reflect.ownKeys(sourceShape(schema2)));
   mirrorProps(newShape, shape);
   return newShape;
 }
-function safeExtend(schema, shape) {
+function safeExtend(schema2, shape) {
   if (!isPlainObject(shape)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  return clone(schema2, mergeDefs(schema2._zod.def, { shape: extended(schema2, shape) }));
 }
 function merge(a, b) {
   if (!b?._zod?.def) {
@@ -12006,26 +12006,26 @@ function merge(a, b) {
   });
   return clone(a, def);
 }
-function partial(Class2, schema, mask, name = "partial") {
-  const currDef = schema._zod.def;
+function partial(Class2, schema2, mask, name = "partial") {
+  const currDef = schema2._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
   }
-  const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
+  const selected = mask ? new Set(maskedKeys(schema2, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key) => selected && !selected.has(key) ? value : new Class2({ type: "optional", innerType: value })));
-  return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
+  mirrorShape(newShape, schema2, Reflect.ownKeys(sourceShape(schema2)), Class2 && ((value, key) => selected && !selected.has(key) ? value : new Class2({ type: "optional", innerType: value })));
+  return clone(schema2, mergeDefs(schema2._zod.def, { shape: newShape, checks: [] }));
 }
-function required(Class2, schema, mask) {
-  const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
+function required(Class2, schema2, mask) {
+  const selected = mask ? new Set(maskedKeys(schema2, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => (
+  mirrorShape(newShape, schema2, Reflect.ownKeys(sourceShape(schema2)), (value, key) => (
     // overwrite with non-optional
     selected && !selected.has(key) ? value : new Class2({ type: "nonoptional", innerType: value })
   ));
-  return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
+  return clone(schema2, mergeDefs(schema2._zod.def, { shape: newShape }));
 }
 function aborted(x, startIndex = 0) {
   if (x.aborted === true)
@@ -12047,11 +12047,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path5, issues) {
+function prefixIssues(path10, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path5);
+    iss.path.unshift(path10);
     return iss;
   });
 }
@@ -12513,16 +12513,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path10 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path10, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path10, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12561,17 +12561,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path10 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path10, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path10, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -12610,8 +12610,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path5) {
+  const path10 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path10) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -12642,9 +12642,9 @@ function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
 var _parse = (_Err) => {
-  const fn = (schema, value, _ctx, _params) => {
+  const fn = (schema2, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-    const result = schema._zod.run({ value, issues: [] }, ctx);
+    const result = schema2._zod.run({ value, issues: [] }, ctx);
     if (result instanceof Promise) {
       throw new $ZodAsyncError();
     }
@@ -12659,9 +12659,9 @@ var _parse = (_Err) => {
 };
 var parse = /* @__PURE__ */ _parse($ZodRealError);
 var _parseAsync = (_Err) => {
-  const fn = async (schema, value, _ctx, params) => {
+  const fn = async (schema2, value, _ctx, params) => {
     const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-    let result = schema._zod.run({ value, issues: [] }, ctx);
+    let result = schema2._zod.run({ value, issues: [] }, ctx);
     if (result instanceof Promise)
       result = await result;
     if (result.issues.length) {
@@ -12674,9 +12674,9 @@ var _parseAsync = (_Err) => {
   return fn;
 };
 var parseAsync = /* @__PURE__ */ _parseAsync($ZodRealError);
-var _safeParse = (_Err) => (schema, value, _ctx) => {
+var _safeParse = (_Err) => (schema2, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema._zod.run({ value, issues: [] }, ctx);
+  const result = schema2._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -12702,9 +12702,9 @@ function failure(Err, issues, ctx) {
     }
   };
 }
-var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
+var _safeParseAsync = (_Err) => async (schema2, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-  let result = schema._zod.run({ value, issues: [] }, ctx);
+  let result = schema2._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
@@ -12712,88 +12712,88 @@ var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync($ZodRealError);
 var COMPILE_INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var COMPILE_FALLBACK = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
-var validate = ((schema, value, _ctx) => {
-  const validator = schema._zod.bag.validator;
+var validate = ((schema2, value, _ctx) => {
+  const validator = schema2._zod.bag.validator;
   if (validator !== void 0) {
     if (validator(value) !== COMPILE_INVALID)
       return true;
     if (validator.definite === true && _ctx === void 0)
       return false;
   }
-  return validateFallback(schema, value, _ctx);
+  return validateFallback(schema2, value, _ctx);
 });
-function validateFallback(schema, value, _ctx) {
+function validateFallback(schema2, value, _ctx) {
   const ctx = _ctx ? { ..._ctx, async: false, abortEarly: true } : { async: false, abortEarly: true };
-  const fallbackRun = schema._zod.bag.fallbackRun;
+  const fallbackRun = schema2._zod.bag.fallbackRun;
   let result;
   if (fallbackRun) {
     ctx[COMPILE_FALLBACK] = true;
     result = fallbackRun({ value, issues: [] }, ctx);
   } else {
-    result = schema._zod.run({ value, issues: [] }, ctx);
+    result = schema2._zod.run({ value, issues: [] }, ctx);
   }
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
   return result.issues.length === 0;
 }
-var validateAsync = async (schema, value, _ctx) => {
+var validateAsync = async (schema2, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true, abortEarly: true } : { async: true, abortEarly: true };
-  let result = schema._zod.run({ value, issues: [] }, ctx);
+  let result = schema2._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse3 = _parse(_Err);
-  const fn = (schema, value, _ctx, _params) => {
+  const parse4 = _parse(_Err);
+  const fn = (schema2, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse3(schema, value, ctx, finalizeParams(fn, _params));
+    return parse4(schema2, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var encode = /* @__PURE__ */ _encode($ZodRealError);
 var _decode = (_Err) => {
-  const parse3 = _parse(_Err);
-  const fn = (schema, value, _ctx, _params) => {
-    return parse3(schema, value, _ctx, finalizeParams(fn, _params));
+  const parse4 = _parse(_Err);
+  const fn = (schema2, value, _ctx, _params) => {
+    return parse4(schema2, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var decode = /* @__PURE__ */ _decode($ZodRealError);
 var _encodeAsync = (_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema, value, _ctx, _params) => {
+  const fn = async (schema2, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return await parseAsync3(schema, value, ctx, finalizeParams(fn, _params));
+    return await parseAsync3(schema2, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var encodeAsync = /* @__PURE__ */ _encodeAsync($ZodRealError);
 var _decodeAsync = (_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema, value, _ctx, _params) => {
-    return await parseAsync3(schema, value, _ctx, finalizeParams(fn, _params));
+  const fn = async (schema2, value, _ctx, _params) => {
+    return await parseAsync3(schema2, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var decodeAsync = /* @__PURE__ */ _decodeAsync($ZodRealError);
-var _safeEncode = (_Err) => (schema, value, _ctx) => {
+var _safeEncode = (_Err) => (schema2, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-  return _safeParse(_Err)(schema, value, ctx);
+  return _safeParse(_Err)(schema2, value, ctx);
 };
 var safeEncode = /* @__PURE__ */ _safeEncode($ZodRealError);
-var _safeDecode = (_Err) => (schema, value, _ctx) => {
-  return _safeParse(_Err)(schema, value, _ctx);
+var _safeDecode = (_Err) => (schema2, value, _ctx) => {
+  return _safeParse(_Err)(schema2, value, _ctx);
 };
 var safeDecode = /* @__PURE__ */ _safeDecode($ZodRealError);
-var _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
+var _safeEncodeAsync = (_Err) => async (schema2, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-  return _safeParseAsync(_Err)(schema, value, ctx);
+  return _safeParseAsync(_Err)(schema2, value, ctx);
 };
 var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync($ZodRealError);
-var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
-  return _safeParseAsync(_Err)(schema, value, _ctx);
+var _safeDecodeAsync = (_Err) => async (schema2, value, _ctx) => {
+  return _safeParseAsync(_Err)(schema2, value, _ctx);
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
@@ -12991,13 +12991,13 @@ var numericOriginMap = {
 };
 var $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst, def) => {
   $ZodCheck.init(inst, def);
-  const origin = numericOriginMap[typeof def.value];
+  const origin2 = numericOriginMap[typeof def.value];
   inst._zod.check = (payload) => {
     if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
       return;
     }
     payload.issues.push({
-      origin: numericOriginMap[typeof payload.value] ?? origin,
+      origin: numericOriginMap[typeof payload.value] ?? origin2,
       code: "too_big",
       maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
       input: payload.value,
@@ -13009,13 +13009,13 @@ var $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst,
 });
 var $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", (inst, def) => {
   $ZodCheck.init(inst, def);
-  const origin = numericOriginMap[typeof def.value];
+  const origin2 = numericOriginMap[typeof def.value];
   inst._zod.check = (payload) => {
     if (def.inclusive ? payload.value >= def.value : payload.value > def.value) {
       return;
     }
     payload.issues.push({
-      origin: numericOriginMap[typeof payload.value] ?? origin,
+      origin: numericOriginMap[typeof payload.value] ?? origin2,
       code: "too_small",
       minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
       input: payload.value,
@@ -13050,14 +13050,14 @@ var $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat"
   $ZodCheck.init(inst, def);
   def.format = def.format || "float64";
   const isInt = def.format?.includes("int");
-  const origin = isInt ? "int" : "number";
+  const origin2 = isInt ? "int" : "number";
   const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
   inst._zod.check = (payload) => {
     const input2 = payload.value;
     if (isInt) {
       if (!Number.isInteger(input2)) {
         payload.issues.push({
-          expected: origin,
+          expected: origin2,
           format: def.format,
           code: "invalid_type",
           continue: false,
@@ -13074,7 +13074,7 @@ var $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat"
             maximum: Number.MAX_SAFE_INTEGER,
             note: "Integers must be within the safe integer range.",
             inst,
-            origin,
+            origin: origin2,
             inclusive: true,
             continue: !def.abort
           });
@@ -13085,7 +13085,7 @@ var $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat"
             minimum: Number.MIN_SAFE_INTEGER,
             note: "Integers must be within the safe integer range.",
             inst,
-            origin,
+            origin: origin2,
             inclusive: true,
             continue: !def.abort
           });
@@ -13217,9 +13217,9 @@ var $ZodCheckMaxLength = /* @__PURE__ */ $constructor("$ZodCheckMaxLength", (ins
     const length = typeof input2 === "string" && units > def.maximum ? codePointLength(input2) : units;
     if (length <= def.maximum)
       return;
-    const origin = getLengthableOrigin(input2);
+    const origin2 = getLengthableOrigin(input2);
     payload.issues.push({
-      origin,
+      origin: origin2,
       code: "too_big",
       maximum: def.maximum,
       inclusive: true,
@@ -13239,9 +13239,9 @@ var $ZodCheckMinLength = /* @__PURE__ */ $constructor("$ZodCheckMinLength", (ins
     const length = typeof input2 === "string" && units >= def.minimum && units < def.minimum * 2 ? codePointLength(input2) : units;
     if (length >= def.minimum)
       return;
-    const origin = getLengthableOrigin(input2);
+    const origin2 = getLengthableOrigin(input2);
     payload.issues.push({
-      origin,
+      origin: origin2,
       code: "too_small",
       minimum: def.minimum,
       inclusive: true,
@@ -13261,10 +13261,10 @@ var $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals"
     const length = typeof input2 === "string" && units >= def.length && units <= def.length * 2 ? codePointLength(input2) : units;
     if (length === def.length)
       return;
-    const origin = getLengthableOrigin(input2);
+    const origin2 = getLengthableOrigin(input2);
     const tooBig = length > def.length;
     payload.issues.push({
-      origin,
+      origin: origin2,
       ...tooBig ? { code: "too_big", maximum: def.length } : { code: "too_small", minimum: def.length },
       inclusive: true,
       exact: true,
@@ -13409,8 +13409,8 @@ var $ZodCheckProperties = /* @__PURE__ */ $constructor("$ZodCheckProperties", (i
     entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
     const input2 = payload.value;
     let proms;
-    for (const [key, schema] of entries) {
-      const result = schema._zod.run({ value: input2[key], issues: [] }, {});
+    for (const [key, schema2] of entries) {
+      const result = schema2._zod.run({ value: input2[key], issues: [] }, {});
       if (result instanceof Promise) {
         proms ?? (proms = []);
         proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key)));
@@ -14251,7 +14251,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse3 = inst._zod.parse;
+  const parse4 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -14265,7 +14265,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse3(payload, ctx);
+    return parse4(payload, ctx);
   };
 }
 var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
@@ -14530,10 +14530,10 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       const id2 = ids[key];
       const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
       const isPresent = `${k} in input`;
-      const schema = shape[key];
-      const optin = schema?._zod?.optin;
+      const schema2 = shape[key];
+      const optin = schema2?._zod?.optin;
       const isOptionalIn = optin !== void 0;
-      const isOptionalOut = schema?._zod?.optout === "optional";
+      const isOptionalOut = schema2?._zod?.optout === "optional";
       doc.write(`const ${id2} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
         const assign = optin === "optional" ? `${id2}_present` : `${id2}.value !== undefined || ${id2}_present`;
@@ -15714,8 +15714,8 @@ function handleReadonlyResult(payload) {
     payload.value = Object.freeze(payload.value);
   return payload;
 }
-function leafPattern(schema) {
-  const def = schema._zod.def;
+function leafPattern(schema2) {
+  const def = schema2._zod.def;
   let pattern = def.pattern;
   let isInt = !!def.format?.includes("int");
   let minimum;
@@ -15738,13 +15738,13 @@ function leafPattern(schema) {
     return "(?!)";
   if (minimum !== void 0 || maximum !== void 0)
     return string({ minimum, maximum }).source;
-  const own2 = schema._zod.pattern;
+  const own2 = schema2._zod.pattern;
   return (isInt && own2 === number ? integer : own2)?.source;
 }
-function partPattern(schema) {
-  const def = schema._zod.def;
-  const own2 = schema._zod.pattern?.source;
-  const inner = def.innerType ?? schema._zod.innerType;
+function partPattern(schema2) {
+  const def = schema2._zod.def;
+  const own2 = schema2._zod.pattern?.source;
+  const inner = def.innerType ?? schema2._zod.innerType;
   if (inner) {
     const before = inner._zod.pattern?.source;
     const after = partPattern(inner);
@@ -15758,7 +15758,7 @@ function partPattern(schema) {
     if (sources.every(Boolean))
       return `^(${sources.map((s) => cleanRegex(s)).join("|")})$`;
   }
-  return leafPattern(schema);
+  return leafPattern(schema2);
 }
 var $ZodTemplateLiteral = /* @__PURE__ */ $constructor("$ZodTemplateLiteral", (inst, def) => {
   $ZodType.init(inst, def);
@@ -16289,8 +16289,8 @@ var error = () => {
     set: { unit: "\u0639\u0646\u0635\u0631", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
     map: { unit: "\u0639\u0646\u0635\u0631", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0645\u062F\u062E\u0644",
@@ -16401,8 +16401,8 @@ var error2 = () => {
     set: { unit: "element", verb: "olmal\u0131d\u0131r" },
     map: { unit: "element", verb: "olmal\u0131d\u0131r" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -16562,8 +16562,8 @@ var error3 = () => {
       verb: "\u043C\u0435\u0446\u044C"
     }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0443\u0432\u043E\u0434",
@@ -16681,8 +16681,8 @@ var error4 = () => {
     set: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
     map: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0432\u0445\u043E\u0434",
@@ -16807,8 +16807,8 @@ var error5 = () => {
     set: { unit: "\u0986\u0987\u099F\u09C7\u09AE", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
     map: { unit: "\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0987\u09A8\u09AA\u09C1\u099F",
@@ -16921,8 +16921,8 @@ var error6 = () => {
     set: { unit: "elements", verb: "contenir" },
     map: { unit: "elements", verb: "contenir" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "entrada",
@@ -17035,8 +17035,8 @@ var error7 = () => {
     set: { unit: "\u062F\u0627\u0646\u06D5", verb: "\u0628\u06CE\u062A" },
     map: { unit: "\u062F\u0627\u0646\u06D5", verb: "\u0628\u06CE\u062A" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "regex",
@@ -17168,8 +17168,8 @@ var error8 = () => {
     set: { unit: "prvk\u016F", verb: "m\xEDt" },
     map: { unit: "prvk\u016F", verb: "m\xEDt" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "regul\xE1rn\xED v\xFDraz",
@@ -17285,8 +17285,8 @@ var error9 = () => {
     set: { unit: "elementer", verb: "indeholdt" },
     map: { unit: "elementer", verb: "indeholdt" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -17350,19 +17350,19 @@ var error9 = () => {
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
         const sizing = getSizing(issue2.origin);
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         if (sizing)
-          return `For stor: forventede ${origin ?? "value"} ${sizing.verb} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
-        return `For stor: forventede ${origin ?? "value"} havde ${adj} ${issue2.maximum.toString()}`;
+          return `For stor: forventede ${origin2 ?? "value"} ${sizing.verb} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
+        return `For stor: forventede ${origin2 ?? "value"} havde ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
         const sizing = getSizing(issue2.origin);
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         if (sizing) {
-          return `For lille: forventede ${origin} ${sizing.verb} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+          return `For lille: forventede ${origin2} ${sizing.verb} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
         }
-        return `For lille: forventede ${origin} havde ${adj} ${issue2.minimum.toString()}`;
+        return `For lille: forventede ${origin2} havde ${adj} ${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -17406,8 +17406,8 @@ var error10 = () => {
     set: { unit: "Elemente", verb: "zu haben" },
     map: { unit: "Elemente", verb: "zu haben" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "Eingabe",
@@ -17520,8 +17520,8 @@ var error11 = () => {
     set: { unit: "\u03C3\u03C4\u03BF\u03B9\u03C7\u03B5\u03AF\u03B1", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
     map: { unit: "\u03BA\u03B1\u03C4\u03B1\u03C7\u03C9\u03C1\u03AE\u03C3\u03B5\u03B9\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u03B5\u03AF\u03C3\u03BF\u03B4\u03BF\u03C2",
@@ -17633,8 +17633,8 @@ var error12 = () => {
     set: { unit: "items", verb: "to have" },
     map: { unit: "entries", verb: "to have" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -17758,8 +17758,8 @@ var error13 = () => {
     set: { unit: "elementojn", verb: "havi" },
     map: { unit: "elementojn", verb: "havi" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "enigo",
@@ -17872,8 +17872,8 @@ var error14 = () => {
     array: { unit: "elementos", verb: "tener" },
     set: { unit: "elementos", verb: "tener" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "entrada",
@@ -17954,19 +17954,19 @@ var error14 = () => {
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
         const sizing = getSizing(issue2.origin);
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         if (sizing)
-          return `Demasiado grande: se esperaba que ${origin ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
-        return `Demasiado grande: se esperaba que ${origin ?? "valor"} fuera ${adj}${issue2.maximum.toString()}`;
+          return `Demasiado grande: se esperaba que ${origin2 ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
+        return `Demasiado grande: se esperaba que ${origin2 ?? "valor"} fuera ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
         const sizing = getSizing(issue2.origin);
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         if (sizing) {
-          return `Demasiado peque\xF1o: se esperaba que ${origin} tuviera ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+          return `Demasiado peque\xF1o: se esperaba que ${origin2} tuviera ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
         }
-        return `Demasiado peque\xF1o: se esperaba que ${origin} fuera ${adj}${issue2.minimum.toString()}`;
+        return `Demasiado peque\xF1o: se esperaba que ${origin2} fuera ${adj}${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -18010,8 +18010,8 @@ var error15 = () => {
     set: { unit: "\u0622\u06CC\u062A\u0645", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
     map: { unit: "\u0622\u06CC\u062A\u0645", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0648\u0631\u0648\u062F\u06CC",
@@ -18134,8 +18134,8 @@ var error16 = () => {
     int: { unit: "", subject: "kokonaisluvun" },
     date: { unit: "", subject: "p\xE4iv\xE4m\xE4\xE4r\xE4n" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "s\xE4\xE4nn\xF6llinen lauseke",
@@ -18247,8 +18247,8 @@ var error17 = () => {
     array: { unit: "\xE9l\xE9ments", verb: "avoir" },
     set: { unit: "\xE9l\xE9ments", verb: "avoir" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "expression r\xE9guli\xE8re",
@@ -18378,8 +18378,8 @@ var error18 = () => {
     set: { unit: "\xE9l\xE9ments", verb: "avoir" },
     map: { unit: "\xE9l\xE9ments", verb: "avoir" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "entr\xE9e",
@@ -18491,8 +18491,8 @@ var error19 = () => {
     set: { unit: "\u0A86\u0A87\u0A9F\u0AAE", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
     map: { unit: "\u0A8F\u0AA8\u0ACD\u0A9F\u0ACD\u0AB0\u0AC0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0A87\u0AA8\u0AAA\u0AC1\u0A9F",
@@ -18639,10 +18639,10 @@ var error20 = () => {
     const gender = e?.gender ?? "m";
     return gender === "f" ? "\u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA" : "\u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA";
   };
-  const getSizing = (origin) => {
-    if (!origin)
+  const getSizing = (origin2) => {
+    if (!origin2)
       return null;
-    return Sizable[origin] ?? null;
+    return Sizable[origin2] ?? null;
   };
   const FormatDictionary = {
     regex: { label: "\u05E7\u05DC\u05D8", gender: "m" },
@@ -18807,8 +18807,8 @@ var error21 = () => {
     set: { unit: "\u0924\u0924\u094D\u0935", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
     map: { unit: "\u092A\u094D\u0930\u0935\u093F\u0937\u094D\u091F\u093F\u092F\u093E\u0901", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0907\u0928\u092A\u0941\u091F",
@@ -18918,8 +18918,8 @@ var error22 = () => {
     array: { unit: "stavki", verb: "imati" },
     set: { unit: "stavki", verb: "imati" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "unos",
@@ -18990,19 +18990,19 @@ var error22 = () => {
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
         const sizing = getSizing(issue2.origin);
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         if (sizing)
-          return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemenata"}`;
-        return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} bude ${adj}${issue2.maximum.toString()}`;
+          return `Preveliko: o\u010Dekivano da ${origin2 ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemenata"}`;
+        return `Preveliko: o\u010Dekivano da ${origin2 ?? "vrijednost"} bude ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
         const sizing = getSizing(issue2.origin);
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         if (sizing) {
-          return `Premalo: o\u010Dekivano da ${origin} ima ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+          return `Premalo: o\u010Dekivano da ${origin2} ima ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
         }
-        return `Premalo: o\u010Dekivano da ${origin} bude ${adj}${issue2.minimum.toString()}`;
+        return `Premalo: o\u010Dekivano da ${origin2} bude ${adj}${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -19046,8 +19046,8 @@ var error23 = () => {
     set: { unit: "elem", verb: "legyen" },
     map: { unit: "elem", verb: "legyen" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "bemenet",
@@ -19200,8 +19200,8 @@ var error24 = () => {
       verb: "\u0578\u0582\u0576\u0565\u0576\u0561\u056C"
     }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0574\u0578\u0582\u057F\u0584",
@@ -19319,8 +19319,8 @@ var error25 = () => {
     set: { unit: "item", verb: "memiliki" },
     map: { unit: "item", verb: "memiliki" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -19431,8 +19431,8 @@ var error26 = () => {
     set: { unit: "hluti", verb: "a\xF0 hafa" },
     map: { unit: "hluti", verb: "a\xF0 hafa" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "gildi",
@@ -19546,8 +19546,8 @@ var error27 = () => {
     set: { unit: "elementi", verb: "avere" },
     map: { unit: "elementi", verb: "avere" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -19660,8 +19660,8 @@ var error28 = () => {
     set: { unit: "\u8981\u7D20", verb: "\u3067\u3042\u308B" },
     map: { unit: "\u8981\u7D20", verb: "\u3067\u3042\u308B" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u5165\u529B\u5024",
@@ -19773,8 +19773,8 @@ var error29 = () => {
     set: { unit: "\u10D4\u10DA\u10D4\u10DB\u10D4\u10DC\u10E2\u10D8", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
     map: { unit: "\u10D4\u10DA\u10D4\u10DB\u10D4\u10DC\u10E2\u10D8", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u10E8\u10D4\u10E7\u10D5\u10D0\u10DC\u10D0",
@@ -19891,8 +19891,8 @@ var error30 = () => {
     set: { unit: "\u1792\u17B6\u178F\u17BB", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
     map: { unit: "\u1792\u17B6\u178F\u17BB", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u1791\u17B7\u1793\u17D2\u1793\u1793\u17D0\u1799\u1794\u1789\u17D2\u1785\u17BC\u179B",
@@ -20012,8 +20012,8 @@ var error31 = () => {
     set: { unit: "\u0CB5\u0CB8\u0CCD\u0CA4\u0CC1\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
     map: { unit: "entries", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0C87\u0CA8\u0CCD\u0CAA\u0CC1\u0C9F\u0CCD",
@@ -20128,8 +20128,8 @@ var error32 = () => {
     set: { unit: "\uAC1C", verb: "to have" },
     map: { unit: "\uAC1C", verb: "to have" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\uC785\uB825",
@@ -20237,8 +20237,8 @@ function ko_default() {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text2) => {
-  return text2.charAt(0).toUpperCase() + text2.slice(1);
+var capitalizeFirstCharacter = (text3) => {
+  return text3.charAt(0).toUpperCase() + text3.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -20321,8 +20321,8 @@ var error33 = () => {
       }
     }
   };
-  function getSizing(origin, unitType, inclusive, targetShouldBe) {
-    const result = Sizable[origin] ?? null;
+  function getSizing(origin2, unitType, inclusive, targetShouldBe) {
+    const result = Sizable[origin2] ?? null;
     if (result === null)
       return result;
     return {
@@ -20393,20 +20393,20 @@ var error33 = () => {
           return `Privalo b\u016Bti ${stringifyPrimitive(issue2.values[0])}`;
         return `Privalo b\u016Bti vienas i\u0161 ${joinValues(issue2.values, "|")} pasirinkim\u0173`;
       case "too_big": {
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.maximum)), issue2.inclusive ?? false, "smaller");
         if (sizing?.verb)
-          return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.maximum.toString()} ${sizing.unit ?? "element\u0173"}`;
+          return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.maximum.toString()} ${sizing.unit ?? "element\u0173"}`;
         const adj = issue2.inclusive ? "ne didesnis kaip" : "ma\u017Eesnis kaip";
-        return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing?.unit}`;
+        return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing?.unit}`;
       }
       case "too_small": {
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
         const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.minimum)), issue2.inclusive ?? false, "bigger");
         if (sizing?.verb)
-          return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.minimum.toString()} ${sizing.unit ?? "element\u0173"}`;
+          return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.minimum.toString()} ${sizing.unit ?? "element\u0173"}`;
         const adj = issue2.inclusive ? "ne ma\u017Eesnis kaip" : "didesnis kaip";
-        return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing?.unit}`;
+        return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing?.unit}`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -20430,8 +20430,8 @@ var error33 = () => {
       case "invalid_union":
         return "Klaidinga \u012Fvestis";
       case "invalid_element": {
-        const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi klaiding\u0105 \u012Fvest\u012F`;
+        const origin2 = TypeDictionary[issue2.origin] ?? issue2.origin;
+        return `${capitalizeFirstCharacter(origin2 ?? issue2.origin ?? "reik\u0161m\u0117")} turi klaiding\u0105 \u012Fvest\u012F`;
       }
       default:
         return "Klaidinga \u012Fvestis";
@@ -20453,8 +20453,8 @@ var error34 = () => {
     set: { unit: "\u0441\u0442\u0430\u0432\u043A\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
     map: { unit: "\u0441\u0442\u0430\u0432\u043A\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0432\u043D\u0435\u0441",
@@ -20568,8 +20568,8 @@ var error35 = () => {
     set: { unit: "elemen", verb: "mempunyai" },
     map: { unit: "elemen", verb: "mempunyai" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -20681,8 +20681,8 @@ var error36 = () => {
     set: { unit: "\u0924\u0924\u094D\u0935", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
     map: { unit: "\u092A\u094D\u0930\u0935\u093F\u0937\u094D\u091F\u093F", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0907\u0928\u092A\u0941\u091F",
@@ -20793,8 +20793,8 @@ var error37 = () => {
     set: { unit: "elementen", verb: "heeft" },
     map: { unit: "elementen", verb: "heeft" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "invoer",
@@ -20909,8 +20909,8 @@ var error38 = () => {
     set: { unit: "element", verb: "\xE5 innehalde" },
     map: { unit: "element", verb: "\xE5 innehalde" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -21023,8 +21023,8 @@ var error39 = () => {
     set: { unit: "elementer", verb: "\xE5 inneholde" },
     map: { unit: "elementer", verb: "\xE5 inneholde" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "input",
@@ -21137,8 +21137,8 @@ var error40 = () => {
     set: { unit: "unsur", verb: "olmal\u0131d\u0131r" },
     map: { unit: "unsur", verb: "olmal\u0131d\u0131r" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "giren",
@@ -21252,8 +21252,8 @@ var error41 = () => {
     set: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
     map: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0648\u0631\u0648\u062F\u064A",
@@ -21372,8 +21372,8 @@ var error42 = () => {
     set: { unit: "element\xF3w", verb: "mie\u0107" },
     map: { unit: "element\xF3w", verb: "mie\u0107" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "wyra\u017Cenie",
@@ -21487,8 +21487,8 @@ var error43 = () => {
     set: { unit: "elementos" },
     map: { unit: "entradas" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "a entrada",
@@ -21631,8 +21631,8 @@ var error44 = () => {
     set: { unit: "elementos" },
     map: { unit: "entradas" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "a entrada",
@@ -21776,8 +21776,8 @@ var error45 = () => {
     set: { unit: "elemente", verb: "s\u0103 aib\u0103" },
     map: { unit: "intr\u0103ri", verb: "s\u0103 aib\u0103" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "intrare",
@@ -21949,8 +21949,8 @@ var error46 = () => {
       verb: "\u0438\u043C\u0435\u0442\u044C"
     }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0432\u0432\u043E\u0434",
@@ -22068,8 +22068,8 @@ var error47 = () => {
     set: { unit: "prvkov", verb: "ma\u0165" },
     map: { unit: "polo\u017Eiek", verb: "ma\u0165" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "regul\xE1rny v\xFDraz",
@@ -22185,8 +22185,8 @@ var error48 = () => {
     set: { unit: "elementov", verb: "imeti" },
     map: { unit: "elementov", verb: "imeti" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "vnos",
@@ -22300,8 +22300,8 @@ var error49 = () => {
     set: { unit: "objekt", verb: "att inneh\xE5lla" },
     map: { unit: "objekt", verb: "att inneh\xE5lla" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "regulj\xE4rt uttryck",
@@ -22416,8 +22416,8 @@ var error50 = () => {
     set: { unit: "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
     map: { unit: "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0B89\u0BB3\u0BCD\u0BB3\u0BC0\u0B9F\u0BC1",
@@ -22532,8 +22532,8 @@ var error51 = () => {
     set: { unit: "\u0443\u043D\u0441\u0443\u0440", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
     map: { unit: "\u0441\u0430\u0431\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0432\u0443\u0440\u0443\u0434",
@@ -22649,8 +22649,8 @@ var error52 = () => {
     set: { unit: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
     map: { unit: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E35\u0E48\u0E1B\u0E49\u0E2D\u0E19",
@@ -22765,8 +22765,8 @@ var error53 = () => {
     set: { unit: "elementler", verb: "bolmaly" },
     map: { unit: "elementler", verb: "bolmaly" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "giri\u015F",
@@ -22873,8 +22873,8 @@ var error54 = () => {
     set: { unit: "\xF6\u011Fe", verb: "olmal\u0131" },
     map: { unit: "\xF6\u011Fe", verb: "olmal\u0131" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "girdi",
@@ -22984,8 +22984,8 @@ var error55 = () => {
     set: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
     map: { unit: "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0432\u0445\u0456\u0434\u043D\u0456 \u0434\u0430\u043D\u0456",
@@ -23103,8 +23103,8 @@ var error56 = () => {
     set: { unit: "\u0622\u0626\u0679\u0645\u0632", verb: "\u06C1\u0648\u0646\u0627" },
     map: { unit: "\u0622\u0626\u0679\u0645\u0632", verb: "\u06C1\u0648\u0646\u0627" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0627\u0646 \u067E\u0679",
@@ -23219,8 +23219,8 @@ var error57 = () => {
     set: { unit: "element", verb: "bo\u2018lishi kerak" },
     map: { unit: "yozuv", verb: "bo\u2018lishi kerak" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "kirish",
@@ -23333,8 +23333,8 @@ var error58 = () => {
     set: { unit: "ph\u1EA7n t\u1EED", verb: "c\xF3" },
     map: { unit: "ph\u1EA7n t\u1EED", verb: "c\xF3" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u0111\u1EA7u v\xE0o",
@@ -23447,8 +23447,8 @@ var error59 = () => {
     set: { unit: "\u9879", verb: "\u5305\u542B" },
     map: { unit: "\u9879", verb: "\u5305\u542B" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u8F93\u5165",
@@ -23562,8 +23562,8 @@ var error60 = () => {
     set: { unit: "\u9805\u76EE", verb: "\u64C1\u6709" },
     map: { unit: "\u9805\u76EE", verb: "\u64C1\u6709" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u8F38\u5165",
@@ -23675,8 +23675,8 @@ var error61 = () => {
     set: { unit: "nkan", verb: "n\xED" },
     map: { unit: "nkan", verb: "n\xED" }
   };
-  function getSizing(origin) {
-    return Sizable[origin] ?? null;
+  function getSizing(origin2) {
+    return Sizable[origin2] ?? null;
   }
   const FormatDictionary = {
     regex: "\u1EB9\u0300r\u1ECD \xECb\xE1w\u1ECDl\xE9",
@@ -23788,11 +23788,11 @@ var $ZodRegistry = class {
     this._map = /* @__PURE__ */ new WeakMap();
     this._idmap = /* @__PURE__ */ new Map();
   }
-  add(schema, ..._meta) {
+  add(schema2, ..._meta) {
     const meta3 = _meta[0];
-    this._map.set(schema, meta3);
+    this._map.set(schema2, meta3);
     if (meta3 && typeof meta3 === "object" && "id" in meta3) {
-      this._idmap.set(meta3.id, schema);
+      this._idmap.set(meta3.id, schema2);
     }
     return this;
   }
@@ -23801,26 +23801,26 @@ var $ZodRegistry = class {
     this._idmap = /* @__PURE__ */ new Map();
     return this;
   }
-  remove(schema) {
-    const meta3 = this._map.get(schema);
+  remove(schema2) {
+    const meta3 = this._map.get(schema2);
     if (meta3 && typeof meta3 === "object" && "id" in meta3) {
       this._idmap.delete(meta3.id);
     }
-    this._map.delete(schema);
+    this._map.delete(schema2);
     return this;
   }
-  get(schema) {
-    const p = schema._zod.parent;
+  get(schema2) {
+    const p = schema2._zod.parent;
     if (p) {
       const pm = { ...this.get(p) ?? {} };
       delete pm.id;
-      const f = { ...pm, ...this._map.get(schema) };
+      const f = { ...pm, ...this._map.get(schema2) };
       return Object.keys(f).length ? f : void 0;
     }
-    return this._map.get(schema);
+    return this._map.get(schema2);
   }
-  has(schema) {
-    return this._map.has(schema);
+  has(schema2) {
+    return this._map.has(schema2);
   }
 };
 function registry() {
@@ -23845,31 +23845,31 @@ var ZodCompileUnsupportedError = class extends Error {
     this.islandable = islandable;
   }
 };
-function compileValidator(schema, parser) {
+function compileValidator(schema2, parser) {
   try {
-    return compileFn(schema, { assertOnly: true });
+    return compileFn(schema2, { assertOnly: true });
   } catch {
     return parser;
   }
 }
-function compile(schema, options) {
+function compile(schema2, options) {
   try {
-    const parser = compileFn(schema);
-    const clone2 = withParser(schema, parser);
-    clone2._zod.bag.validator = compileValidator(schema, parser);
+    const parser = compileFn(schema2);
+    const clone2 = withParser(schema2, parser);
+    clone2._zod.bag.validator = compileValidator(schema2, parser);
     return clone2;
   } catch (err) {
     if (options?.strict)
       throw err;
-    return schema;
+    return schema2;
   }
 }
-function withParser(schema, parser) {
-  if (isRecursiveSchema(schema)) {
+function withParser(schema2, parser) {
+  if (isRecursiveSchema(schema2)) {
     throw new ZodCompileUnsupportedError("a schema whose subtree contains a reference cycle");
   }
-  const clone2 = clone(schema);
-  const liveRun = schema._zod.run;
+  const clone2 = clone(schema2);
+  const liveRun = schema2._zod.run;
   const originalRun = liveRun.__originalRun ?? liveRun;
   const wrapped = (payload, ctx) => {
     if (ctx?.async || ctx?.direction === "backward" || ctx?.skipChecks || ctx?.[FALLBACK_FLAG]) {
@@ -23892,7 +23892,7 @@ function withParser(schema, parser) {
   clone2._zod.bag.validator = parser;
   clone2._zod.run = wrapped;
   if (!liveRun.__originalRun)
-    installCompiledUserMethods(clone2, schema, parser);
+    installCompiledUserMethods(clone2, schema2, parser);
   return clone2;
 }
 function installCompiledUserMethods(target, source, parser) {
@@ -23919,10 +23919,10 @@ function installCompiledUserMethods(target, source, parser) {
     };
   }
 }
-function compileFn(schema, options) {
+function compileFn(schema2, options) {
   let recursive2 = true;
   try {
-    recursive2 = isRecursiveSchema(schema);
+    recursive2 = isRecursiveSchema(schema2);
   } catch {
   }
   if (recursive2) {
@@ -23935,7 +23935,7 @@ function compileFn(schema, options) {
     definite: true
   };
   const doc = new Doc(["input"]);
-  const outputAccessor = generateCheck(doc, ctx, schema, "input", !options?.assertOnly);
+  const outputAccessor = generateCheck(doc, ctx, schema2, "input", !options?.assertOnly);
   doc.write(outputAccessor === null ? `return true;` : `return ${outputAccessor};`);
   const constantNames = ["INVALID", ...ctx.constants.keys()];
   const constantValues = [INVALID2, ...ctx.constants.values()];
@@ -23975,20 +23975,20 @@ function addUserConstant(ctx, fn) {
 function newVar(ctx) {
   return `v${ctx.varCounter++}`;
 }
-function runtimeRun(schema, value) {
-  const result = schema._zod.run({ value, issues: [] }, {});
+function runtimeRun(schema2, value) {
+  const result = schema2._zod.run({ value, issues: [] }, {});
   if (result && typeof result.then === "function")
     return INVALID2;
   const r = result;
   return r.issues.length === 0 ? r.value : INVALID2;
 }
-function compileChild(doc, ctx, schema, accessor, needsValue = true) {
+function compileChild(doc, ctx, schema2, accessor, needsValue = true) {
   const contentLen = doc.content.length;
   const constantCount = ctx.constants.size;
   const constantCounter = ctx.constantCounter;
   const varCounter = ctx.varCounter;
   try {
-    return generateCheck(doc, ctx, schema, accessor, needsValue);
+    return generateCheck(doc, ctx, schema2, accessor, needsValue);
   } catch (err) {
     if (!(err instanceof ZodCompileUnsupportedError) || !err.islandable)
       throw err;
@@ -24000,12 +24000,12 @@ function compileChild(doc, ctx, schema, accessor, needsValue = true) {
     }
     ctx.constantCounter = constantCounter;
     ctx.varCounter = varCounter;
-    return emitRuntimeIsland(doc, ctx, schema, accessor);
+    return emitRuntimeIsland(doc, ctx, schema2, accessor);
   }
 }
-function emitRuntimeIsland(doc, ctx, schema, accessor) {
+function emitRuntimeIsland(doc, ctx, schema2, accessor) {
   ctx.definite = false;
-  const schemaConst = addConstant(ctx, schema);
+  const schemaConst = addConstant(ctx, schema2);
   const runConst = addConstant(ctx, runtimeRun);
   const outVar = newVar(ctx);
   doc.write(`const ${outVar} = ${runConst}(${schemaConst}, ${accessor});`);
@@ -24020,8 +24020,8 @@ var WHEN_DEFAULTED_CHECKS = /* @__PURE__ */ new Set([
   "min_length",
   "length_equals"
 ]);
-function generateChecks(doc, ctx, schema, accessor) {
-  const schemaChecks = schema._zod.def.checks;
+function generateChecks(doc, ctx, schema2, accessor) {
+  const schemaChecks = schema2._zod.def.checks;
   if (!schemaChecks || schemaChecks.length === 0)
     return accessor;
   let currentAccessor = accessor;
@@ -24396,8 +24396,8 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   }
   return accessor;
 }
-function generateCheck(doc, ctx, schema, accessor, needsValue = true) {
-  const def = schema._zod.def;
+function generateCheck(doc, ctx, schema2, accessor, needsValue = true) {
+  const def = schema2._zod.def;
   const type = def.type;
   if (def.coerce) {
     throw new ZodCompileUnsupportedError(`coercion (z.coerce.${type}())`);
@@ -24406,16 +24406,16 @@ function generateCheck(doc, ctx, schema, accessor, needsValue = true) {
   let typeAccessor;
   switch (type) {
     case "string":
-      typeAccessor = generateStringCheck(doc, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateStringCheck(doc, ctx, schema2, accessor, buildsValue);
       break;
     case "number":
-      typeAccessor = generateNumberCheck(doc, schema, accessor);
+      typeAccessor = generateNumberCheck(doc, schema2, accessor);
       break;
     case "boolean":
       typeAccessor = generateBooleanCheck(doc, accessor);
       break;
     case "bigint":
-      typeAccessor = generateBigIntCheck(doc, schema, accessor);
+      typeAccessor = generateBigIntCheck(doc, schema2, accessor);
       break;
     case "symbol":
       typeAccessor = generateSymbolCheck(doc, accessor);
@@ -24444,79 +24444,79 @@ function generateCheck(doc, ctx, schema, accessor, needsValue = true) {
       typeAccessor = generateDateCheck(doc, accessor);
       break;
     case "object":
-      typeAccessor = generateObjectCheck(doc, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateObjectCheck(doc, ctx, schema2, accessor, buildsValue);
       break;
     case "optional":
-      typeAccessor = generateOptionalCheck(doc, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateOptionalCheck(doc, ctx, schema2, accessor, buildsValue);
       break;
     case "nullable":
-      typeAccessor = generateNullableCheck(doc, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateNullableCheck(doc, ctx, schema2, accessor, buildsValue);
       break;
     case "array":
-      typeAccessor = generateArrayCheck(doc, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateArrayCheck(doc, ctx, schema2, accessor, buildsValue);
       break;
     case "literal":
-      typeAccessor = generateLiteralCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateLiteralCheck(doc, ctx, schema2, accessor);
       break;
     case "enum":
-      typeAccessor = generateEnumCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateEnumCheck(doc, ctx, schema2, accessor);
       break;
     case "readonly": {
-      const innerOut = generateWrapperCheck(doc, ctx, schema, accessor);
+      const innerOut = generateWrapperCheck(doc, ctx, schema2, accessor);
       const frozenVar = newVar(ctx);
       doc.write(`const ${frozenVar} = Object.freeze(${innerOut});`);
       typeAccessor = frozenVar;
       break;
     }
     case "success":
-      generateWrapperCheck(doc, ctx, schema, accessor);
+      generateWrapperCheck(doc, ctx, schema2, accessor);
       typeAccessor = "true";
       break;
     case "default":
     case "prefault":
-      typeAccessor = generateDefaultCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateDefaultCheck(doc, ctx, schema2, accessor);
       break;
     case "nonoptional":
-      typeAccessor = generateNonOptionalCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateNonOptionalCheck(doc, ctx, schema2, accessor);
       break;
     case "tuple":
-      typeAccessor = generateTupleCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateTupleCheck(doc, ctx, schema2, accessor);
       break;
     case "union":
-      typeAccessor = generateUnionCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateUnionCheck(doc, ctx, schema2, accessor);
       break;
     case "intersection":
-      typeAccessor = generateIntersectionCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateIntersectionCheck(doc, ctx, schema2, accessor);
       break;
     case "record":
-      typeAccessor = generateRecordCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateRecordCheck(doc, ctx, schema2, accessor);
       break;
     case "map":
-      typeAccessor = generateMapCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateMapCheck(doc, ctx, schema2, accessor);
       break;
     case "set":
-      typeAccessor = generateSetCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateSetCheck(doc, ctx, schema2, accessor);
       break;
     case "file":
       typeAccessor = generateFileCheck(doc, accessor);
       break;
     case "template_literal":
-      typeAccessor = generateTemplateLiteralCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateTemplateLiteralCheck(doc, ctx, schema2, accessor);
       break;
     case "lazy":
-      typeAccessor = generateLazyCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateLazyCheck(doc, ctx, schema2, accessor);
       break;
     case "pipe":
-      typeAccessor = generatePipeCheck(doc, ctx, schema, accessor);
+      typeAccessor = generatePipeCheck(doc, ctx, schema2, accessor);
       break;
     case "custom":
-      typeAccessor = generateCustomCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateCustomCheck(doc, ctx, schema2, accessor);
       break;
     case "transform":
-      typeAccessor = generateTransformCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateTransformCheck(doc, ctx, schema2, accessor);
       break;
     case "catch":
-      typeAccessor = generateCatchCheck(doc, ctx, schema, accessor);
+      typeAccessor = generateCatchCheck(doc, ctx, schema2, accessor);
       break;
     default: {
       void type;
@@ -24525,18 +24525,18 @@ function generateCheck(doc, ctx, schema, accessor, needsValue = true) {
   }
   if (typeAccessor === null)
     return null;
-  return generateChecks(doc, ctx, schema, typeAccessor);
+  return generateChecks(doc, ctx, schema2, typeAccessor);
 }
-function generateStringCheck(doc, ctx, schema, accessor, needsValue = true) {
+function generateStringCheck(doc, ctx, schema2, accessor, needsValue = true) {
   doc.write(`if (typeof ${accessor} !== "string") return INVALID;`);
-  const def = schema._zod.def;
+  const def = schema2._zod.def;
   if (def.format === void 0)
     return accessor;
   return generateStringFormatCheck(doc, ctx, def, accessor, needsValue);
 }
-function generateNumberCheck(doc, schema, accessor) {
+function generateNumberCheck(doc, schema2, accessor) {
   doc.write(`if (typeof ${accessor} !== "number" || !Number.isFinite(${accessor})) return INVALID;`);
-  const def = schema._zod.def;
+  const def = schema2._zod.def;
   if (def.check === "number_format" && def.format) {
     generateNumberFormatCheck(doc, { format: def.format }, accessor);
   }
@@ -24546,9 +24546,9 @@ function generateBooleanCheck(doc, accessor) {
   doc.write(`if (typeof ${accessor} !== "boolean") return INVALID;`);
   return accessor;
 }
-function generateBigIntCheck(doc, schema, accessor) {
+function generateBigIntCheck(doc, schema2, accessor) {
   doc.write(`if (typeof ${accessor} !== "bigint") return INVALID;`);
-  const def = schema._zod.def;
+  const def = schema2._zod.def;
   if (def.format) {
     switch (def.format) {
       case "int64":
@@ -24585,8 +24585,8 @@ function generateDateCheck(doc, accessor) {
   doc.write(`if (!(${accessor} instanceof Date) || Number.isNaN(${accessor}.getTime())) return INVALID;`);
   return accessor;
 }
-function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
-  const def = schema._zod.def;
+function generateObjectCheck(doc, ctx, schema2, accessor, buildsValue = true) {
+  const def = schema2._zod.def;
   doc.write(`if (typeof ${accessor} !== "object" || ${accessor} === null || Array.isArray(${accessor})) return INVALID;`);
   const shape = def.shape;
   const keys = Object.keys(shape);
@@ -24704,9 +24704,9 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   }
   return outputVar;
 }
-function generateOptionalCheck(doc, ctx, schema, accessor, buildsValue = true) {
-  const def = schema._zod.def;
-  if (isExactOptional(schema)) {
+function generateOptionalCheck(doc, ctx, schema2, accessor, buildsValue = true) {
+  const def = schema2._zod.def;
+  if (isExactOptional(schema2)) {
     return generateCheck(doc, ctx, def.innerType, accessor, buildsValue);
   }
   if (def.innerType._zod.optin === "defaulted") {
@@ -24743,16 +24743,16 @@ function generateOptionalCheck(doc, ctx, schema, accessor, buildsValue = true) {
   doc.write(`}`);
   return outputVar;
 }
-function isExactOptional(schema) {
-  return schema._zod.traits?.has("$ZodExactOptional") === true;
+function isExactOptional(schema2) {
+  return schema2._zod.traits?.has("$ZodExactOptional") === true;
 }
-function requiresPresenceCheck(schema) {
-  return schema._zod.optin === void 0 && fastPathAcceptsAbsence(schema);
+function requiresPresenceCheck(schema2) {
+  return schema2._zod.optin === void 0 && fastPathAcceptsAbsence(schema2);
 }
-function fastPathAcceptsAbsence(schema) {
-  if (schema._zod.def.coerce)
+function fastPathAcceptsAbsence(schema2) {
+  if (schema2._zod.def.coerce)
     return true;
-  const def = schema._zod.def;
+  const def = schema2._zod.def;
   switch (def.type) {
     case "any":
     case "unknown":
@@ -24787,7 +24787,7 @@ function fastPathAcceptsAbsence(schema) {
     case "literal":
       return !!def.values?.includes(void 0);
     case "enum":
-      return !!schema._zod.values?.has(void 0);
+      return !!schema2._zod.values?.has(void 0);
     case "optional":
     case "nullable":
     case "readonly":
@@ -24807,14 +24807,14 @@ function fastPathAcceptsAbsence(schema) {
       return true;
   }
 }
-function dropsWhenAbsent(schema) {
-  return schema._zod.optin === "optional" && schema._zod.optout === "optional";
+function dropsWhenAbsent(schema2) {
+  return schema2._zod.optin === "optional" && schema2._zod.optout === "optional";
 }
-function mayOmitUndefined(schema) {
-  return (schema._zod.optin !== "defaulted" || schema._zod.optout === "optional") && mayOutputUndefined(schema);
+function mayOmitUndefined(schema2) {
+  return (schema2._zod.optin !== "defaulted" || schema2._zod.optout === "optional") && mayOutputUndefined(schema2);
 }
-function mayOutputUndefined(schema) {
-  const def = schema._zod.def;
+function mayOutputUndefined(schema2) {
+  const def = schema2._zod.def;
   switch (def.type) {
     case "string":
     case "number":
@@ -24838,7 +24838,7 @@ function mayOutputUndefined(schema) {
     case "literal":
       return !!def.values?.includes(void 0);
     case "enum":
-      return !!schema._zod.values?.has(void 0);
+      return !!schema2._zod.values?.has(void 0);
     case "optional":
       return true;
     case "nullable":
@@ -24855,8 +24855,8 @@ function mayOutputUndefined(schema) {
       return true;
   }
 }
-function generateNullableCheck(doc, ctx, schema, accessor, buildsValue = true) {
-  const def = schema._zod.def;
+function generateNullableCheck(doc, ctx, schema2, accessor, buildsValue = true) {
+  const def = schema2._zod.def;
   const outputVar = buildsValue ? newVar(ctx) : null;
   if (outputVar)
     doc.write(`let ${outputVar} = null;`);
@@ -24869,15 +24869,15 @@ function generateNullableCheck(doc, ctx, schema, accessor, buildsValue = true) {
   doc.write(`}`);
   return outputVar;
 }
-function generateSizeGate(doc, schema, size) {
-  for (const [max, check2] of sizeCaps(schema._zod.def.checks)) {
+function generateSizeGate(doc, schema2, size) {
+  for (const [max, check2] of sizeCaps(schema2._zod.def.checks)) {
     doc.write(`if (${size} > ${numericOperand(max, check2._zod.def.check)}) return INVALID;`);
   }
 }
-function generateArrayCheck(doc, ctx, schema, accessor, buildsValue = true) {
-  const def = schema._zod.def;
+function generateArrayCheck(doc, ctx, schema2, accessor, buildsValue = true) {
+  const def = schema2._zod.def;
   doc.write(`if (!Array.isArray(${accessor})) return INVALID;`);
-  generateSizeGate(doc, schema, `${accessor}.length`);
+  generateSizeGate(doc, schema2, `${accessor}.length`);
   const outputVar = buildsValue ? newVar(ctx) : null;
   const iVar = newVar(ctx);
   const elemVar = newVar(ctx);
@@ -24893,8 +24893,8 @@ function generateArrayCheck(doc, ctx, schema, accessor, buildsValue = true) {
   doc.write(`}`);
   return outputVar;
 }
-function generateLiteralCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateLiteralCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   const values = def.values;
   if (values.length !== 1) {
     const literalSet = addConstant(ctx, new Set(values));
@@ -24922,8 +24922,8 @@ function generateLiteralCheck(doc, ctx, schema, accessor) {
   }
   return accessor;
 }
-function generateEnumCheck(doc, ctx, schema, accessor) {
-  const values = schema._zod.values;
+function generateEnumCheck(doc, ctx, schema2, accessor) {
+  const values = schema2._zod.values;
   if (!values) {
     throw new ZodCompileUnsupportedError("enum schema without enumerated values");
   }
@@ -24931,15 +24931,15 @@ function generateEnumCheck(doc, ctx, schema, accessor) {
   doc.write(`if (!${enumSet}.has(${accessor})) return INVALID;`);
   return accessor;
 }
-function generateWrapperCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateWrapperCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   return generateCheck(doc, ctx, def.innerType, accessor);
 }
-function generateDefaultCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
-  const descriptor = Object.getOwnPropertyDescriptor(schema._zod.def, "defaultValue");
-  const defaultGetter = descriptor ? () => schema._zod.def.defaultValue : void 0;
-  if (schema._zod.def.type === "prefault") {
+function generateDefaultCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
+  const descriptor = Object.getOwnPropertyDescriptor(schema2._zod.def, "defaultValue");
+  const defaultGetter = descriptor ? () => schema2._zod.def.defaultValue : void 0;
+  if (schema2._zod.def.type === "prefault") {
     if (!defaultGetter) {
       return generateCheck(doc, ctx, def.innerType, accessor);
     }
@@ -24975,16 +24975,16 @@ function generateDefaultCheck(doc, ctx, schema, accessor) {
   }
   return outputVar;
 }
-function generateNonOptionalCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateNonOptionalCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   const innerOutput = generateCheck(doc, ctx, def.innerType, accessor);
   const outputVar = newVar(ctx);
   doc.write(`const ${outputVar} = ${innerOutput};`);
   doc.write(`if (${outputVar} === undefined) return INVALID;`);
   return outputVar;
 }
-function generateTupleCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateTupleCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   const items = def.items;
   const rest = def.rest;
   doc.write(`if (!Array.isArray(${accessor})) return INVALID;`);
@@ -25058,8 +25058,8 @@ function getTupleOptStart2(items, key) {
   }
   return 0;
 }
-function generateUnionCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateUnionCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   const options = def.options;
   if (def.discriminator) {
     return generateDiscriminatedUnionCheck(doc, ctx, def, accessor);
@@ -25159,8 +25159,8 @@ function literalEquality(ctx, accessor, value) {
   }
   throw new ZodCompileUnsupportedError(`literal discriminator value ${String(value)}`);
 }
-function generateIntersectionCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateIntersectionCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   ctx.definite = false;
   const leftOutput = compileChild(doc, ctx, def.left, accessor);
   const rightOutput = compileChild(doc, ctx, def.right, accessor);
@@ -25170,8 +25170,8 @@ function generateIntersectionCheck(doc, ctx, schema, accessor) {
   doc.write(`if (!${mergedVar}.valid) return INVALID;`);
   return `${mergedVar}.data`;
 }
-function generateRecordCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateRecordCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   const isPlainObjectConst = addConstant(ctx, isPlainObject);
   doc.write(`if (!${isPlainObjectConst}(${accessor})) return INVALID;`);
   const outputVar = newVar(ctx);
@@ -25274,10 +25274,10 @@ function literalPropertyKey(ctx, key) {
     return esc(key);
   return addConstant(ctx, key);
 }
-function generateMapCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateMapCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   doc.write(`if (!(${accessor} instanceof Map)) return INVALID;`);
-  generateSizeGate(doc, schema, `${accessor}.size`);
+  generateSizeGate(doc, schema2, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const kVar = newVar(ctx);
   const valVar = newVar(ctx);
@@ -25291,10 +25291,10 @@ function generateMapCheck(doc, ctx, schema, accessor) {
   doc.write(`}`);
   return outputVar;
 }
-function generateSetCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateSetCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   doc.write(`if (!(${accessor} instanceof Set)) return INVALID;`);
-  generateSizeGate(doc, schema, `${accessor}.size`);
+  generateSizeGate(doc, schema2, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const valVar = newVar(ctx);
   doc.write(`const ${outputVar} = new Set();`);
@@ -25310,9 +25310,9 @@ function generateFileCheck(doc, accessor) {
   doc.write(`if (!(${accessor} instanceof File)) return INVALID;`);
   return accessor;
 }
-function generateTemplateLiteralCheck(doc, ctx, schema, accessor) {
+function generateTemplateLiteralCheck(doc, ctx, schema2, accessor) {
   doc.write(`if (typeof ${accessor} !== "string") return INVALID;`);
-  const pattern = schema._zod.pattern;
+  const pattern = schema2._zod.pattern;
   if (pattern) {
     const patternConst = addConstant(ctx, pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
@@ -25320,8 +25320,8 @@ function generateTemplateLiteralCheck(doc, ctx, schema, accessor) {
   }
   return accessor;
 }
-function generateLazyCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateLazyCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   const getterConst = addUserConstant(ctx, def.getter);
   const cacheConst = addConstant(ctx, { parser: null });
   doc.write(`if (!${cacheConst}.parser) {`);
@@ -25340,8 +25340,8 @@ function generateLazyCheck(doc, ctx, schema, accessor) {
   doc.write(`if (${outputVar} === INVALID) return INVALID;`);
   return outputVar;
 }
-function generatePipeCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generatePipeCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   const inputOutput = generateCheck(doc, ctx, def.in, accessor);
   if (def.transform) {
     if (isAsyncFunction(def.transform)) {
@@ -25367,8 +25367,8 @@ function generatePipeCheck(doc, ctx, schema, accessor) {
 function isAsyncFunction(fn) {
   return typeof fn === "function" && (fn.constructor.name === "AsyncFunction" || fn[Symbol.toStringTag] === "AsyncFunction");
 }
-function generateCustomCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateCustomCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   if (def.fn) {
     if (isAsyncFunction(def.fn)) {
       throw new ZodCompileAsyncError("z.compile: async custom predicates are not supported");
@@ -25393,8 +25393,8 @@ function runtimeCatch(innerSchema, catchValue, value) {
     return r.value;
   return catchValue();
 }
-function generateCatchCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateCatchCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   if (!def.catchValue[CONSTANT_CATCH]) {
     throw new ZodCompileUnsupportedError("catch with a callback (only a constant catch value compiles)", false);
   }
@@ -25416,8 +25416,8 @@ function generateCatchCheck(doc, ctx, schema, accessor) {
   doc.write(`}`);
   return outputVar;
 }
-function generateTransformCheck(doc, ctx, schema, accessor) {
-  const def = schema._zod.def;
+function generateTransformCheck(doc, ctx, schema2, accessor) {
+  const def = schema2._zod.def;
   if (def.transform) {
     if (isAsyncFunction(def.transform)) {
       throw new ZodCompileAsyncError("z.compile: async transforms are not supported");
@@ -26092,11 +26092,11 @@ function _endsWith(suffix, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _property(property, schema, params) {
+function _property(property, schema2, params) {
   return new $ZodCheckProperty({
     check: "property",
     property,
-    schema,
+    schema: schema2,
     ...normalizeParams(params)
   });
 }
@@ -26352,23 +26352,23 @@ function _promise(Class2, innerType) {
 function _custom(Class2, fn, _params) {
   const norm = normalizeParams(_params);
   norm.abort ?? (norm.abort = true);
-  const schema = new Class2({
+  const schema2 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...norm
   });
-  return schema;
+  return schema2;
 }
 // @__NO_SIDE_EFFECTS__
 function _refine(Class2, fn, _params) {
-  const schema = new Class2({
+  const schema2 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...normalizeParams(_params)
   });
-  return schema;
+  return schema2;
 }
 // @__NO_SIDE_EFFECTS__
 function _superRefine(fn, params) {
@@ -26534,8 +26534,8 @@ function initializeContext(params) {
     external: params?.external ?? void 0
   };
 }
-function handleUnrepresentable(schema, ctx, json2, params, message) {
-  const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
+function handleUnrepresentable(schema2, ctx, json2, params, message) {
+  const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema2, path: params.path, message }) : ctx.unrepresentable;
   if (result === "any")
     return false;
   if (result === void 0 || result === "throw")
@@ -26543,42 +26543,42 @@ function handleUnrepresentable(schema, ctx, json2, params, message) {
   Object.assign(json2, result);
   return true;
 }
-function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
+function processSchema(schema2, ctx, _params = { path: [], schemaPath: [] }) {
   var _a3;
-  const def = schema._zod.def;
-  const seen = ctx.seen.get(schema);
+  const def = schema2._zod.def;
+  const seen = ctx.seen.get(schema2);
   if (seen) {
     seen.count++;
-    const isCycle = _params.schemaPath.includes(schema);
+    const isCycle = _params.schemaPath.includes(schema2);
     if (isCycle) {
       seen.cycle = _params.path;
     }
     return seen.schema;
   }
   const result = { schema: {}, count: 1, cycle: void 0, path: _params.path };
-  ctx.seen.set(schema, result);
+  ctx.seen.set(schema2, result);
   ctx.sharedDefsExtractedFor = void 0;
   ctx.sharedEmitDoneFor = void 0;
-  const overrideSchema = schema._zod.toJSONSchema?.();
+  const overrideSchema = schema2._zod.toJSONSchema?.();
   if (overrideSchema) {
     result.schema = overrideSchema;
   } else {
     const params = {
       ..._params,
-      schemaPath: [..._params.schemaPath, schema],
+      schemaPath: [..._params.schemaPath, schema2],
       path: _params.path
     };
-    if (schema._zod.processJSONSchema) {
-      schema._zod.processJSONSchema(ctx, result.schema, params);
+    if (schema2._zod.processJSONSchema) {
+      schema2._zod.processJSONSchema(ctx, result.schema, params);
     } else {
       const _json = result.schema;
       const processor = ctx.processors[def.type];
       if (!processor) {
         throw new Error(`[toJSONSchema]: Non-representable type encountered: ${def.type}`);
       }
-      processor(schema, ctx, _json, params);
+      processor(schema2, ctx, _json, params);
     }
-    const parent = schema._zod.parent;
+    const parent = schema2._zod.parent;
     if (parent) {
       if (!result.ref)
         result.ref = parent;
@@ -26586,24 +26586,24 @@ function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
       ctx.seen.get(parent).isParent = true;
     }
   }
-  const meta3 = ctx.metadataRegistry.get(schema);
+  const meta3 = ctx.metadataRegistry.get(schema2);
   if (meta3)
     assignProps(result.schema, meta3);
-  if (ctx.io === "input" && isTransforming(schema)) {
+  if (ctx.io === "input" && isTransforming(schema2)) {
     delete result.schema.examples;
     delete result.schema.default;
   }
   if (ctx.io === "input" && "_prefault" in result.schema)
     (_a3 = result.schema).default ?? (_a3.default = result.schema._prefault);
   delete result.schema._prefault;
-  const _result = ctx.seen.get(schema);
+  const _result = ctx.seen.get(schema2);
   return _result.schema;
 }
 function encodeJSONPointerSegment(segment) {
   return segment.replace(/~/g, "~0").replace(/\//g, "~1");
 }
-function extractDefs(ctx, schema) {
-  const root2 = ctx.seen.get(schema);
+function extractDefs(ctx, schema2) {
+  const root2 = ctx.seen.get(schema2);
   if (!root2)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
   if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
@@ -26648,11 +26648,11 @@ function extractDefs(ctx, schema) {
     seen.def = { ...seen.schema };
     if (defId)
       seen.defId = defId;
-    const schema2 = seen.schema;
-    for (const key in schema2) {
-      delete schema2[key];
+    const schema3 = seen.schema;
+    for (const key in schema3) {
+      delete schema3[key];
     }
-    schema2.$ref = ref;
+    schema3.$ref = ref;
   };
   if (ctx.cycles === "throw") {
     for (const entry of ctx.seen.entries()) {
@@ -26666,13 +26666,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   for (const entry of ctx.seen.entries()) {
     const seen = entry[1];
-    if (schema === entry[0]) {
+    if (schema2 === entry[0]) {
       extractToDef(entry);
       continue;
     }
     if (ctx.external) {
       const ext = ctx.external.registry.get(entry[0])?.id;
-      if (schema !== entry[0] && ext) {
+      if (schema2 !== entry[0] && ext) {
         extractToDef(entry);
         continue;
       }
@@ -26695,9 +26695,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   if (ctx.external)
     ctx.sharedDefsExtractedFor = ctx.external;
 }
-function compactTypeUnion(schema) {
-  const options = schema.anyOf;
-  if (!Array.isArray(options) || options.length === 0 || schema.type !== void 0)
+function compactTypeUnion(schema2) {
+  const options = schema2.anyOf;
+  if (!Array.isArray(options) || options.length === 0 || schema2.type !== void 0)
     return;
   const types = [];
   for (const option of options) {
@@ -26715,8 +26715,8 @@ function compactTypeUnion(schema) {
         types.push(member);
     }
   }
-  delete schema.anyOf;
-  schema.type = types.length === 1 ? types[0] : types;
+  delete schema2.anyOf;
+  schema2.type = types.length === 1 ? types[0] : types;
 }
 var FOLDABLE_KEYS = /* @__PURE__ */ new Set(["type", "properties", "required", "additionalProperties"]);
 var UNION_KEYS = ["oneOf", "anyOf"];
@@ -26793,7 +26793,7 @@ function foldIntersection(json2) {
     if (Object.keys(union2).length !== 1)
       return;
     const rest = allOf.filter((m) => m !== union2);
-    const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
+    const branches = union2[keyword].map((branch2) => foldObjects([...rest, branch2]));
     if (branches.some((b) => !b))
       return;
     folded = { [keyword]: branches };
@@ -26803,16 +26803,16 @@ function foldIntersection(json2) {
   delete json2.allOf;
   assignProps(json2, folded);
 }
-function finalize(ctx, schema) {
-  const root2 = ctx.seen.get(schema);
+function finalize(ctx, schema2) {
+  const root2 = ctx.seen.get(schema2);
   if (!root2)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
   const flattenRef = (zodSchema) => {
     const seen = ctx.seen.get(zodSchema);
     if (seen.ref === null)
       return;
-    const schema2 = seen.def ?? seen.schema;
-    const _cached = { ...schema2 };
+    const schema3 = seen.def ?? seen.schema;
+    const _cached = { ...schema3 };
     const ref = seen.ref;
     seen.ref = null;
     if (ref) {
@@ -26820,28 +26820,28 @@ function finalize(ctx, schema) {
       const refSeen = ctx.seen.get(ref);
       const refSchema = refSeen.schema;
       if (refSchema.$ref && (ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0")) {
-        schema2.allOf = schema2.allOf ?? [];
-        schema2.allOf.push(refSchema);
+        schema3.allOf = schema3.allOf ?? [];
+        schema3.allOf.push(refSchema);
       } else {
-        assignProps(schema2, refSchema);
+        assignProps(schema3, refSchema);
       }
-      assignProps(schema2, _cached);
+      assignProps(schema3, _cached);
       const isParentRef = zodSchema._zod.parent === ref;
       if (isParentRef) {
-        for (const key in schema2) {
+        for (const key in schema3) {
           if (key === "$ref" || key === "allOf")
             continue;
           if (!(key in _cached)) {
-            delete schema2[key];
+            delete schema3[key];
           }
         }
       }
       if (refSchema.$ref && refSeen.def) {
-        for (const key in schema2) {
+        for (const key in schema3) {
           if (key === "$ref" || key === "allOf")
             continue;
-          if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
-            delete schema2[key];
+          if (key in refSeen.def && JSON.stringify(schema3[key]) === JSON.stringify(refSeen.def[key])) {
+            delete schema3[key];
           }
         }
       }
@@ -26851,13 +26851,13 @@ function finalize(ctx, schema) {
       flattenRef(parent);
       const parentSeen = ctx.seen.get(parent);
       if (parentSeen?.schema.$ref) {
-        schema2.$ref = parentSeen.schema.$ref;
+        schema3.$ref = parentSeen.schema.$ref;
         if (parentSeen.def) {
-          for (const key in schema2) {
+          for (const key in schema3) {
             if (key === "$ref" || key === "allOf")
               continue;
-            if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
-              delete schema2[key];
+            if (key in parentSeen.def && JSON.stringify(schema3[key]) === JSON.stringify(parentSeen.def[key])) {
+              delete schema3[key];
             }
           }
         }
@@ -26865,7 +26865,7 @@ function finalize(ctx, schema) {
     }
     ctx.override({
       zodSchema,
-      jsonSchema: schema2,
+      jsonSchema: schema3,
       path: seen.path ?? []
     });
   };
@@ -26911,13 +26911,13 @@ function finalize(ctx, schema) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id2 = ctx.external.registry.get(schema)?.id;
+    const id2 = ctx.external.registry.get(schema2)?.id;
     if (!id2)
       throw new Error("Schema is missing an `id` property");
     result.$id = ctx.external.uri(id2);
   }
   assignProps(result, root2.defId ? root2.schema : root2.def ?? root2.schema);
-  const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
+  const rootMetaId = ctx.metadataRegistry.get(schema2)?.id;
   if (rootMetaId !== void 0 && result.id === rootMetaId)
     delete result.id;
   const defs = ctx.external?.defs ?? {};
@@ -26947,10 +26947,10 @@ function finalize(ctx, schema) {
     const finalized = JSON.parse(JSON.stringify(result));
     Object.defineProperty(finalized, "~standard", {
       value: {
-        ...schema["~standard"],
+        ...schema2["~standard"],
         jsonSchema: {
-          input: createStandardJSONSchemaMethod(schema, "input", ctx.processors),
-          output: createStandardJSONSchemaMethod(schema, "output", ctx.processors)
+          input: createStandardJSONSchemaMethod(schema2, "input", ctx.processors),
+          output: createStandardJSONSchemaMethod(schema2, "output", ctx.processors)
         }
       },
       enumerable: false,
@@ -27014,18 +27014,18 @@ function isTransforming(_schema, _ctx) {
   }
   return false;
 }
-var createToJSONSchemaMethod = (schema, processors = {}) => (params) => {
+var createToJSONSchemaMethod = (schema2, processors = {}) => (params) => {
   const ctx = initializeContext({ ...params, processors });
-  processSchema(schema, ctx);
-  extractDefs(ctx, schema);
-  return finalize(ctx, schema);
+  processSchema(schema2, ctx);
+  extractDefs(ctx, schema2);
+  return finalize(ctx, schema2);
 };
-var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) => {
+var createStandardJSONSchemaMethod = (schema2, io, processors = {}) => (params) => {
   const { libraryOptions, target } = params ?? {};
   const ctx = initializeContext({ ...libraryOptions ?? {}, target, io, processors });
-  processSchema(schema, ctx);
-  extractDefs(ctx, schema);
-  return finalize(ctx, schema);
+  processSchema(schema2, ctx);
+  extractDefs(ctx, schema2);
+  return finalize(ctx, schema2);
 };
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-processors.js
@@ -27089,13 +27089,13 @@ var contributors = {
   },
   mime_type: (agg, def) => intersectMime(agg, def.mime)
 };
-function aggregateChecks(schema) {
+function aggregateChecks(schema2) {
   const agg = {};
-  const def = schema._zod.def;
-  const list = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  const def = schema2._zod.def;
+  const list = schema2._zod.traits.has("$ZodCheck") ? [schema2, ...def.checks ?? []] : def.checks ?? [];
   for (const ch of list)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
-  const bag = schema._zod.bag;
+  const bag = schema2._zod.bag;
   if (bag.minimum !== void 0)
     narrowMin(agg, "minimum", bag.minimum);
   if (bag.exclusiveMinimum !== void 0)
@@ -27130,10 +27130,10 @@ var exactPatterns = /* @__PURE__ */ new Map([
   [base64urlCharset, base64url]
 ]);
 var exactPattern = (p) => exactPatterns.get(p) ?? p;
-var stringProcessor = (schema, ctx, _json, _params) => {
+var stringProcessor = (schema2, ctx, _json, _params) => {
   const json2 = _json;
   json2.type = "string";
-  const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
+  const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema2);
   if (typeof minimum === "number")
     json2.minLength = minimum;
   if (typeof maximum === "number")
@@ -27162,9 +27162,9 @@ var stringProcessor = (schema, ctx, _json, _params) => {
     }
   }
 };
-var numberProcessor = (schema, ctx, _json, params) => {
+var numberProcessor = (schema2, ctx, _json, params) => {
   const json2 = _json;
-  const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
+  const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema2);
   json2.type = isInt ? "integer" : "number";
   const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
   const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
@@ -27195,7 +27195,7 @@ var numberProcessor = (schema, ctx, _json, params) => {
       if (Number.isFinite(divisor) && divisor !== 0)
         divisors.add(Math.abs(divisor));
       else
-        handleUnrepresentable(schema, ctx, json2, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
+        handleUnrepresentable(schema2, ctx, json2, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
     }
     const [first, ...rest] = divisors;
     if (first !== void 0)
@@ -27207,11 +27207,11 @@ var numberProcessor = (schema, ctx, _json, params) => {
 var booleanProcessor = (_schema, _ctx, json2, _params) => {
   json2.type = "boolean";
 };
-var bigintProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "BigInt cannot be represented in JSON Schema");
+var bigintProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "BigInt cannot be represented in JSON Schema");
 };
-var symbolProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Symbols cannot be represented in JSON Schema");
+var symbolProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Symbols cannot be represented in JSON Schema");
 };
 var nullProcessor = (_schema, ctx, json2, _params) => {
   if (ctx.target === "openapi-3.0") {
@@ -27222,11 +27222,11 @@ var nullProcessor = (_schema, ctx, json2, _params) => {
     json2.type = "null";
   }
 };
-var undefinedProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Undefined cannot be represented in JSON Schema");
+var undefinedProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Undefined cannot be represented in JSON Schema");
 };
-var voidProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Void cannot be represented in JSON Schema");
+var voidProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Void cannot be represented in JSON Schema");
 };
 var neverProcessor = (_schema, _ctx, json2, _params) => {
   json2.not = {};
@@ -27235,11 +27235,11 @@ var anyProcessor = (_schema, _ctx, _json, _params) => {
 };
 var unknownProcessor = (_schema, _ctx, _json, _params) => {
 };
-var dateProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Date cannot be represented in JSON Schema");
+var dateProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Date cannot be represented in JSON Schema");
 };
-var enumProcessor = (schema, _ctx, json2, _params) => {
-  const def = schema._zod.def;
+var enumProcessor = (schema2, _ctx, json2, _params) => {
+  const def = schema2._zod.def;
   const values = getEnumValues(def.entries);
   if (values.length === 0) {
     json2.not = {};
@@ -27251,8 +27251,8 @@ var enumProcessor = (schema, _ctx, json2, _params) => {
     json2.type = "string";
   json2.enum = values;
 };
-var literalProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var literalProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   if (def.values.length === 0) {
     json2.not = {};
     return;
@@ -27260,10 +27260,10 @@ var literalProcessor = (schema, ctx, json2, params) => {
   const vals = [];
   for (const val of def.values) {
     if (val === void 0) {
-      if (handleUnrepresentable(schema, ctx, json2, params, "Literal `undefined` cannot be represented in JSON Schema"))
+      if (handleUnrepresentable(schema2, ctx, json2, params, "Literal `undefined` cannot be represented in JSON Schema"))
         return;
     } else if (typeof val === "bigint") {
-      if (handleUnrepresentable(schema, ctx, json2, params, "BigInt literals cannot be represented in JSON Schema"))
+      if (handleUnrepresentable(schema2, ctx, json2, params, "BigInt literals cannot be represented in JSON Schema"))
         return;
       vals.push(Number(val));
     } else {
@@ -27291,23 +27291,23 @@ var literalProcessor = (schema, ctx, json2, params) => {
     json2.enum = vals;
   }
 };
-var nanProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "NaN cannot be represented in JSON Schema");
+var nanProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "NaN cannot be represented in JSON Schema");
 };
-var templateLiteralProcessor = (schema, _ctx, json2, _params) => {
+var templateLiteralProcessor = (schema2, _ctx, json2, _params) => {
   const _json = json2;
-  const pattern = schema._zod.pattern;
+  const pattern = schema2._zod.pattern;
   if (!pattern)
     throw new Error("Pattern not found in template literal");
   _json.type = "string";
   _json.pattern = pattern.source;
 };
-var fileProcessor = (schema, _ctx, json2, _params) => {
+var fileProcessor = (schema2, _ctx, json2, _params) => {
   const _json = json2;
   _json.type = "string";
   _json.format = "binary";
   _json.contentEncoding = "binary";
-  const { minimum, maximum, mime } = aggregateChecks(schema);
+  const { minimum, maximum, mime } = aggregateChecks(schema2);
   if (minimum !== void 0)
     _json.minLength = minimum;
   if (maximum !== void 0)
@@ -27324,25 +27324,25 @@ var fileProcessor = (schema, _ctx, json2, _params) => {
 var successProcessor = (_schema, _ctx, json2, _params) => {
   json2.type = "boolean";
 };
-var customProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Custom types cannot be represented in JSON Schema");
+var customProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Custom types cannot be represented in JSON Schema");
 };
-var functionProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Function types cannot be represented in JSON Schema");
+var functionProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Function types cannot be represented in JSON Schema");
 };
-var transformProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Transforms cannot be represented in JSON Schema");
+var transformProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Transforms cannot be represented in JSON Schema");
 };
-var mapProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Map cannot be represented in JSON Schema");
+var mapProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Map cannot be represented in JSON Schema");
 };
-var setProcessor = (schema, ctx, json2, params) => {
-  handleUnrepresentable(schema, ctx, json2, params, "Set cannot be represented in JSON Schema");
+var setProcessor = (schema2, ctx, json2, params) => {
+  handleUnrepresentable(schema2, ctx, json2, params, "Set cannot be represented in JSON Schema");
 };
-var arrayProcessor = (schema, ctx, _json, params) => {
+var arrayProcessor = (schema2, ctx, _json, params) => {
   const json2 = _json;
-  const def = schema._zod.def;
-  const { minimum, maximum } = aggregateChecks(schema);
+  const def = schema2._zod.def;
+  const { minimum, maximum } = aggregateChecks(schema2);
   if (typeof minimum === "number")
     json2.minItems = minimum;
   if (typeof maximum === "number")
@@ -27353,22 +27353,22 @@ var arrayProcessor = (schema, ctx, _json, params) => {
     path: [...params.path, "items"]
   });
 };
-function inputOptin(schema) {
-  const def = schema._zod.def;
+function inputOptin(schema2) {
+  const def = schema2._zod.def;
   if (def.type === "pipe" && def.in._zod.traits.has("$ZodTransform")) {
     return inputOptin(def.out);
   }
   if (def.type === "catch") {
     return inputOptin(def.innerType);
   }
-  return schema._zod.optin;
+  return schema2._zod.optin;
 }
-var objectProcessor = (schema, ctx, _json, params) => {
+var objectProcessor = (schema2, ctx, _json, params) => {
   const json2 = _json;
-  const def = schema._zod.def;
+  const def = schema2._zod.def;
   const shape = def.shape;
   const symbolKeys = Object.getOwnPropertySymbols(shape);
-  if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
+  if (symbolKeys.length && handleUnrepresentable(schema2, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
     return;
   }
   json2.type = "object";
@@ -27401,8 +27401,8 @@ var objectProcessor = (schema, ctx, _json, params) => {
     });
   }
 };
-var unionProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var unionProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   const isExclusive = def.inclusive === false;
   const options = def.options.map((x, i) => processSchema(x, ctx, {
     ...params,
@@ -27414,8 +27414,8 @@ var unionProcessor = (schema, ctx, json2, params) => {
     json2.anyOf = options;
   }
 };
-var intersectionProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var intersectionProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   const a = processSchema(def.left, ctx, {
     ...params,
     path: [...params.path, "allOf", 0]
@@ -27432,9 +27432,9 @@ var intersectionProcessor = (schema, ctx, json2, params) => {
   json2.allOf = allOf;
   ctx.intersections.push(allOf);
 };
-var tupleProcessor = (schema, ctx, _json, params) => {
+var tupleProcessor = (schema2, ctx, _json, params) => {
   const json2 = _json;
-  const def = schema._zod.def;
+  const def = schema2._zod.def;
   json2.type = "array";
   const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
   const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
@@ -27490,7 +27490,7 @@ var tupleProcessor = (schema, ctx, _json, params) => {
     if (isClosed)
       json2.maxItems = maxItems;
   }
-  const { minimum, maximum } = aggregateChecks(schema);
+  const { minimum, maximum } = aggregateChecks(schema2);
   if (typeof minimum === "number")
     json2.minItems = minimum;
   if (typeof maximum === "number")
@@ -27511,8 +27511,8 @@ function stringifyKeyNames(bySchema, json2, visited) {
     const branches = json2[keyword];
     if (!Array.isArray(branches))
       continue;
-    const mapped = branches.map((branch) => stringifyKeyNames(bySchema, branch, visited));
-    if (mapped.some((branch, i) => branch !== branches[i]))
+    const mapped = branches.map((branch2) => stringifyKeyNames(bySchema, branch2, visited));
+    if (mapped.some((branch2, i) => branch2 !== branches[i]))
       json2 = { ...json2, [keyword]: mapped };
   }
   const types = Array.isArray(json2.type) ? json2.type : [json2.type];
@@ -27559,9 +27559,9 @@ function rewriteKeyNames(ctx) {
     }
   }
 }
-var recordProcessor = (schema, ctx, _json, params) => {
+var recordProcessor = (schema2, ctx, _json, params) => {
   const json2 = _json;
-  const def = schema._zod.def;
+  const def = schema2._zod.def;
   json2.type = "object";
   const keyType = def.keyType;
   const patterns = aggregateChecks(keyType).patterns;
@@ -27586,7 +27586,7 @@ var recordProcessor = (schema, ctx, _json, params) => {
         pendingRecords.set(ctx, pending);
         ctx.deferred.push(() => rewriteKeyNames(ctx));
       }
-      pending.push(schema);
+      pending.push(schema2);
     }
     json2.additionalProperties = processSchema(def.valueType, ctx, {
       ...params,
@@ -27602,10 +27602,10 @@ var recordProcessor = (schema, ctx, _json, params) => {
     }
   }
 };
-var nullableProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var nullableProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   const inner = processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   if (ctx.target === "openapi-3.0") {
     seen.ref = def.innerType;
     json2.nullable = true;
@@ -27613,14 +27613,14 @@ var nullableProcessor = (schema, ctx, json2, params) => {
     json2.anyOf = [inner, { type: "null" }];
   }
 };
-var nonoptionalProcessor = (schema, ctx, _json, params) => {
-  const def = schema._zod.def;
+var nonoptionalProcessor = (schema2, ctx, _json, params) => {
+  const def = schema2._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = def.innerType;
 };
 var UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
-function serializeDefaultValue(value, schema, ctx, json2, params) {
+function serializeDefaultValue(value, schema2, ctx, json2, params) {
   let unrepresentable = false;
   const serialized = JSON.stringify(value, (_, val) => {
     if (typeof val !== "bigint")
@@ -27630,74 +27630,74 @@ function serializeDefaultValue(value, schema, ctx, json2, params) {
   });
   if (!unrepresentable)
     return JSON.parse(serialized);
-  handleUnrepresentable(schema, ctx, json2, params, "BigInt defaults cannot be represented in JSON Schema");
+  handleUnrepresentable(schema2, ctx, json2, params, "BigInt defaults cannot be represented in JSON Schema");
   return UNREPRESENTABLE_DEFAULT;
 }
-var defaultProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var defaultProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = def.innerType;
-  const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
+  const value = serializeDefaultValue(def.defaultValue, schema2, ctx, json2, params);
   if (value !== UNREPRESENTABLE_DEFAULT)
     json2.default = value;
 };
-var prefaultProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var prefaultProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = def.innerType;
   if (ctx.io !== "input")
     return;
-  const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
+  const value = serializeDefaultValue(def.defaultValue, schema2, ctx, json2, params);
   if (value !== UNREPRESENTABLE_DEFAULT)
     json2._prefault = value;
 };
-var catchProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var catchProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = def.innerType;
   let catchValue;
   try {
     catchValue = def.catchValue(void 0);
   } catch {
-    handleUnrepresentable(schema, ctx, json2, params, "Dynamic catch values are not supported in JSON Schema");
+    handleUnrepresentable(schema2, ctx, json2, params, "Dynamic catch values are not supported in JSON Schema");
     return;
   }
   json2.default = catchValue;
 };
-var pipeProcessor = (schema, ctx, _json, params) => {
-  const def = schema._zod.def;
+var pipeProcessor = (schema2, ctx, _json, params) => {
+  const def = schema2._zod.def;
   const inIsTransform = def.in._zod.traits.has("$ZodTransform");
   const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
   processSchema(innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = innerType;
 };
-var readonlyProcessor = (schema, ctx, json2, params) => {
-  const def = schema._zod.def;
+var readonlyProcessor = (schema2, ctx, json2, params) => {
+  const def = schema2._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = def.innerType;
   json2.readOnly = true;
 };
-var promiseProcessor = (schema, ctx, _json, params) => {
-  const def = schema._zod.def;
+var promiseProcessor = (schema2, ctx, _json, params) => {
+  const def = schema2._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = def.innerType;
 };
-var optionalProcessor = (schema, ctx, _json, params) => {
-  const def = schema._zod.def;
+var optionalProcessor = (schema2, ctx, _json, params) => {
+  const def = schema2._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = def.innerType;
 };
-var lazyProcessor = (schema, ctx, _json, params) => {
-  const innerType = schema._zod.innerType;
+var lazyProcessor = (schema2, ctx, _json, params) => {
+  const innerType = schema2._zod.innerType;
   processSchema(innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen = ctx.seen.get(schema2);
   seen.ref = innerType;
 };
 var allProcessors = {
@@ -27747,8 +27747,8 @@ function toJSONSchema(input2, params) {
     const ctx2 = initializeContext({ ...params, processors: allProcessors });
     const defs = {};
     for (const entry of registry2._idmap.entries()) {
-      const [_, schema] = entry;
-      processSchema(schema, ctx2);
+      const [_, schema2] = entry;
+      processSchema(schema2, ctx2);
     }
     const schemas = {};
     const external = {
@@ -27758,9 +27758,9 @@ function toJSONSchema(input2, params) {
     };
     ctx2.external = external;
     for (const entry of registry2._idmap.entries()) {
-      const [key, schema] = entry;
-      extractDefs(ctx2, schema);
-      assignProp(schemas, key, finalize(ctx2, schema));
+      const [key, schema2] = entry;
+      extractDefs(ctx2, schema2);
+      assignProp(schemas, key, finalize(ctx2, schema2));
     }
     if (Object.keys(defs).length > 0) {
       const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
@@ -27829,14 +27829,14 @@ var JSONSchemaGenerator = class {
    * Process a schema to prepare it for JSON Schema generation.
    * This must be called before emit().
    */
-  process(schema, _params = { path: [], schemaPath: [] }) {
-    return processSchema(schema, this.ctx, _params);
+  process(schema2, _params = { path: [], schemaPath: [] }) {
+    return processSchema(schema2, this.ctx, _params);
   }
   /**
    * Emit the final JSON Schema after processing.
    * Must call process() first.
    */
-  emit(schema, _params) {
+  emit(schema2, _params) {
     if (_params) {
       if (_params.cycles)
         this.ctx.cycles = _params.cycles;
@@ -27847,8 +27847,8 @@ var JSONSchemaGenerator = class {
     }
     this.ctx.sharedDefsExtractedFor = void 0;
     this.ctx.sharedEmitDoneFor = void 0;
-    extractDefs(this.ctx, schema);
-    const result = finalize(this.ctx, schema);
+    extractDefs(this.ctx, schema2);
+    const result = finalize(this.ctx, schema2);
     const { "~standard": _, ...plainResult } = result;
     return plainResult;
   }
@@ -27925,7 +27925,7 @@ function object(shape, params) {
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
-function visit(schema, fnOrHandlers) {
+function visit(schema2, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
     const h = fnOrHandlers[node2._zod.def.type];
     return h ? h(node2, rewritten) : node2;
@@ -28075,13 +28075,13 @@ function visit(schema, fnOrHandlers) {
       }
     }
   }
-  return run(schema);
+  return run(schema2);
 }
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
-  const schema = s;
-  return !!schema._zod;
+  const schema2 = s;
+  return !!schema2._zod;
 }
 function objectFromShape(shape) {
   const values = Object.values(shape);
@@ -28095,33 +28095,33 @@ function objectFromShape(shape) {
     return objectType(shape);
   throw new Error("Mixed Zod versions detected in object shape.");
 }
-function safeParse2(schema, data) {
-  if (isZ4Schema(schema)) {
-    const result2 = safeParse(schema, data);
+function safeParse2(schema2, data) {
+  if (isZ4Schema(schema2)) {
+    const result2 = safeParse(schema2, data);
     return result2;
   }
-  const v3Schema = schema;
+  const v3Schema = schema2;
   const result = v3Schema.safeParse(data);
   return result;
 }
-async function safeParseAsync2(schema, data) {
-  if (isZ4Schema(schema)) {
-    const result2 = await safeParseAsync(schema, data);
+async function safeParseAsync2(schema2, data) {
+  if (isZ4Schema(schema2)) {
+    const result2 = await safeParseAsync(schema2, data);
     return result2;
   }
-  const v3Schema = schema;
+  const v3Schema = schema2;
   const result = await v3Schema.safeParseAsync(data);
   return result;
 }
-function getObjectShape(schema) {
-  if (!schema)
+function getObjectShape(schema2) {
+  if (!schema2)
     return void 0;
   let rawShape2;
-  if (isZ4Schema(schema)) {
-    const v4Schema = schema;
+  if (isZ4Schema(schema2)) {
+    const v4Schema = schema2;
     rawShape2 = v4Schema._zod?.def?.shape;
   } else {
-    const v3Schema = schema;
+    const v3Schema = schema2;
     rawShape2 = v3Schema.shape;
   }
   if (!rawShape2)
@@ -28135,38 +28135,38 @@ function getObjectShape(schema) {
   }
   return rawShape2;
 }
-function normalizeObjectSchema(schema) {
-  if (!schema)
+function normalizeObjectSchema(schema2) {
+  if (!schema2)
     return void 0;
-  if (typeof schema === "object") {
-    const asV3 = schema;
-    const asV4 = schema;
+  if (typeof schema2 === "object") {
+    const asV3 = schema2;
+    const asV4 = schema2;
     if (!asV3._def && !asV4._zod) {
-      const values = Object.values(schema);
+      const values = Object.values(schema2);
       if (values.length > 0 && values.every((v) => typeof v === "object" && v !== null && (v._def !== void 0 || v._zod !== void 0 || typeof v.parse === "function"))) {
-        return objectFromShape(schema);
+        return objectFromShape(schema2);
       }
     }
   }
-  if (isZ4Schema(schema)) {
-    const v4Schema = schema;
+  if (isZ4Schema(schema2)) {
+    const v4Schema = schema2;
     const def = v4Schema._zod?.def;
     if (def && (def.type === "object" || def.shape !== void 0)) {
-      return schema;
+      return schema2;
     }
   } else {
-    const v3Schema = schema;
+    const v3Schema = schema2;
     if (v3Schema.shape !== void 0) {
-      return schema;
+      return schema2;
     }
   }
   return void 0;
 }
-function getDotPath(path5) {
-  if (path5.length === 0) {
+function getDotPath(path10) {
+  if (path10.length === 0) {
     return "object root";
   }
-  return path5.reduce((acc, seg, index) => {
+  return path10.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -28197,23 +28197,23 @@ function getParseErrorMessage(error62) {
   }
   return String(error62);
 }
-function getSchemaDescription(schema) {
-  return schema.description;
+function getSchemaDescription(schema2) {
+  return schema2.description;
 }
-function isSchemaOptional(schema) {
-  if (isZ4Schema(schema)) {
-    const v4Schema = schema;
+function isSchemaOptional(schema2) {
+  if (isZ4Schema(schema2)) {
+    const v4Schema = schema2;
     return v4Schema._zod?.def?.type === "optional";
   }
-  const v3Schema = schema;
-  if (typeof schema.isOptional === "function") {
-    return schema.isOptional();
+  const v3Schema = schema2;
+  if (typeof schema2.isOptional === "function") {
+    return schema2.isOptional();
   }
   return v3Schema._def?.typeName === "ZodOptional";
 }
-function getLiteralValue(schema) {
-  if (isZ4Schema(schema)) {
-    const v4Schema = schema;
+function getLiteralValue(schema2) {
+  if (isZ4Schema(schema2)) {
+    const v4Schema = schema2;
     const def2 = v4Schema._zod?.def;
     if (def2) {
       if (def2.value !== void 0)
@@ -28223,7 +28223,7 @@ function getLiteralValue(schema) {
       }
     }
   }
-  const v3Schema = schema;
+  const v3Schema = schema2;
   const def = v3Schema._def;
   if (def) {
     if (def.value !== void 0)
@@ -28232,7 +28232,7 @@ function getLiteralValue(schema) {
       return def.values[0];
     }
   }
-  const directValue = schema.value;
+  const directValue = schema2.value;
   if (directValue !== void 0)
     return directValue;
   return void 0;
@@ -29585,8 +29585,8 @@ var ZodArray2 = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
 function array(element, params) {
   return _array(ZodArray2, element, params);
 }
-function keyof(schema) {
-  const shape = schema._zod.def.shape;
+function keyof(schema2) {
+  const shape = schema2._zod.def.shape;
   return _enum2(Object.keys(shape));
 }
 var ZodObject2 = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
@@ -30234,11 +30234,11 @@ function json(params) {
   });
   return jsonSchema;
 }
-function preprocess(fn, schema) {
+function preprocess(fn, schema2) {
   return new ZodPreprocess({
     type: "pipe",
     in: transform(fn),
-    out: schema
+    out: schema2
   });
 }
 
@@ -30370,8 +30370,8 @@ var RECOGNIZED_KEYS = /* @__PURE__ */ new Set([
   "nullable",
   "readOnly"
 ]);
-function detectVersion(schema, defaultTarget) {
-  const $schema = schema.$schema;
+function detectVersion(schema2, defaultTarget) {
+  const $schema = schema2.$schema;
   if ($schema === "https://json-schema.org/draft/2020-12/schema") {
     return "draft-2020-12";
   }
@@ -30393,13 +30393,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path5 = ref.slice(1).split("/").filter(Boolean);
-  if (path5.length === 0) {
+  const path10 = ref.slice(1).split("/").filter(Boolean);
+  if (path10.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path5[0] === defsKey) {
-    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
+  if (path10[0] === defsKey) {
+    const key = path10[1] === void 0 ? void 0 : decodeJSONPointerSegment(path10[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -30599,27 +30599,27 @@ function getTupleRest(restSchema, ctx) {
   return convertSchema(restSchema, ctx);
 }
 var fullTime = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
-function convertBaseSchema(schema, ctx) {
-  if (schema.not !== void 0) {
-    if (typeof schema.not === "object" && Object.keys(schema.not).length === 0) {
+function convertBaseSchema(schema2, ctx) {
+  if (schema2.not !== void 0) {
+    if (typeof schema2.not === "object" && Object.keys(schema2.not).length === 0) {
       return z.never();
     }
     throw new Error("not is not supported in Zod (except { not: {} } for never)");
   }
-  if (schema.unevaluatedItems !== void 0) {
+  if (schema2.unevaluatedItems !== void 0) {
     throw new Error("unevaluatedItems is not supported");
   }
-  if (schema.unevaluatedProperties !== void 0) {
+  if (schema2.unevaluatedProperties !== void 0) {
     throw new Error("unevaluatedProperties is not supported");
   }
-  if (schema.if !== void 0 || schema.then !== void 0 || schema.else !== void 0) {
+  if (schema2.if !== void 0 || schema2.then !== void 0 || schema2.else !== void 0) {
     throw new Error("Conditional schemas (if/then/else) are not supported");
   }
-  if (schema.dependentSchemas !== void 0 || schema.dependentRequired !== void 0) {
+  if (schema2.dependentSchemas !== void 0 || schema2.dependentRequired !== void 0) {
     throw new Error("dependentSchemas and dependentRequired are not supported");
   }
-  if (schema.$ref) {
-    const refPath = schema.$ref;
+  if (schema2.$ref) {
+    const refPath = schema2.$ref;
     if (ctx.refs.has(refPath)) {
       return ctx.refs.get(refPath);
     }
@@ -30638,9 +30638,9 @@ function convertBaseSchema(schema, ctx) {
     ctx.processing.delete(refPath);
     return zodSchema2;
   }
-  if (schema.enum !== void 0) {
-    const enumValues = schema.enum;
-    if (ctx.version === "openapi-3.0" && schema.nullable === true && enumValues.length === 1 && enumValues[0] === null) {
+  if (schema2.enum !== void 0) {
+    const enumValues = schema2.enum;
+    if (ctx.version === "openapi-3.0" && schema2.nullable === true && enumValues.length === 1 && enumValues[0] === null) {
       return z.null();
     }
     if (enumValues.length === 0) {
@@ -30658,13 +30658,13 @@ function convertBaseSchema(schema, ctx) {
     }
     return z.union([literalSchemas[0], literalSchemas[1], ...literalSchemas.slice(2)]);
   }
-  if (schema.const !== void 0) {
-    return z.literal(schema.const);
+  if (schema2.const !== void 0) {
+    return z.literal(schema2.const);
   }
-  const type = schema.type;
+  const type = schema2.type;
   if (Array.isArray(type)) {
     const typeSchemas = type.map((t) => {
-      const typeSchema = { ...schema, type: t };
+      const typeSchema = { ...schema2, type: t };
       return convertBaseSchema(typeSchema, ctx);
     });
     if (typeSchemas.length === 0) {
@@ -30682,8 +30682,8 @@ function convertBaseSchema(schema, ctx) {
   switch (type) {
     case "string": {
       let stringSchema = z.string();
-      if (schema.format) {
-        const format = schema.format;
+      if (schema2.format) {
+        const format = schema2.format;
         if (format === "email") {
           stringSchema = stringSchema.check(z.email());
         } else if (format === "uri" || format === "uri-reference") {
@@ -30738,14 +30738,14 @@ function convertBaseSchema(schema, ctx) {
           stringSchema = stringSchema.check(z.ksuid());
         }
       }
-      if (typeof schema.minLength === "number") {
-        stringSchema = stringSchema.min(schema.minLength);
+      if (typeof schema2.minLength === "number") {
+        stringSchema = stringSchema.min(schema2.minLength);
       }
-      if (typeof schema.maxLength === "number") {
-        stringSchema = stringSchema.max(schema.maxLength);
+      if (typeof schema2.maxLength === "number") {
+        stringSchema = stringSchema.max(schema2.maxLength);
       }
-      if (schema.pattern) {
-        stringSchema = stringSchema.regex(new RegExp(schema.pattern));
+      if (schema2.pattern) {
+        stringSchema = stringSchema.regex(new RegExp(schema2.pattern));
       }
       zodSchema = stringSchema;
       break;
@@ -30753,24 +30753,24 @@ function convertBaseSchema(schema, ctx) {
     case "number":
     case "integer": {
       let numberSchema = type === "integer" ? z.number().int() : z.number();
-      if (typeof schema.minimum === "number" && schema.exclusiveMinimum !== true) {
-        numberSchema = numberSchema.min(schema.minimum);
+      if (typeof schema2.minimum === "number" && schema2.exclusiveMinimum !== true) {
+        numberSchema = numberSchema.min(schema2.minimum);
       }
-      if (typeof schema.maximum === "number" && schema.exclusiveMaximum !== true) {
-        numberSchema = numberSchema.max(schema.maximum);
+      if (typeof schema2.maximum === "number" && schema2.exclusiveMaximum !== true) {
+        numberSchema = numberSchema.max(schema2.maximum);
       }
-      if (typeof schema.exclusiveMinimum === "number") {
-        numberSchema = numberSchema.gt(schema.exclusiveMinimum);
-      } else if (schema.exclusiveMinimum === true && typeof schema.minimum === "number") {
-        numberSchema = numberSchema.gt(schema.minimum);
+      if (typeof schema2.exclusiveMinimum === "number") {
+        numberSchema = numberSchema.gt(schema2.exclusiveMinimum);
+      } else if (schema2.exclusiveMinimum === true && typeof schema2.minimum === "number") {
+        numberSchema = numberSchema.gt(schema2.minimum);
       }
-      if (typeof schema.exclusiveMaximum === "number") {
-        numberSchema = numberSchema.lt(schema.exclusiveMaximum);
-      } else if (schema.exclusiveMaximum === true && typeof schema.maximum === "number") {
-        numberSchema = numberSchema.lt(schema.maximum);
+      if (typeof schema2.exclusiveMaximum === "number") {
+        numberSchema = numberSchema.lt(schema2.exclusiveMaximum);
+      } else if (schema2.exclusiveMaximum === true && typeof schema2.maximum === "number") {
+        numberSchema = numberSchema.lt(schema2.maximum);
       }
-      if (typeof schema.multipleOf === "number") {
-        numberSchema = numberSchema.multipleOf(schema.multipleOf);
+      if (typeof schema2.multipleOf === "number") {
+        numberSchema = numberSchema.multipleOf(schema2.multipleOf);
       }
       zodSchema = numberSchema;
       break;
@@ -30785,15 +30785,15 @@ function convertBaseSchema(schema, ctx) {
     }
     case "object": {
       const shape = {};
-      const properties = schema.properties || {};
-      const requiredSet = new Set(schema.required || []);
-      const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
+      const properties = schema2.properties || {};
+      const requiredSet = new Set(schema2.required || []);
+      const additionalSchema = typeof schema2.additionalProperties === "object" ? convertSchema(schema2.additionalProperties, ctx) : void 0;
       for (const [key, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
         assignProp(shape, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
       }
-      if (schema.patternProperties) {
-        const patternProps = schema.patternProperties;
+      if (schema2.patternProperties) {
+        const patternProps = schema2.patternProperties;
         const patternKeys = Object.keys(patternProps);
         const looseRecords = [];
         for (const pattern of patternKeys) {
@@ -30817,7 +30817,7 @@ function convertBaseSchema(schema, ctx) {
           }
           zodSchema = result;
         }
-        if (schema.additionalProperties === false) {
+        if (schema2.additionalProperties === false) {
           const propertyKeys = Object.keys(shape);
           const patterns = patternKeys.map((p) => new RegExp(p));
           const basePatternSchema = zodSchema;
@@ -30844,7 +30844,7 @@ function convertBaseSchema(schema, ctx) {
         }
       } else {
         const objectSchema = z.object(shape);
-        if (schema.additionalProperties === false) {
+        if (schema2.additionalProperties === false) {
           zodSchema = objectSchema.strict();
         } else if (additionalSchema) {
           zodSchema = objectSchema.catchall(additionalSchema);
@@ -30852,13 +30852,13 @@ function convertBaseSchema(schema, ctx) {
           zodSchema = objectSchema.passthrough();
         }
       }
-      const hasKeyGuard = schema.propertyNames !== void 0 && schema.propertyNames !== true;
-      const minProperties = typeof schema.minProperties === "number" ? schema.minProperties : void 0;
-      const maxProperties = typeof schema.maxProperties === "number" ? schema.maxProperties : void 0;
+      const hasKeyGuard = schema2.propertyNames !== void 0 && schema2.propertyNames !== true;
+      const minProperties = typeof schema2.minProperties === "number" ? schema2.minProperties : void 0;
+      const maxProperties = typeof schema2.maxProperties === "number" ? schema2.maxProperties : void 0;
       if (hasKeyGuard || minProperties !== void 0 || maxProperties !== void 0) {
         let keySchema;
         if (hasKeyGuard) {
-          const keyJSONSchema = typeof schema.propertyNames === "object" && schema.propertyNames.type === void 0 ? { type: "string", ...schema.propertyNames } : schema.propertyNames;
+          const keyJSONSchema = typeof schema2.propertyNames === "object" && schema2.propertyNames.type === void 0 ? { type: "string", ...schema2.propertyNames } : schema2.propertyNames;
           keySchema = convertSchema(keyJSONSchema, ctx);
         }
         zodSchema = checkObjectGuards(zodSchema, { keySchema, minProperties, maxProperties });
@@ -30866,53 +30866,53 @@ function convertBaseSchema(schema, ctx) {
       break;
     }
     case "array": {
-      const prefixItems = schema.prefixItems;
-      const items = schema.items;
+      const prefixItems = schema2.prefixItems;
+      const items = schema2.items;
       if (prefixItems && Array.isArray(prefixItems)) {
-        const minItems = typeof schema.minItems === "number" ? schema.minItems : 0;
+        const minItems = typeof schema2.minItems === "number" ? schema2.minItems : 0;
         const tupleItems = prefixItems.map((item) => convertSchema(item, ctx));
         const positionalItems = applyMinItems(tupleItems, minItems);
         const rest = !Array.isArray(items) ? getTupleRest(items, ctx) : void 0;
         const tupleSchema = z.tuple(positionalItems);
         zodSchema = rest ? tupleSchema.rest(rest) : tupleSchema;
-        if (typeof schema.minItems === "number") {
-          zodSchema = zodSchema.check(z.minLength(schema.minItems));
+        if (typeof schema2.minItems === "number") {
+          zodSchema = zodSchema.check(z.minLength(schema2.minItems));
         }
-        if (typeof schema.maxItems === "number") {
-          zodSchema = zodSchema.check(z.maxLength(schema.maxItems));
+        if (typeof schema2.maxItems === "number") {
+          zodSchema = zodSchema.check(z.maxLength(schema2.maxItems));
         }
       } else if (Array.isArray(items)) {
-        const minItems = typeof schema.minItems === "number" ? schema.minItems : 0;
+        const minItems = typeof schema2.minItems === "number" ? schema2.minItems : 0;
         const tupleItems = items.map((item) => convertSchema(item, ctx));
         const positionalItems = applyMinItems(tupleItems, minItems);
-        const rest = getTupleRest(schema.additionalItems, ctx);
+        const rest = getTupleRest(schema2.additionalItems, ctx);
         const tupleSchema = z.tuple(positionalItems);
         zodSchema = rest ? tupleSchema.rest(rest) : tupleSchema;
-        if (typeof schema.minItems === "number") {
-          zodSchema = zodSchema.check(z.minLength(schema.minItems));
+        if (typeof schema2.minItems === "number") {
+          zodSchema = zodSchema.check(z.minLength(schema2.minItems));
         }
-        if (typeof schema.maxItems === "number") {
-          zodSchema = zodSchema.check(z.maxLength(schema.maxItems));
+        if (typeof schema2.maxItems === "number") {
+          zodSchema = zodSchema.check(z.maxLength(schema2.maxItems));
         }
       } else if (items !== void 0) {
         const element = convertSchema(items, ctx);
         let arraySchema = z.array(element);
-        if (typeof schema.minItems === "number") {
-          arraySchema = arraySchema.min(schema.minItems);
+        if (typeof schema2.minItems === "number") {
+          arraySchema = arraySchema.min(schema2.minItems);
         }
-        if (typeof schema.maxItems === "number") {
-          arraySchema = arraySchema.max(schema.maxItems);
+        if (typeof schema2.maxItems === "number") {
+          arraySchema = arraySchema.max(schema2.maxItems);
         }
         zodSchema = arraySchema;
       } else {
         zodSchema = z.array(z.any());
       }
-      if (schema.uniqueItems === true || schema.contains !== void 0) {
+      if (schema2.uniqueItems === true || schema2.contains !== void 0) {
         zodSchema = checkArrayGuards(zodSchema, {
-          uniqueItems: schema.uniqueItems === true,
-          containsSchema: schema.contains !== void 0 ? convertSchema(schema.contains, ctx) : void 0,
-          minContains: typeof schema.minContains === "number" ? schema.minContains : void 0,
-          maxContains: typeof schema.maxContains === "number" ? schema.maxContains : void 0
+          uniqueItems: schema2.uniqueItems === true,
+          containsSchema: schema2.contains !== void 0 ? convertSchema(schema2.contains, ctx) : void 0,
+          minContains: typeof schema2.minContains === "number" ? schema2.minContains : void 0,
+          maxContains: typeof schema2.maxContains === "number" ? schema2.maxContains : void 0
         });
       }
       break;
@@ -30922,94 +30922,94 @@ function convertBaseSchema(schema, ctx) {
   }
   return zodSchema;
 }
-function convertSchema(schema, ctx) {
-  if (typeof schema === "boolean") {
-    return schema ? z.any() : z.never();
+function convertSchema(schema2, ctx) {
+  if (typeof schema2 === "boolean") {
+    return schema2 ? z.any() : z.never();
   }
-  let baseSchema = convertBaseSchema(schema, ctx);
-  const hasExplicitType = schema.type || schema.enum !== void 0 || schema.const !== void 0;
-  if (schema.anyOf && Array.isArray(schema.anyOf)) {
-    const options = schema.anyOf.map((s) => convertSchema(s, ctx));
+  let baseSchema = convertBaseSchema(schema2, ctx);
+  const hasExplicitType = schema2.type || schema2.enum !== void 0 || schema2.const !== void 0;
+  if (schema2.anyOf && Array.isArray(schema2.anyOf)) {
+    const options = schema2.anyOf.map((s) => convertSchema(s, ctx));
     const anyOfUnion = z.union(options);
     baseSchema = hasExplicitType ? z.intersection(baseSchema, anyOfUnion) : anyOfUnion;
   }
-  if (schema.oneOf && Array.isArray(schema.oneOf)) {
-    const options = schema.oneOf.map((s) => convertSchema(s, ctx));
+  if (schema2.oneOf && Array.isArray(schema2.oneOf)) {
+    const options = schema2.oneOf.map((s) => convertSchema(s, ctx));
     const oneOfUnion = z.xor(options);
     baseSchema = hasExplicitType ? z.intersection(baseSchema, oneOfUnion) : oneOfUnion;
   }
-  if (schema.allOf && Array.isArray(schema.allOf)) {
-    if (schema.allOf.length === 0) {
+  if (schema2.allOf && Array.isArray(schema2.allOf)) {
+    if (schema2.allOf.length === 0) {
       baseSchema = hasExplicitType ? baseSchema : z.any();
     } else {
-      let result = hasExplicitType ? baseSchema : convertSchema(schema.allOf[0], ctx);
+      let result = hasExplicitType ? baseSchema : convertSchema(schema2.allOf[0], ctx);
       const startIdx = hasExplicitType ? 0 : 1;
-      for (let i = startIdx; i < schema.allOf.length; i++) {
-        result = z.intersection(result, convertSchema(schema.allOf[i], ctx));
+      for (let i = startIdx; i < schema2.allOf.length; i++) {
+        result = z.intersection(result, convertSchema(schema2.allOf[i], ctx));
       }
       baseSchema = result;
     }
   }
-  if (schema.nullable === true && ctx.version === "openapi-3.0") {
+  if (schema2.nullable === true && ctx.version === "openapi-3.0") {
     baseSchema = z.nullable(baseSchema);
   }
-  if (schema.readOnly === true) {
+  if (schema2.readOnly === true) {
     baseSchema = z.readonly(baseSchema);
   }
-  if (schema.default !== void 0) {
-    baseSchema = baseSchema.default(schema.default);
+  if (schema2.default !== void 0) {
+    baseSchema = baseSchema.default(schema2.default);
   }
   const extraMeta = {};
   const coreMetadataKeys = ["$id", "id", "$comment", "$anchor", "$vocabulary", "$dynamicRef", "$dynamicAnchor"];
   for (const key of coreMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+    if (key in schema2) {
+      extraMeta[key] = schema2[key];
     }
   }
   const contentMetadataKeys = ["contentEncoding", "contentMediaType", "contentSchema"];
   for (const key of contentMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+    if (key in schema2) {
+      extraMeta[key] = schema2[key];
     }
   }
-  if (schema.type === "object" && schema.$ref === void 0) {
-    if (schema.propertyNames !== void 0 && !containsRef(schema.propertyNames)) {
-      extraMeta.propertyNames = schema.propertyNames;
+  if (schema2.type === "object" && schema2.$ref === void 0) {
+    if (schema2.propertyNames !== void 0 && !containsRef(schema2.propertyNames)) {
+      extraMeta.propertyNames = schema2.propertyNames;
     }
     for (const key of ["minProperties", "maxProperties"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+      if (schema2[key] !== void 0)
+        extraMeta[key] = schema2[key];
     }
   }
-  if (schema.type === "array" && schema.$ref === void 0) {
-    if (schema.contains !== void 0 && !containsRef(schema.contains)) {
-      extraMeta.contains = schema.contains;
+  if (schema2.type === "array" && schema2.$ref === void 0) {
+    if (schema2.contains !== void 0 && !containsRef(schema2.contains)) {
+      extraMeta.contains = schema2.contains;
     }
     for (const key of ["uniqueItems", "minContains", "maxContains"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+      if (schema2[key] !== void 0)
+        extraMeta[key] = schema2[key];
     }
   }
-  for (const key of Object.keys(schema)) {
+  for (const key of Object.keys(schema2)) {
     if (!RECOGNIZED_KEYS.has(key)) {
-      assignProp(extraMeta, key, schema[key]);
+      assignProp(extraMeta, key, schema2[key]);
     }
   }
   if (Object.keys(extraMeta).length > 0) {
     ctx.registry.add(baseSchema, extraMeta);
   }
-  if (schema.description) {
-    baseSchema = baseSchema.describe(schema.description);
+  if (schema2.description) {
+    baseSchema = baseSchema.describe(schema2.description);
   }
   return baseSchema;
 }
-function fromJSONSchema(schema, params) {
-  if (typeof schema === "boolean") {
-    return schema ? z.any() : z.never();
+function fromJSONSchema(schema2, params) {
+  if (typeof schema2 === "boolean") {
+    return schema2 ? z.any() : z.never();
   }
   let normalized;
   try {
-    normalized = JSON.parse(JSON.stringify(schema));
+    normalized = JSON.parse(JSON.stringify(schema2));
   } catch {
     throw new Error("fromJSONSchema input is not valid JSON (possibly cyclic); use $defs/$ref for recursive schemas");
   }
@@ -31027,8 +31027,8 @@ function fromJSONSchema(schema, params) {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/deep-partial.js
-function deepPartial(schema) {
-  return visit(schema, {
+function deepPartial(schema2) {
+  return visit(schema2, {
     object: (s) => s.partial(),
     // Every partialed option now admits `undefined`, which the constructor rejects as a duplicate.
     union: (s) => {
@@ -31051,8 +31051,8 @@ function outSide(def) {
 function inSide(def) {
   return def.in._zod.traits.has("$ZodTransform") ? outSide(def) : def.in;
 }
-function input(schema) {
-  return visit(schema, {
+function input(schema2) {
+  return visit(schema2, {
     pipe: (s) => inSide(s._zod.def),
     // A default value belongs to the output side, so a rewritten inner type leaves it stranded. `.default()` widens the declared input type with `undefined`, and `optional` is what carries that across.
     default: (s, rewritten) => rewritten ? optional(s._zod.def.innerType) : s,
@@ -31060,8 +31060,8 @@ function input(schema) {
     catch: (s, rewritten) => rewritten ? s._zod.def.innerType : s
   });
 }
-function output(schema) {
-  return visit(schema, {
+function output(schema2) {
+  return visit(schema2, {
     pipe: (s) => outSide(s._zod.def),
     // A prefault value is fed through the schema, which makes it input-side, so a rewritten inner type leaves it stranded.
     prefault: (s, rewritten) => rewritten ? s._zod.def.innerType : s
@@ -32912,16 +32912,16 @@ function parseIntersectionDef(def, refs) {
   ].filter((x) => !!x);
   let unevaluatedProperties = refs.target === "jsonSchema2019-09" ? { unevaluatedProperties: false } : void 0;
   const mergedAllOf = [];
-  allOf.forEach((schema) => {
-    if (isJsonSchema7AllOfType(schema)) {
-      mergedAllOf.push(...schema.allOf);
-      if (schema.unevaluatedProperties === void 0) {
+  allOf.forEach((schema2) => {
+    if (isJsonSchema7AllOfType(schema2)) {
+      mergedAllOf.push(...schema2.allOf);
+      if (schema2.unevaluatedProperties === void 0) {
         unevaluatedProperties = void 0;
       }
     } else {
-      let nestedSchema = schema;
-      if ("additionalProperties" in schema && schema.additionalProperties === false) {
-        const { additionalProperties, ...rest } = schema;
+      let nestedSchema = schema2;
+      if ("additionalProperties" in schema2 && schema2.additionalProperties === false) {
+        const { additionalProperties, ...rest } = schema2;
         nestedSchema = rest;
       } else {
         unevaluatedProperties = void 0;
@@ -33148,60 +33148,60 @@ function escapeNonAlphaNumeric(source) {
   }
   return result;
 }
-function addFormat(schema, value, message, refs) {
-  if (schema.format || schema.anyOf?.some((x) => x.format)) {
-    if (!schema.anyOf) {
-      schema.anyOf = [];
+function addFormat(schema2, value, message, refs) {
+  if (schema2.format || schema2.anyOf?.some((x) => x.format)) {
+    if (!schema2.anyOf) {
+      schema2.anyOf = [];
     }
-    if (schema.format) {
-      schema.anyOf.push({
-        format: schema.format,
-        ...schema.errorMessage && refs.errorMessages && {
-          errorMessage: { format: schema.errorMessage.format }
+    if (schema2.format) {
+      schema2.anyOf.push({
+        format: schema2.format,
+        ...schema2.errorMessage && refs.errorMessages && {
+          errorMessage: { format: schema2.errorMessage.format }
         }
       });
-      delete schema.format;
-      if (schema.errorMessage) {
-        delete schema.errorMessage.format;
-        if (Object.keys(schema.errorMessage).length === 0) {
-          delete schema.errorMessage;
+      delete schema2.format;
+      if (schema2.errorMessage) {
+        delete schema2.errorMessage.format;
+        if (Object.keys(schema2.errorMessage).length === 0) {
+          delete schema2.errorMessage;
         }
       }
     }
-    schema.anyOf.push({
+    schema2.anyOf.push({
       format: value,
       ...message && refs.errorMessages && { errorMessage: { format: message } }
     });
   } else {
-    setResponseValueAndErrors(schema, "format", value, message, refs);
+    setResponseValueAndErrors(schema2, "format", value, message, refs);
   }
 }
-function addPattern2(schema, regex, message, refs) {
-  if (schema.pattern || schema.allOf?.some((x) => x.pattern)) {
-    if (!schema.allOf) {
-      schema.allOf = [];
+function addPattern2(schema2, regex, message, refs) {
+  if (schema2.pattern || schema2.allOf?.some((x) => x.pattern)) {
+    if (!schema2.allOf) {
+      schema2.allOf = [];
     }
-    if (schema.pattern) {
-      schema.allOf.push({
-        pattern: schema.pattern,
-        ...schema.errorMessage && refs.errorMessages && {
-          errorMessage: { pattern: schema.errorMessage.pattern }
+    if (schema2.pattern) {
+      schema2.allOf.push({
+        pattern: schema2.pattern,
+        ...schema2.errorMessage && refs.errorMessages && {
+          errorMessage: { pattern: schema2.errorMessage.pattern }
         }
       });
-      delete schema.pattern;
-      if (schema.errorMessage) {
-        delete schema.errorMessage.pattern;
-        if (Object.keys(schema.errorMessage).length === 0) {
-          delete schema.errorMessage;
+      delete schema2.pattern;
+      if (schema2.errorMessage) {
+        delete schema2.errorMessage.pattern;
+        if (Object.keys(schema2.errorMessage).length === 0) {
+          delete schema2.errorMessage;
         }
       }
     }
-    schema.allOf.push({
+    schema2.allOf.push({
       pattern: stringifyRegExpWithFlags(regex, refs),
       ...message && refs.errorMessages && { errorMessage: { pattern: message } }
     });
   } else {
-    setResponseValueAndErrors(schema, "pattern", stringifyRegExpWithFlags(regex, refs), message, refs);
+    setResponseValueAndErrors(schema2, "pattern", stringifyRegExpWithFlags(regex, refs), message, refs);
   }
 }
 function stringifyRegExpWithFlags(regex, refs) {
@@ -33299,7 +33299,7 @@ function parseRecordDef(def, refs) {
       additionalProperties: refs.rejectedAdditionalProperties
     };
   }
-  const schema = {
+  const schema2 = {
     type: "object",
     additionalProperties: parseDef(def.valueType._def, {
       ...refs,
@@ -33307,17 +33307,17 @@ function parseRecordDef(def, refs) {
     }) ?? refs.allowedAdditionalProperties
   };
   if (refs.target === "openApi3") {
-    return schema;
+    return schema2;
   }
   if (def.keyType?._def.typeName === ZodFirstPartyTypeKind.ZodString && def.keyType._def.checks?.length) {
     const { type, ...keyType } = parseStringDef(def.keyType._def, refs);
     return {
-      ...schema,
+      ...schema2,
       propertyNames: keyType
     };
   } else if (def.keyType?._def.typeName === ZodFirstPartyTypeKind.ZodEnum) {
     return {
-      ...schema,
+      ...schema2,
       propertyNames: {
         enum: def.keyType._def.values
       }
@@ -33325,11 +33325,11 @@ function parseRecordDef(def, refs) {
   } else if (def.keyType?._def.typeName === ZodFirstPartyTypeKind.ZodBranded && def.keyType._def.type._def.typeName === ZodFirstPartyTypeKind.ZodString && def.keyType._def.type._def.checks?.length) {
     const { type, ...keyType } = parseBrandedDef(def.keyType._def, refs);
     return {
-      ...schema,
+      ...schema2,
       propertyNames: keyType
     };
   }
-  return schema;
+  return schema2;
 }
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
@@ -33602,9 +33602,9 @@ function decideAdditionalProperties(def, refs) {
       return refs.removeAdditionalStrategy === "strict" ? refs.allowedAdditionalProperties : refs.rejectedAdditionalProperties;
   }
 }
-function safeIsOptional(schema) {
+function safeIsOptional(schema2) {
   try {
-    return schema.isOptional();
+    return schema2.isOptional();
   } catch {
     return true;
   }
@@ -33660,18 +33660,18 @@ function parseSetDef(def, refs) {
     ...refs,
     currentPath: [...refs.currentPath, "items"]
   });
-  const schema = {
+  const schema2 = {
     type: "array",
     uniqueItems: true,
     items
   };
   if (def.minSize) {
-    setResponseValueAndErrors(schema, "minItems", def.minSize.value, def.minSize.message, refs);
+    setResponseValueAndErrors(schema2, "minItems", def.minSize.value, def.minSize.message, refs);
   }
   if (def.maxSize) {
-    setResponseValueAndErrors(schema, "maxItems", def.maxSize.value, def.maxSize.message, refs);
+    setResponseValueAndErrors(schema2, "maxItems", def.maxSize.value, def.maxSize.message, refs);
   }
-  return schema;
+  return schema2;
 }
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
@@ -33852,17 +33852,17 @@ var addMeta = (def, refs, jsonSchema) => {
 };
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
-var zodToJsonSchema = (schema, options) => {
+var zodToJsonSchema = (schema2, options) => {
   const refs = getRefs(options);
-  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
+  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema3]) => ({
     ...acc,
-    [name2]: parseDef(schema2._def, {
+    [name2]: parseDef(schema3._def, {
       ...refs,
       currentPath: [...refs.basePath, refs.definitionPath, name2]
     }, true) ?? parseAnyDef(refs)
   }), {}) : void 0;
   const name = typeof options === "string" ? options : options?.nameStrategy === "title" ? void 0 : options?.name;
-  const main = parseDef(schema._def, name === void 0 ? refs : {
+  const main = parseDef(schema2._def, name === void 0 ? refs : {
     ...refs,
     currentPath: [...refs.basePath, refs.definitionPath, name]
   }, false) ?? parseAnyDef(refs);
@@ -33923,20 +33923,20 @@ function mapMiniTarget(t) {
     return "draft-2020-12";
   return "draft-7";
 }
-function toJsonSchemaCompat(schema, opts) {
-  if (isZ4Schema(schema)) {
-    return toJSONSchema(schema, {
+function toJsonSchemaCompat(schema2, opts) {
+  if (isZ4Schema(schema2)) {
+    return toJSONSchema(schema2, {
       target: mapMiniTarget(opts?.target),
       io: opts?.pipeStrategy ?? "input"
     });
   }
-  return zodToJsonSchema(schema, {
+  return zodToJsonSchema(schema2, {
     strictUnions: opts?.strictUnions ?? true,
     pipeStrategy: opts?.pipeStrategy ?? "input"
   });
 }
-function getMethodLiteral(schema) {
-  const shape = getObjectShape(schema);
+function getMethodLiteral(schema2) {
+  const shape = getObjectShape(schema2);
   const methodSchema = shape?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
@@ -33947,8 +33947,8 @@ function getMethodLiteral(schema) {
   }
   return value;
 }
-function parseWithCompat(schema, data) {
-  const result = safeParse2(schema, data);
+function parseWithCompat(schema2, data) {
+  const result = safeParse2(schema2, data);
   if (!result.success) {
     throw result.error;
   }
@@ -34826,11 +34826,11 @@ var Protocol = class {
    * @returns Promise that resolves when an update occurs or rejects if aborted
    */
   async _waitForTaskUpdate(taskId, signal, sessionId) {
-    let interval = this._options?.defaultTaskPollInterval ?? 1e3;
+    let interval2 = this._options?.defaultTaskPollInterval ?? 1e3;
     try {
       const task = await this._taskStore?.getTask(taskId, sessionId);
       if (task?.pollInterval) {
-        interval = task.pollInterval;
+        interval2 = task.pollInterval;
       }
     } catch {
     }
@@ -34839,7 +34839,7 @@ var Protocol = class {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve, interval);
+      const timeoutId = setTimeout(resolve, interval2);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -34979,8 +34979,8 @@ var AjvJsonSchemaValidator = class {
    * @param schema - Standard JSON Schema object
    * @returns A validator function that validates input data
    */
-  getValidator(schema) {
-    const ajvValidator = "$id" in schema && typeof schema.$id === "string" ? this._ajv.getSchema(schema.$id) ?? this._ajv.compile(schema) : this._ajv.compile(schema);
+  getValidator(schema2) {
+    const ajvValidator = "$id" in schema2 && typeof schema2.$id === "string" ? this._ajv.getSchema(schema2.$id) ?? this._ajv.compile(schema2) : this._ajv.compile(schema2);
     return (input2) => {
       const valid = ajvValidator(input2);
       if (valid) {
@@ -35621,11 +35621,11 @@ var Server = class extends Protocol {
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
-function isCompletable(schema) {
-  return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
+function isCompletable(schema2) {
+  return !!schema2 && typeof schema2 === "object" && COMPLETABLE_SYMBOL in schema2;
 }
-function getCompleter(schema) {
-  const meta3 = schema[COMPLETABLE_SYMBOL];
+function getCompleter(schema2) {
+  const meta3 = schema2[COMPLETABLE_SYMBOL];
   return meta3?.complete;
 }
 var McpZodTypeKind;
@@ -36493,20 +36493,20 @@ function isZodRawShapeCompat(obj) {
   }
   return Object.values(obj).some(isZodTypeLike);
 }
-function getZodSchemaObject(schema) {
-  if (!schema) {
+function getZodSchemaObject(schema2) {
+  if (!schema2) {
     return void 0;
   }
-  if (isZodRawShapeCompat(schema)) {
-    return objectFromShape(schema);
+  if (isZodRawShapeCompat(schema2)) {
+    return objectFromShape(schema2);
   }
-  if (!isZodSchemaInstance(schema)) {
+  if (!isZodSchemaInstance(schema2)) {
     throw new Error("inputSchema must be a Zod schema or raw shape, received an unrecognized object");
   }
-  return schema;
+  return schema2;
 }
-function promptArgumentsFromSchema(schema) {
-  const shape = getObjectShape(schema);
+function promptArgumentsFromSchema(schema2) {
+  const shape = getObjectShape(schema2);
   if (!shape)
     return [];
   return Object.entries(shape).map(([name, field]) => {
@@ -36519,8 +36519,8 @@ function promptArgumentsFromSchema(schema) {
     };
   });
 }
-function getMethodValue(schema) {
-  const shape = getObjectShape(schema);
+function getMethodValue(schema2) {
+  const shape = getObjectShape(schema2);
   const methodSchema = shape?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
@@ -36656,7 +36656,7 @@ var StdioServerTransport = class {
 
 // src/project.ts
 import fs2 from "node:fs";
-import path from "node:path";
+import path2 from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 
@@ -36808,6 +36808,8 @@ function assert2(ok, code, message, status = 409) {
 
 // src/files.ts
 import fs from "node:fs";
+import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 function syncDirectory(dir) {
   if (process.platform === "win32") return;
   const fd = fs.openSync(dir, "r");
@@ -36815,6 +36817,27 @@ function syncDirectory(dir) {
     fs.fsyncSync(fd);
   } finally {
     fs.closeSync(fd);
+  }
+}
+async function replaceFile(source, target, onRetry, timeoutMs = 3e3, beforeReplace = () => {
+}) {
+  const deadline = Date.now() + timeoutMs;
+  let attempt = 0;
+  for (; ; ) {
+    attempt++;
+    try {
+      beforeReplace();
+      await fs.promises.rename(source, target);
+      syncDirectory(path.dirname(target));
+      return attempt;
+    } catch (e) {
+      const code = e.code ?? "UNKNOWN";
+      if (!["EPERM", "EACCES", "EBUSY"].includes(code) || Date.now() >= deadline) throw e;
+      onRetry(code, attempt);
+      await delay(
+        Math.min(deadline - Date.now(), 40 * 2 ** Math.min(attempt, 3) + Math.random() * 40)
+      );
+    }
   }
 }
 
@@ -36828,7 +36851,7 @@ var configSchema = external_exports.object({
   maxTeamsPerDelivery: external_exports.number().int().min(1).max(32)
 }).strict();
 function atomicWrite(file2, data, mode = 384) {
-  fs2.mkdirSync(path.dirname(file2), { recursive: true });
+  fs2.mkdirSync(path2.dirname(file2), { recursive: true });
   const temp = file2 + "." + crypto.randomUUID() + ".tmp";
   try {
     const fd = fs2.openSync(temp, "wx", mode);
@@ -36839,7 +36862,7 @@ function atomicWrite(file2, data, mode = 384) {
       fs2.closeSync(fd);
     }
     fs2.renameSync(temp, file2);
-    syncDirectory(path.dirname(file2));
+    syncDirectory(path2.dirname(file2));
   } catch (e) {
     try {
       fs2.rmSync(temp, { force: true });
@@ -36851,7 +36874,7 @@ function atomicWrite(file2, data, mode = 384) {
 function findProject(cwd = process.cwd()) {
   const gitDir = gitDirectory(cwd);
   if (gitDir) {
-    const file2 = path.join(gitDir, "nexo-coordinator.json");
+    const file2 = path2.join(gitDir, "nexo-coordinator.json");
     if (fs2.existsSync(file2)) {
       assert2(
         !fs2.lstatSync(file2).isSymbolicLink() && fs2.statSync(file2).size <= 8192,
@@ -36880,8 +36903,8 @@ function findProject(cwd = process.cwd()) {
   }
   let current = fs2.realpathSync.native(cwd);
   for (; ; ) {
-    if (fs2.existsSync(path.join(current, ".nexo", "project.json"))) return current;
-    const up = path.dirname(current);
+    if (fs2.existsSync(path2.join(current, ".nexo", "project.json"))) return current;
+    const up = path2.dirname(current);
     if (up === current) break;
     current = up;
   }
@@ -36890,7 +36913,7 @@ function findProject(cwd = process.cwd()) {
 function gitDirectory(cwd) {
   let current = fs2.realpathSync.native(cwd);
   for (; ; ) {
-    const entry = path.join(current, ".git");
+    const entry = path2.join(current, ".git");
     if (fs2.existsSync(entry)) {
       const stat = fs2.lstatSync(entry);
       assert2(
@@ -36906,22 +36929,22 @@ function gitDirectory(cwd) {
       );
       const match = /^gitdir:\s*([^\r\n]+)\s*$/.exec(fs2.readFileSync(entry, "utf8"));
       assert2(match, "UNSAFE_GIT_DIRECTORY", "Invalid Git worktree pointer");
-      return fs2.realpathSync.native(path.resolve(current, match[1].trim()));
+      return fs2.realpathSync.native(path2.resolve(current, match[1].trim()));
     }
-    const parent = path.dirname(current);
+    const parent = path2.dirname(current);
     if (parent === current) return;
     current = parent;
   }
 }
 function loadConfig(root2) {
-  const dir = path.join(root2, ".nexo");
+  const dir = path2.join(root2, ".nexo");
   assert2(
     !fs2.lstatSync(dir).isSymbolicLink(),
     "UNSAFE_PATH",
     ".nexo must not be a symbolic link",
     400
   );
-  return configSchema.parse(JSON.parse(fs2.readFileSync(path.join(dir, "project.json"), "utf8")));
+  return configSchema.parse(JSON.parse(fs2.readFileSync(path2.join(dir, "project.json"), "utf8")));
 }
 function initialize(cwd = process.cwd(), name, options = {}) {
   let root2 = fs2.realpathSync.native(cwd);
@@ -36935,8 +36958,8 @@ function initialize(cwd = process.cwd(), name, options = {}) {
     } catch {
     }
   root2 = fs2.realpathSync.native(root2);
-  const dir = path.join(root2, ".nexo");
-  if (fs2.existsSync(path.join(dir, "project.json")))
+  const dir = path2.join(root2, ".nexo");
+  if (fs2.existsSync(path2.join(dir, "project.json")))
     return { root: root2, config: loadConfig(root2), created: false };
   fs2.mkdirSync(dir, { recursive: true });
   assert2(
@@ -36949,31 +36972,31 @@ function initialize(cwd = process.cwd(), name, options = {}) {
     schemaVersion: 1,
     ...options.legacyHistory ? {} : { history: "sqlite-v1" },
     id: crypto.randomUUID(),
-    name: name ?? path.basename(root2),
+    name: name ?? path2.basename(root2),
     maxAgents: 8,
     maxTeamsPerDelivery: 3
   };
-  const fd = fs2.openSync(path.join(dir, "project.json"), "wx");
+  const fd = fs2.openSync(path2.join(dir, "project.json"), "wx");
   try {
     fs2.writeFileSync(fd, JSON.stringify(config2, null, 2) + "\n");
     fs2.fsyncSync(fd);
   } finally {
     fs2.closeSync(fd);
   }
-  if (!fs2.existsSync(path.join(dir, ".gitignore")))
-    atomicWrite(path.join(dir, ".gitignore"), "local/\n*.tmp\n");
+  if (!fs2.existsSync(path2.join(dir, ".gitignore")))
+    atomicWrite(path2.join(dir, ".gitignore"), "local/\n*.tmp\n");
   atomicWrite(
-    path.join(dir, ".gitattributes"),
+    path2.join(dir, ".gitattributes"),
     "project.sqlite binary\nevents/*.json text eol=lf\n"
   );
-  if (!config2.history) fs2.mkdirSync(path.join(dir, "events"), { recursive: true });
-  const command = path.join(root2, ".claude", "commands", "board.md");
+  if (!config2.history) fs2.mkdirSync(path2.join(dir, "events"), { recursive: true });
+  const command = path2.join(root2, ".claude", "commands", "board.md");
   if (!fs2.existsSync(command))
     atomicWrite(
       command,
       "---\ndescription: Open the live Nexo board for this project\n---\nInvoke the `nexo:board` skill for the current project. Respond in the user's language unless explicitly asked otherwise. Preserve the language of existing project content; use the project's established language or the user's explicit preference for new records. Never translate stable IDs, schema keys, paths or code merely to match these English instructions.\n"
     );
-  const rule = path.join(root2, ".claude", "rules", "nexo.md");
+  const rule = path2.join(root2, ".claude", "rules", "nexo.md");
   if (!fs2.existsSync(rule))
     atomicWrite(
       rule,
@@ -36982,7 +37005,7 @@ function initialize(cwd = process.cwd(), name, options = {}) {
   return { root: root2, config: config2, created: true };
 }
 function localDir(root2) {
-  const dir = path.join(root2, ".nexo", "local");
+  const dir = path2.join(root2, ".nexo", "local");
   fs2.mkdirSync(dir, { recursive: true, mode: 448 });
   assert2(
     !fs2.lstatSync(dir).isSymbolicLink(),
@@ -36992,22 +37015,33 @@ function localDir(root2) {
   );
   return dir;
 }
+function safeEventsDir(root2) {
+  const dir = path2.join(root2, ".nexo", "events");
+  fs2.mkdirSync(dir, { recursive: true });
+  assert2(
+    !fs2.lstatSync(dir).isSymbolicLink(),
+    "UNSAFE_PATH",
+    "events must not be a symbolic link",
+    400
+  );
+  return dir;
+}
 
 // src/client.ts
 import fs5 from "node:fs";
-import path4 from "node:path";
+import path5 from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // src/version.ts
-var VERSION = "1.1.0-rc.3";
+var VERSION = "1.1.0-rc.4";
 function compareVersions(a, b) {
-  const parse3 = (s) => {
+  const parse4 = (s) => {
     const match = /^(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?(?:\+[\w.-]+)?$/.exec(s);
     if (!match) throw new Error("Unsupported Nexo runtime version: " + s);
     return { core: match.slice(1, 4).map(Number), pre: match[4]?.split(".") };
   };
-  const x = parse3(a), y = parse3(b);
+  const x = parse4(a), y = parse4(b);
   for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i];
   if (!x.pre || !y.pre) return x.pre ? -1 : y.pre ? 1 : 0;
   for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
@@ -37028,12 +37062,12 @@ function compareVersions(a, b) {
 
 // src/locks.ts
 import fs3 from "node:fs";
-import path2 from "node:path";
+import path3 from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import crypto2 from "node:crypto";
-import { setTimeout as delay } from "node:timers/promises";
+import { setTimeout as delay2 } from "node:timers/promises";
 function tryLock(root2, name) {
-  const file2 = path2.join(localDir(root2), name + ".sqlite");
+  const file2 = path3.join(localDir(root2), name + ".sqlite");
   if (fs3.existsSync(file2))
     assert2(!fs3.lstatSync(file2).isSymbolicLink(), "UNSAFE_PATH", "Lock cannot be a symlink");
   const db = new DatabaseSync(file2, { timeout: 0 });
@@ -37056,6 +37090,16 @@ function tryLock(root2, name) {
     }
   };
 }
+function acquireWriter(root2) {
+  const release = tryLock(root2, "writer");
+  if (!release)
+    throw new NexoError(
+      "WRITER_BUSY",
+      "Another Nexo writer owns this directory. Use the registered service; a live owner is never replaced by a timeout.",
+      503
+    );
+  return release;
+}
 async function acquireStartup(root2) {
   const deadline = Date.now() + 3e4;
   let release;
@@ -37066,10 +37110,10 @@ async function acquireStartup(root2) {
         "Another client is starting or upgrading Nexo. No live lock was stolen.",
         503
       );
-    await delay(100);
+    await delay2(100);
   }
-  const dir = path2.join(localDir(root2), "startup.lock");
-  const file2 = path2.join(dir, "owner.json");
+  const dir = path3.join(localDir(root2), "startup.lock");
+  const file2 = path3.join(dir, "owner.json");
   const instance = crypto2.randomUUID();
   let timer;
   let owned = false;
@@ -37103,7 +37147,7 @@ async function acquireStartup(root2) {
           "A legacy Nexo startup lock has no verified owner. Finish/reload that client; it was not removed by age.",
           503
         );
-      await delay(100);
+      await delay2(100);
     }
     fs3.writeFileSync(file2, JSON.stringify({ protocol: 2, root: root2, instance, pid: process.pid }), {
       flag: "wx",
@@ -37143,11 +37187,11 @@ async function acquireStartup(root2) {
 
 // src/registry.ts
 import fs4 from "node:fs";
-import path3 from "node:path";
+import path4 from "node:path";
 function readRegistry(root2) {
   let raw;
   try {
-    raw = fs4.readFileSync(path3.join(localDir(root2), "server.json"), "utf8");
+    raw = fs4.readFileSync(path4.join(localDir(root2), "server.json"), "utf8");
   } catch (e) {
     if (e.code === "ENOENT") return;
     throw e;
@@ -37165,6 +37209,7 @@ async function probeRegistry(r) {
   try {
     const response = await fetch(`http://127.0.0.1:${r.port}/api/health`, {
       headers: { Connection: "close" },
+      redirect: "error",
       signal: AbortSignal.timeout(1e3)
     });
     const health = await response.json();
@@ -37186,7 +37231,7 @@ function processAlive(pid) {
 var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function ensureServer(root2 = findProject()) {
   root2 = fs5.realpathSync.native(root2);
-  const dir = localDir(root2), file2 = path4.join(dir, "server.json");
+  const dir = localDir(root2), file2 = path5.join(dir, "server.json");
   const existing = async () => {
     const r = readRegistry(root2);
     return r ? probeRegistry(r) : void 0;
@@ -37236,12 +37281,12 @@ async function ensureServer(root2 = findProject()) {
       throw new Error(
         "The board process is still running but is not responding. Check .nexo/local/server.log; Nexo will not start a second writer."
       );
-    const log = fs5.openSync(path4.join(dir, "server.log"), "a");
+    const log = fs5.openSync(path5.join(dir, "server.log"), "a");
     const child = spawn(
       process.execPath,
       [
         "--disable-warning=ExperimentalWarning",
-        path4.join(path4.dirname(fileURLToPath(import.meta.url)), "cli.mjs"),
+        path5.join(path5.dirname(fileURLToPath(import.meta.url)), "cli.mjs"),
         "serve",
         "--project",
         root2
@@ -37267,16 +37312,24 @@ async function ensureServer(root2 = findProject()) {
 }
 async function request(route, body, root2, retried = false) {
   const r = await ensureServer(root2);
+  return sendRequest(r, route, body, !retried ? () => request(route, body, root2, true) : void 0);
+}
+async function sendRequest(r, route, body, retry) {
   const response = await fetch(`http://127.0.0.1:${r.port}/api/${route}`, {
+    redirect: "error",
     method: body === void 0 ? "GET" : "POST",
-    headers: { Authorization: `Bearer ${r.token}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${r.token}`,
+      "Content-Type": "application/json",
+      ...route === "shutdown" ? { "X-Nexo-Require-Idle": "1", Connection: "close" } : {}
+    },
     ...body === void 0 ? {} : { body: JSON.stringify(body) },
     signal: AbortSignal.timeout(route === "run-check" ? 65e4 : 2e4)
   });
   const result = await response.json();
-  if (!response.ok && result.error === "SERVER_DRAINING" && !retried) {
+  if (!response.ok && result.error === "SERVER_DRAINING" && retry) {
     await wait(100);
-    return request(route, body, root2, true);
+    return retry();
   }
   if (!response.ok)
     throw new Error(
@@ -37306,10 +37359,294 @@ async function board(root2, open2 = true) {
   return { url: url2, expiresInSeconds: 60 };
 }
 
+// src/maintenance.ts
+import fs11 from "node:fs";
+import path9 from "node:path";
+
+// src/history.ts
+import fs6 from "node:fs";
+import crypto3 from "node:crypto";
+import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
+var loose = /^[0-9a-f-]{36}\.json$/;
+function stamp(file2) {
+  const st = fs6.lstatSync(file2);
+  assert2(st.isFile() && !st.isSymbolicLink(), "INVALID_HISTORY", "Expected a regular file");
+  return [st.ino, st.size, st.mtimeMs, st.ctimeMs].join(":");
+}
+function validateEvent(event, projectId) {
+  const { hash: hash3, ...body } = event;
+  assert2(
+    typeof event.id === "string" && loose.test(event.id + ".json") && event.schema === 1 && event.projectId === projectId && Array.isArray(event.parents) && event.parents.every((p) => typeof p === "string") && crypto3.createHash("sha256").update(JSON.stringify(body)).digest("hex") === hash3,
+    "INVALID_EVENT",
+    "Invalid event integrity or project"
+  );
+  commandSchema.parse(event.command);
+  return event;
+}
+function looseEvent(file2, projectId) {
+  stamp(file2);
+  assert2(fs6.statSync(file2).size < 1024 * 1024, "INVALID_EVENT", "Invalid event file");
+  const e = validateEvent(JSON.parse(fs6.readFileSync(file2, "utf8")), projectId);
+  assert2(file2.endsWith(e.id + ".json"), "INVALID_EVENT", "Event filename mismatch");
+  return e;
+}
+function readHistory(file2, projectId) {
+  const before = stamp(file2);
+  const db = new DatabaseSync2(file2, { readOnly: true, allowExtension: false });
+  try {
+    db.exec("PRAGMA trusted_schema=OFF;PRAGMA query_only=ON;BEGIN");
+    const meta3 = (key) => db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
+    const generation = meta3("generation");
+    assert2(
+      meta3("schema") === "1" && meta3("project") === projectId && typeof generation === "string" && /^[0-9a-f-]{36}$/.test(generation),
+      "INVALID_HISTORY",
+      "Snapshot identity mismatch"
+    );
+    assert2(
+      db.prepare("PRAGMA quick_check").get()?.quick_check === "ok",
+      "INVALID_HISTORY",
+      "Corrupt snapshot"
+    );
+    const events = /* @__PURE__ */ new Map();
+    const digest3 = crypto3.createHash("sha256");
+    for (const row of db.prepare("SELECT id,event FROM events ORDER BY id").iterate()) {
+      const e = validateEvent(JSON.parse(String(row.event)), projectId);
+      assert2(row.id === e.id && !events.has(e.id), "INVALID_HISTORY", "Duplicate or invalid event");
+      events.set(e.id, e);
+      digest3.update(e.hash);
+    }
+    const resolutions = db.prepare("SELECT event_id FROM resolutions ORDER BY event_id").all().map((r) => String(r.event_id));
+    assert2(
+      digest3.update(JSON.stringify(resolutions)).digest("hex") === meta3("digest") && before === stamp(file2),
+      "INVALID_HISTORY",
+      "Incomplete or changing history"
+    );
+    return { events, resolutions, generation, stamp: before };
+  } finally {
+    db.close();
+  }
+}
+
+// src/maintenance.ts
+import { setTimeout as delay3 } from "node:timers/promises";
+
+// src/checkpoints.ts
+import { execFile as execFile2 } from "node:child_process";
+import fs10 from "node:fs";
+import path8 from "node:path";
+import crypto6 from "node:crypto";
+
+// src/store.ts
+import { Worker } from "node:worker_threads";
+import fs9 from "node:fs";
+import path7 from "node:path";
+import crypto5 from "node:crypto";
+import { DatabaseSync as DatabaseSync3 } from "node:sqlite";
+
+// src/snapshots.ts
+import fs7 from "node:fs";
+var Snapshots = class {
+  constructor(target, stage, beforeReplace = () => {
+  }, afterReplace = () => {
+  }) {
+    this.target = target;
+    this.stage = stage;
+    this.beforeReplace = beforeReplace;
+    this.afterReplace = afterReplace;
+  }
+  target;
+  stage;
+  beforeReplace;
+  afterReplace;
+  generation = 0;
+  publishedGeneration = -1;
+  job;
+  timer;
+  dirtySince = Date.now();
+  automatic = false;
+  failures = 0;
+  stopped = false;
+  artifactStamp = "";
+  info = {
+    status: "pending",
+    dirty: true,
+    generation: 0,
+    publishedGeneration: -1,
+    attempts: 0,
+    publications: 0,
+    lastSuccessAt: null,
+    lastError: null
+  };
+  onChange = () => {
+  };
+  state() {
+    return {
+      ...this.info,
+      generation: this.generation,
+      publishedGeneration: this.publishedGeneration,
+      dirty: this.publishedGeneration < this.generation
+    };
+  }
+  get busy() {
+    return !!this.job;
+  }
+  restored() {
+    this.publishedGeneration = this.generation;
+    this.artifactStamp = this.stamp();
+    this.info.status = "ready";
+  }
+  start() {
+    this.automatic = true;
+    if (this.state().dirty) this.schedule(0);
+  }
+  pause() {
+    this.automatic = false;
+    clearTimeout(this.timer);
+  }
+  stamp() {
+    try {
+      const s = fs7.lstatSync(this.target);
+      return s.isFile() ? [s.dev, s.ino, s.size, s.mtimeMs, s.ctimeMs].join(":") : "";
+    } catch {
+      return "";
+    }
+  }
+  verify() {
+    if (!this.job && this.publishedGeneration >= 0 && this.stamp() !== this.artifactStamp) {
+      this.publishedGeneration = -1;
+      this.info.status = "pending";
+      this.schedule(0);
+      this.onChange();
+    }
+  }
+  markDirty() {
+    if (this.publishedGeneration === this.generation) this.dirtySince = Date.now();
+    this.generation++;
+    if (!this.job && !this.info.lastError) this.info.status = "pending";
+    if (this.failures) return;
+    this.schedule(Math.min(500, Math.max(0, 5e3 - (Date.now() - this.dirtySince))));
+  }
+  schedule(ms) {
+    if (!this.automatic || this.stopped) return;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      void this.flush().catch(() => {
+      });
+    }, ms);
+    this.timer.unref();
+  }
+  async flush(requested = this.generation) {
+    if (this.stopped) throw new Error("Snapshot publisher is closed");
+    this.verify();
+    if (this.publishedGeneration >= requested && !this.job) return;
+    clearTimeout(this.timer);
+    if (!this.job) {
+      const captured = this.generation;
+      this.job = this.publish(captured).finally(() => {
+        this.job = void 0;
+        if (this.publishedGeneration < this.generation)
+          this.schedule(
+            this.failures ? Math.min(3e4, 1e3 * 2 ** Math.min(this.failures - 1, 5)) : 0
+          );
+      });
+    }
+    await this.job;
+    if (this.publishedGeneration < requested) await this.flush(requested);
+  }
+  async publish(captured) {
+    let temp;
+    this.info.status = "publishing";
+    this.info.attempts = 0;
+    this.onChange();
+    try {
+      temp = await this.stage();
+      this.info.attempts = await replaceFile(
+        temp,
+        this.target,
+        (code, attempt) => {
+          this.info.status = "retrying";
+          this.info.attempts = attempt;
+          this.info.lastError = {
+            code,
+            message: "Snapshot replacement is waiting for a file handle to be released.",
+            operation: "replace",
+            at: (/* @__PURE__ */ new Date()).toISOString()
+          };
+          this.onChange();
+        },
+        3e3,
+        this.beforeReplace
+      );
+      this.afterReplace();
+      this.artifactStamp = this.stamp();
+      this.publishedGeneration = captured;
+      this.info.status = this.generation === captured ? "ready" : "pending";
+      this.info.lastSuccessAt = (/* @__PURE__ */ new Date()).toISOString();
+      this.info.lastError = null;
+      this.info.publications++;
+      this.failures = 0;
+    } catch (e) {
+      const err = e;
+      this.failures++;
+      this.info.status = "error";
+      this.info.lastError = {
+        code: err.code ?? "SNAPSHOT_FAILED",
+        message: err.message,
+        operation: temp ? "replace" : "stage",
+        at: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      const recovery = ["EPERM", "EACCES", "EBUSY"].includes(this.info.lastError.code) ? "Close readers of .nexo/project.sqlite, check file permissions and retry before committing it." : "Inspect snapshot.lastError and filesystem health, then retry before committing it.";
+      throw new NexoError(
+        "SNAPSHOT_PENDING",
+        "The live database and event outbox are preserved. Snapshot publication failed (" + this.info.lastError.code + "). " + recovery,
+        503
+      );
+    } finally {
+      if (temp) {
+        try {
+          await fs7.promises.rm(temp, { force: true });
+        } catch {
+        }
+      }
+      this.onChange();
+    }
+  }
+  /** Called only after in-flight publication has settled, while ownership is held. */
+  stop() {
+    if (this.job) throw new Error("Wait for the snapshot publisher before closing its owner");
+    this.stopped = true;
+    clearTimeout(this.timer);
+  }
+};
+
 // src/coordination.ts
+import fs8 from "node:fs";
+import path6 from "node:path";
+import crypto4 from "node:crypto";
 import { execFile, spawn as spawn2 } from "node:child_process";
 import { promisify } from "node:util";
+var coordinationTables = `
+CREATE TABLE IF NOT EXISTS executions(id TEXT PRIMARY KEY, task_id TEXT NOT NULL, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS executions_task ON executions(task_id);
+CREATE TABLE IF NOT EXISTS import_jobs(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, result TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS usage_samples(id TEXT PRIMARY KEY, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS workspaces(id TEXT PRIMARY KEY, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS hook_seen(id TEXT PRIMARY KEY, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS check_runs(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS coordination_metrics(key TEXT PRIMARY KEY, count INTEGER NOT NULL, bytes INTEGER NOT NULL, latency_ms REAL NOT NULL);
+`;
+var digest = (v) => crypto4.createHash("sha256").update(v).digest("hex");
 var executeFile = promisify(execFile);
+async function gitRead(cwd, args) {
+  const { stdout } = await executeFile("git", args, {
+    cwd,
+    encoding: "utf8",
+    timeout: 2e4,
+    maxBuffer: 2 * 1024 * 1024,
+    windowsHide: true
+  });
+  return stdout.trim();
+}
 var executionSummarySchema = external_exports.object({
   schema: external_exports.literal(1),
   projectId: external_exports.string().uuid(),
@@ -37432,6 +37769,2651 @@ var usageSchema = external_exports.object({
   responseBytes: external_exports.number().int().nonnegative().max(1e9).optional()
 }).strict();
 var runCheckSchema = external_exports.object({ checkId: id, taskId: id, token: external_exports.string().min(1).max(200) }).strict();
+var Coordination = class {
+  constructor(store) {
+    this.store = store;
+  }
+  store;
+  verification = /* @__PURE__ */ new Map();
+  runningChecks = /* @__PURE__ */ new Map();
+  prepared = /* @__PURE__ */ new Map();
+  config() {
+    const file2 = path6.join(this.store.root, ".nexo", "coordination.json");
+    if (!fs8.existsSync(file2)) return configSchema2.parse({ schema: 1 });
+    assert2(
+      !fs8.lstatSync(file2).isSymbolicLink(),
+      "SYMLINK_DENIED",
+      "Coordination config cannot be a symlink"
+    );
+    assert2(fs8.statSync(file2).size <= 262144, "CONFIG_LIMIT", "Coordination config exceeds 256 KiB");
+    const cfg = configSchema2.parse(JSON.parse(fs8.readFileSync(file2, "utf8")));
+    for (const key of ["resources", "repositories", "checks", "adapters"])
+      assert2(
+        new Set(cfg[key].map((v) => v.id)).size === cfg[key].length,
+        "DUPLICATE_ID",
+        `Duplicate ${key} IDs`
+      );
+    return cfg;
+  }
+  publicAgent(a) {
+    const { token: _, sessionId: __, ...safe } = a;
+    return safe;
+  }
+  phase(t) {
+    return this.store.get(t.data.deliveryId)?.data.workflow.find((s) => s.id === t.data.stageId)?.phase;
+  }
+  compact(e, fields = []) {
+    const d = e.data;
+    const data = { title: d.title };
+    for (const k of [
+      "deliveryId",
+      "parentId",
+      "teamId",
+      "stageId",
+      "status",
+      "blocker",
+      "waiting",
+      "resources"
+    ])
+      if (d[k] !== void 0) data[k] = d[k];
+    for (const k of fields) if (d[k] !== void 0) data[k] = d[k];
+    if (e.kind === "task") {
+      data.phase = this.phase(e);
+      data.dependencyCount = d.dependencies.length;
+    }
+    if (e.kind === "delivery") data.workflow = d.workflow;
+    if (e.kind === "team") {
+      data.engine = d.engine;
+      data.maxAgents = d.maxAgents;
+    }
+    return { id: e.id, kind: e.kind, version: e.version, updatedAt: e.updatedAt, data };
+  }
+  query(raw) {
+    const q = querySchema.parse(raw), value = this.queryValue(q);
+    if (q.view !== "export" && Buffer.byteLength(JSON.stringify(value)) > q.maxBytes)
+      return {
+        apiVersion: 2,
+        revision: this.store.revision,
+        durableRevision: this.store.durableRevision,
+        budgetExceeded: true,
+        resetRequired: q.view === "changes",
+        nextAction: "Narrow the delivery, task, fields or page. Explicit export is available for a full record."
+      };
+    return value;
+  }
+  queryValue(raw) {
+    const q = querySchema.parse(raw), s = this.store;
+    const base = {
+      schemaVersion: 1,
+      apiVersion: 2,
+      revision: s.revision,
+      durableRevision: s.durableRevision
+    };
+    if (q.view === "changes") {
+      const since = q.sinceRevision ?? 0;
+      const reset = since < s.changeFloor || since > s.durableRevision;
+      return {
+        ...base,
+        resetRequired: reset,
+        entities: reset ? [] : [...s.changeLog.entries()].filter(([, r]) => r > since).map(([key]) => s.get(key)).filter(Boolean),
+        agents: s.agents().map((a) => this.publicAgent(a))
+      };
+    }
+    if (q.view === "export")
+      return { ...s.state(), apiVersion: 2, durableRevision: s.durableRevision };
+    if (q.view === "diagnostics") return { ...base, ...this.diagnostics() };
+    if (q.view === "assignment") {
+      assert2(q.id || q.sessionId, "IDENTITY_REQUIRED", "Supply agent ID or session ID", 400);
+      const agents = s.agents().filter(
+        (a) => (!q.id || a.agentId === q.id) && (!q.sessionId || a.sessionId === q.sessionId)
+      );
+      return {
+        ...base,
+        agents: agents.map((a) => this.publicAgent(a)),
+        tasks: agents.map((a) => s.get(a.taskId)).filter(Boolean).map((e) => this.compact(e, ["criteria", "checkpoint"])),
+        recovery: "Renew a working lease. An expired lease requires a new claim and fence. Tokens are returned only by claim."
+      };
+    }
+    if (q.view === "executions") return this.page(this.executions(q.id), q, base);
+    if (q.view === "task") {
+      const e = s.get(q.id ?? "");
+      assert2(e?.kind === "task", "NOT_FOUND", "Task not found", 404);
+      const ancestors = [];
+      let p = e.data.parentId;
+      while (p) {
+        const parent = s.get(p);
+        if (!parent) break;
+        ancestors.push(parent);
+        p = parent.data.parentId;
+      }
+      if (q.section) {
+        const values = q.section === "ancestors" ? ancestors : q.section === "children" ? s.childrenOf(e.id) : q.section === "dependencies" ? e.data.dependencies.map((key) => s.get(key)).filter(Boolean) : ["references", "decisions", "remaining"].includes(q.section) ? e.data.checkpoint?.[q.section] ?? [] : e.data[q.section] ?? [];
+        return this.page(
+          values.map((v, index) => ({
+            id: String(index).padStart(8, "0"),
+            value: v?.kind ? this.compact(v, q.fields) : v
+          })),
+          q,
+          { ...base, taskId: e.id, version: e.version, section: q.section }
+        );
+      }
+      const related = (v) => q.detail === "full" ? this.compact(v) : {
+        id: v.id,
+        version: v.version,
+        title: v.data.title,
+        stageId: v.data.stageId,
+        phase: this.phase(v),
+        blocker: v.data.blocker,
+        waiting: v.data.waiting
+      };
+      const result = {
+        ...base,
+        task: this.compact(e, [
+          "criteria",
+          "dependencies",
+          "checkpoint",
+          ...q.detail === "full" ? ["evidence"] : [],
+          ...q.fields
+        ]),
+        ...q.detail === "focused" && e.data.evidence.length && !q.fields.includes("evidence") ? { evidenceCount: e.data.evidence.length, evidenceOmitted: true } : {},
+        ancestors: ancestors.map(related),
+        dependencies: e.data.dependencies.map((key) => s.get(key)).filter(Boolean).map(related),
+        children: s.childrenOf(e.id).map(related),
+        agents: s.agents().filter((a) => a.taskId === e.id).map((a) => this.publicAgent(a)),
+        checks: this.checks(e),
+        nextAction: this.readiness(e)
+      };
+      if (Buffer.byteLength(JSON.stringify(result)) > q.maxBytes)
+        return {
+          ...base,
+          task: this.compact(e),
+          oversized: true,
+          nextAction: "Request task sections with section=criteria|children|dependencies|evidence|ancestors|references and nextCursor; use export for a full record."
+        };
+      return result;
+    }
+    if (q.view === "summary") {
+      const deliveries = s.all("delivery"), workflows = new Map(
+        deliveries.map((d) => [
+          d.id,
+          new Map(d.data.workflow.map((v) => [v.id, v.phase]))
+        ])
+      );
+      const counts = {};
+      for (const t of s.db.prepare(
+        "SELECT json_extract(data,'$.deliveryId') AS delivery,json_extract(data,'$.stageId') AS stage FROM entities WHERE kind='task'"
+      ).iterate()) {
+        const phase = workflows.get(String(t.delivery))?.get(String(t.stage)) ?? "unknown";
+        counts[phase] = (counts[phase] ?? 0) + 1;
+      }
+      return this.page(
+        deliveries.map((e) => this.compact(e)),
+        q,
+        {
+          ...base,
+          project: s.config,
+          counts,
+          agents: s.agents().length,
+          conflicts: s.conflicts().length,
+          snapshot: s.snapshots.state(),
+          guidance: "Use task for worker context, delivery for planning, assignment to recover ownership. Full export is explicit."
+        }
+      );
+    }
+    const requestedDelivery = q.deliveryId ?? (q.view === "delivery" ? q.id : void 0);
+    let list = q.kind === "task" && requestedDelivery ? s.deliveryTasks(requestedDelivery) : s.all(q.kind);
+    if (q.view === "search") {
+      const needle = (q.query ?? "").toLocaleLowerCase();
+      const matched = new Set(s.search(q.query ?? "").map((e) => e.id));
+      list = list.filter(
+        (e) => matched.has(e.id) || [
+          e.id,
+          ...e.data.aliases ?? [],
+          ...e.data.evidence?.map((v) => [v.artifact, v.url, v.checkId].join(" ")) ?? [],
+          ...e.data.checkpoint?.references ?? []
+        ].some((v) => v?.toLocaleLowerCase().includes(needle))
+      );
+    }
+    const deliveryId = q.deliveryId ?? (q.view === "delivery" ? q.id : void 0);
+    if (deliveryId)
+      list = list.filter((e) => e.id === deliveryId || e.data.deliveryId === deliveryId);
+    if (q.stageId) list = list.filter((e) => e.data.stageId === q.stageId);
+    return this.page(
+      list.map((e) => this.compact(e, q.fields)),
+      q,
+      base
+    );
+  }
+  page(items, q, base, preserveOrder = false) {
+    const sorted = preserveOrder ? items : items.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    const candidates = preserveOrder ? sorted.slice(q.cursor ? sorted.findIndex((v) => v.id === q.cursor) + 1 : 0) : sorted.filter((v) => !q.cursor || v.id > q.cursor);
+    const selected = [];
+    let oversizedId;
+    for (const v of candidates.slice(0, q.limit)) {
+      if (Buffer.byteLength(JSON.stringify({ ...base, items: [...selected, v] })) > q.maxBytes - 512) {
+        if (!selected.length) oversizedId = v.id;
+        break;
+      }
+      selected.push(v);
+    }
+    return {
+      ...base,
+      items: selected,
+      total: sorted.length,
+      nextCursor: selected.length < candidates.length ? selected.at(-1)?.id ?? q.cursor ?? null : null,
+      oversizedId,
+      complete: selected.length === candidates.length,
+      guidance: oversizedId ? "This record exceeds the budget. Request fewer fields or explicit export." : void 0
+    };
+  }
+  readiness(t) {
+    const dependencies = t.data.dependencies.filter((key) => {
+      const dep = this.store.get(key);
+      return !dep || this.phase(dep) !== "done";
+    });
+    const owners = this.store.agents().filter((a) => a.state === "working" && a.taskId === t.id);
+    const resources = this.resourceStatus(t.data.resources ?? []);
+    const childrenPending = this.store.childrenOf(t.id).filter((v) => this.phase(v) !== "done").map((v) => v.id);
+    return {
+      ready: this.phase(t) !== "done" && !t.data.blocker && !t.data.waiting && !dependencies.length && !owners.length && !childrenPending.length && resources.every((r) => r.available > 0 && !r.owner),
+      dependencies,
+      childrenPending,
+      blocker: t.data.blocker ?? null,
+      waiting: t.data.waiting ?? null,
+      owners: owners.map((a) => a.agentId),
+      resources,
+      ageSeconds: Math.max(
+        0,
+        Math.floor((Date.now() - Date.parse(t.data.waiting?.since ?? t.updatedAt)) / 1e3)
+      )
+    };
+  }
+  schedule(deliveryId) {
+    const tasks = deliveryId ? this.store.deliveryTasks(deliveryId) : this.store.all("task");
+    const reverse = /* @__PURE__ */ new Map();
+    for (const t of tasks)
+      for (const dep of t.data.dependencies) reverse.set(dep, [...reverse.get(dep) ?? [], t.id]);
+    const reach = (key) => {
+      const seen = /* @__PURE__ */ new Set(), todo = [...reverse.get(key) ?? []];
+      while (todo.length) {
+        const next = todo.pop();
+        if (seen.has(next)) continue;
+        seen.add(next);
+        todo.push(...reverse.get(next) ?? []);
+      }
+      return seen.size;
+    };
+    const ranked = tasks.map((t) => ({
+      id: t.id,
+      title: t.data.title,
+      version: t.version,
+      ...this.readiness(t),
+      downstream: reach(t.id)
+    })).sort(
+      (a, b) => Number(b.ready) - Number(a.ready) || b.downstream - a.downstream || a.id.localeCompare(b.id)
+    );
+    return {
+      advisory: true,
+      dispatch: "Claim explicitly after selecting a ready task and registered workspace. No agents are launched by this API.",
+      capacity: {
+        project: this.store.config.maxAgents,
+        active: this.store.agents().filter((a) => a.state === "working").length,
+        maxTeamsPerDelivery: this.store.config.maxTeamsPerDelivery,
+        nativeCapacity: "Configured in Claude separately; Nexo limits are additional, not a replacement."
+      },
+      tasks: ranked
+    };
+  }
+  resourceStatus(ids) {
+    const cfg = this.config(), active = this.store.agents().filter((a) => a.state === "working");
+    return ids.map((key) => {
+      const resource = cfg.resources.find((r) => r.id === key);
+      const used = active.filter((a) => a.resources?.includes(key)).length;
+      return {
+        id: key,
+        capacity: resource?.capacity ?? 0,
+        used,
+        available: Math.max(0, (resource?.capacity ?? 0) - used),
+        owner: resource?.owner ?? null
+      };
+    });
+  }
+  validateClaim(a, quick = false) {
+    const task = this.store.get(a.taskId);
+    assert2(
+      quick || !task.data.waiting,
+      "WAITING",
+      "Clear the waiting reason with a versioned command before claiming"
+    );
+    a.resources = [.../* @__PURE__ */ new Set([...task?.data.resources ?? [], ...a.resources ?? []])];
+    for (const r of this.resourceStatus(a.resources))
+      if (r.available < 1 || r.owner)
+        throw new NexoError("RESOURCE_BUSY", `Resource ${r.id} is unavailable`, 409, r);
+    if (a.workspaceId) {
+      const w = this.workspace(a.workspaceId);
+      assert2(
+        w && fs8.existsSync(w.path),
+        "WORKSPACE_MISSING",
+        "Register a valid workspace before claiming"
+      );
+      assert2(
+        w.coordination !== "independent",
+        "INDEPENDENT_COORDINATOR",
+        "Use the independent workspace coordinator for this claim"
+      );
+    }
+  }
+  begin(a) {
+    const prior = this.store.db.prepare("SELECT id FROM executions WHERE id=?").get(a.executionId);
+    assert2(!prior, "EXECUTION_EXISTS", "Use a new executionId for a new lease");
+    assert2(
+      !fs8.existsSync(path6.join(this.store.root, ".nexo", "executions", a.executionId + ".json")),
+      "EXECUTION_EXISTS",
+      "This execution ID already belongs to exported project history"
+    );
+    if (a.parentExecutionId)
+      assert2(
+        this.store.db.prepare("SELECT id FROM executions WHERE id=?").get(a.parentExecutionId),
+        "PARENT_EXECUTION_MISSING",
+        "Parent execution does not exist"
+      );
+    const data = {
+      id: a.executionId,
+      taskId: a.taskId,
+      deliveryId: this.store.get(a.taskId).data.deliveryId,
+      parentExecutionId: a.parentExecutionId,
+      agentId: a.agentId,
+      model: a.model,
+      effort: a.effort,
+      fence: a.fence,
+      workspaceId: a.workspaceId,
+      startedAt: a.startedAt,
+      status: "working",
+      resources: a.resources,
+      lastActivity: a.activity
+    };
+    this.store.db.prepare("INSERT INTO executions VALUES(?,?,?)").run(data.id, a.taskId, JSON.stringify(data));
+  }
+  finish(a, status = "released") {
+    if (!a.executionId) return;
+    const row = this.store.db.prepare("SELECT data FROM executions WHERE id=?").get(a.executionId);
+    if (!row) return;
+    const data = {
+      ...JSON.parse(String(row.data)),
+      status: a.state === "lost_contact" ? "lost_contact" : status,
+      finishedAt: Date.now(),
+      result: this.store.get(a.taskId)?.data.result || void 0
+    };
+    this.store.db.prepare("UPDATE executions SET data=? WHERE id=?").run(JSON.stringify(data), a.executionId);
+  }
+  executions(taskId) {
+    const local = (taskId ? this.store.db.prepare("SELECT data FROM executions WHERE task_id=?").all(taskId) : this.store.db.prepare("SELECT data FROM executions").all()).map((r) => JSON.parse(String(r.data))).map((e) => {
+      if (e.status === "working" && !this.store.agents().some((a) => a.executionId === e.id && a.state === "working"))
+        return { ...e, status: "lost_contact" };
+      return e;
+    });
+    const folder = path6.join(this.store.root, ".nexo", "executions");
+    if (!fs8.existsSync(folder)) return local;
+    assert2(
+      !fs8.lstatSync(folder).isSymbolicLink(),
+      "SYMLINK_DENIED",
+      "Execution history cannot be a symlink"
+    );
+    const records = new Map(local.map((e) => [e.id, e]));
+    const names = fs8.readdirSync(folder).filter((name) => /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\.json$/.test(name));
+    assert2(
+      names.length <= 1e4,
+      "HISTORY_LIMIT",
+      "Execution history exceeds 10,000 summary files"
+    );
+    for (const name of names) {
+      const file2 = path6.join(folder, name);
+      assert2(
+        !fs8.lstatSync(file2).isSymbolicLink() && fs8.statSync(file2).size <= 16384,
+        "HISTORY_LIMIT",
+        "Invalid execution summary"
+      );
+      const e = executionSummarySchema.parse(JSON.parse(fs8.readFileSync(file2, "utf8")));
+      assert2(
+        e.projectId === this.store.config.id && name === e.id + ".json",
+        "PROJECT_MISMATCH",
+        "Execution summary identity mismatch"
+      );
+      if ((!taskId || e.taskId === taskId) && !records.has(e.id))
+        records.set(e.id, { ...e, historical: true });
+    }
+    return [...records.values()];
+  }
+  exportExecutions() {
+    const folder = path6.join(this.store.root, ".nexo", "executions");
+    assert2(
+      !fs8.existsSync(folder) || !fs8.lstatSync(folder).isSymbolicLink(),
+      "SYMLINK_DENIED",
+      "Execution folder cannot be a symlink"
+    );
+    fs8.mkdirSync(folder, { recursive: true });
+    let count = 0;
+    for (const e of this.executions().filter((e2) => e2.status !== "working")) {
+      const safe = {
+        schema: 1,
+        projectId: this.store.config.id,
+        id: e.id,
+        deliveryId: e.deliveryId,
+        taskId: e.taskId,
+        parentExecutionId: e.parentExecutionId,
+        model: e.model,
+        effort: e.effort,
+        startedAt: e.startedAt,
+        finishedAt: e.finishedAt,
+        status: e.status
+      };
+      const file2 = path6.join(folder, e.id + ".json");
+      if (!fs8.existsSync(file2)) {
+        atomicWrite(file2, JSON.stringify(safe, null, 2) + "\n");
+        count++;
+      }
+    }
+    return { exported: count, directory: ".nexo/executions", containsLiveState: false };
+  }
+  workspace(key) {
+    const row = this.store.db.prepare("SELECT data FROM workspaces WHERE id=?").get(key);
+    return row ? JSON.parse(String(row.data)) : void 0;
+  }
+  async registerWorkspace(raw) {
+    const v = workspaceSchema.parse(raw);
+    assert2(
+      v.expectedProjectId === this.store.config.id,
+      "PROJECT_MISMATCH",
+      "Choose the intended coordinator project identity"
+    );
+    const absolute = fs8.realpathSync.native(path6.resolve(this.store.root, v.path));
+    const prior = this.workspace(v.id);
+    if (prior && this.store.agents().some((a) => a.state === "working" && a.workspaceId === v.id))
+      assert2(
+        prior.path === absolute && prior.mode === v.mode && (prior.coordination ?? "shared") === v.coordination,
+        "WORKSPACE_ACTIVE",
+        "Release active workspace claims before changing its path or coordination mode"
+      );
+    const common = async (cwd) => fs8.realpathSync.native(
+      path6.resolve(cwd, await gitRead(cwd, ["rev-parse", "--git-common-dir"]))
+    );
+    const [checkoutCommon, coordinatorCommon] = await Promise.all([
+      common(absolute),
+      common(this.store.root)
+    ]);
+    assert2(
+      checkoutCommon === coordinatorCommon,
+      "REPOSITORY_MISMATCH",
+      "Workspace is not a worktree of this repository"
+    );
+    const localConfig = path6.join(absolute, ".nexo", "project.json");
+    if (absolute !== this.store.root && fs8.existsSync(localConfig)) {
+      const other = JSON.parse(fs8.readFileSync(localConfig, "utf8"));
+      assert2(
+        v.coordination === "independent" || other.id === this.store.config.id,
+        "SPLIT_BOARD",
+        "This worktree has a separate project identity. Choose independent coordination explicitly or use the canonical coordinator."
+      );
+    }
+    assert2(
+      v.mode !== "shared" || absolute === this.store.root,
+      "WORKSPACE_MODE",
+      "Use mode=isolated for a separate Git worktree"
+    );
+    if (v.coordination === "independent")
+      assert2(
+        fs8.existsSync(localConfig) && JSON.parse(fs8.readFileSync(localConfig, "utf8")).id !== this.store.config.id,
+        "INDEPENDENT_BOARD_REQUIRED",
+        "Initialize an independent board with a distinct project identity first. Existing history is never overwritten automatically."
+      );
+    const data = {
+      ...v,
+      path: absolute,
+      canonicalRoot: this.store.root,
+      branch: await gitRead(absolute, ["rev-parse", "--abbrev-ref", "HEAD"]),
+      baseCommit: await gitRead(absolute, ["rev-parse", "HEAD"]),
+      registeredAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    this.store.db.prepare(
+      "INSERT INTO workspaces VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data"
+    ).run(v.id, JSON.stringify(data));
+    if (absolute !== this.store.root && v.coordination === "shared") {
+      const gitDir = gitDirectory(absolute);
+      atomicWrite(
+        path6.join(gitDir, "nexo-coordinator.json"),
+        JSON.stringify({
+          schema: 1,
+          root: this.store.root,
+          projectId: this.store.config.id,
+          workspaceId: v.id
+        })
+      );
+    }
+    if (absolute !== this.store.root && v.coordination === "independent") {
+      const link = path6.join(gitDirectory(absolute), "nexo-coordinator.json");
+      if (fs8.existsSync(link)) {
+        const prior2 = JSON.parse(fs8.readFileSync(link, "utf8"));
+        assert2(
+          prior2.projectId === this.store.config.id,
+          "COORDINATOR_MISMATCH",
+          "Explicitly unlink the other coordinator first"
+        );
+        fs8.unlinkSync(link);
+      }
+    }
+    return data;
+  }
+  allowedExternal(a, absolute) {
+    return this.config().externalWrites.some((r) => {
+      const configured = path6.resolve(this.store.root, r.path);
+      const relative = path6.relative(configured, absolute);
+      return a.resources?.includes(r.resourceId) && (relative === "" || !relative.startsWith("..") && !path6.isAbsolute(relative));
+    });
+  }
+  checks(t) {
+    return (t.data.evidence ?? []).filter((e) => e.checkId).map((e) => {
+      return {
+        checkId: e.checkId,
+        ...this.verification.get(this.evidenceKey(e)) ?? {
+          status: "UNVERIFIED",
+          reason: "Refresh verification to inspect current source"
+        }
+      };
+    });
+  }
+  evidenceKey(e) {
+    return digest(
+      JSON.stringify([e.repoId, e.checkId, e.commit, e.runId, e.fingerprint, e.scope, e.status])
+    );
+  }
+  async refreshChecks(taskId) {
+    const records = /* @__PURE__ */ new Map();
+    for (const task of taskId ? [this.store.get(taskId)].filter((t) => t?.kind === "task") : this.store.all("task"))
+      for (const e of task.data.evidence ?? []) if (e.checkId) records.set(this.evidenceKey(e), e);
+    const queue = [...records.values()];
+    await Promise.all(
+      Array.from({ length: Math.min(4, queue.length) }, async () => {
+        while (queue.length) {
+          const e = queue.shift();
+          try {
+            const value = await this.verifyEvidence(e);
+            this.verification.set(this.evidenceKey(e), {
+              ...value,
+              verifiedAt: (/* @__PURE__ */ new Date()).toISOString()
+            });
+          } catch (error62) {
+            this.verification.set(this.evidenceKey(e), {
+              status: "STALE",
+              reason: error62.message,
+              verifiedAt: (/* @__PURE__ */ new Date()).toISOString()
+            });
+          }
+        }
+      })
+    );
+  }
+  async verifyEvidence(e) {
+    const cfg = this.config(), check2 = cfg.checks.find((c) => c.id === e.checkId), repo = cfg.repositories.find((r) => r.id === e.repoId);
+    assert2(
+      check2 && repo && check2.repoId === repo.id,
+      "CHECK_NOT_CONFIGURED",
+      "Check and repository must be explicitly configured in .nexo/coordination.json"
+    );
+    assert2(
+      e.scope === "integrated" && e.status === "PASS" && e.commit && e.runId && e.fingerprint,
+      "CHECK_NOT_PASS",
+      "Integrated PASS evidence with commit, runId and fingerprint required"
+    );
+    const root2 = fs8.realpathSync.native(path6.resolve(this.store.root, repo.path));
+    const git2 = (args) => gitRead(root2, args);
+    assert2(
+      /^[a-f0-9]{40,64}$/.test(e.commit),
+      "FULL_COMMIT_REQUIRED",
+      "Verified checks require a full commit ID"
+    );
+    assert2(
+      await git2(["rev-parse", "--verify", `${e.commit}^{commit}`]) === e.commit,
+      "COMMIT_MISSING",
+      "Commit does not exist in the configured repository"
+    );
+    assert2(
+      await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) === e.commit,
+      "STALE_CHECK",
+      "Evidence does not match the current integrated ref"
+    );
+    assert2(
+      !await git2(["status", "--porcelain", "--untracked-files=no"]),
+      "DIRTY_INTEGRATION",
+      "Integrated repository has tracked changes"
+    );
+    const artifact = path6.resolve(root2, check2.artifact), relative = path6.relative(root2, artifact);
+    assert2(
+      relative && !relative.startsWith("..") && !path6.isAbsolute(relative),
+      "ARTIFACT_SCOPE",
+      "Configured artifact must be inside its repository"
+    );
+    const real = fs8.realpathSync.native(artifact);
+    assert2(
+      real === artifact && fs8.statSync(real).size <= 1048576,
+      "ARTIFACT_SCOPE",
+      "Artifact must be a regular, bounded file without symlink traversal"
+    );
+    const bytes = fs8.readFileSync(real);
+    assert2(digest(bytes) === e.fingerprint, "FINGERPRINT_MISMATCH", "Check artifact changed");
+    assert2(
+      this.store.db.prepare("SELECT id FROM check_runs WHERE id=? AND fingerprint=?").get(e.runId, e.fingerprint),
+      "UNATTESTED_CHECK",
+      "This coordinator did not run this check. Run the explicitly configured trusted adapter; a self-reported PASS is insufficient."
+    );
+    const result = JSON.parse(bytes.toString("utf8"));
+    assert2(
+      result.repoId === e.repoId && result.commit === e.commit && result.checkId === e.checkId && result.runId === e.runId && result.status === "PASS" && result.adapterFingerprint === digest(JSON.stringify(check2)),
+      "CHECK_MISMATCH",
+      "Artifact identity/result does not match evidence"
+    );
+    return { status: "PASS", commit: e.commit, runId: e.runId, fingerprint: e.fingerprint };
+  }
+  async runCheck(raw) {
+    const input2 = runCheckSchema.parse(raw), cfg = this.config(), check2 = cfg.checks.find((v) => v.id === input2.checkId);
+    assert2(check2, "CHECK_NOT_CONFIGURED", "Configure the check before running it");
+    const slots = [[`check:${check2.repoId}:${check2.id}`, 1]];
+    if (check2.resourceId)
+      slots.push([
+        `resource:${check2.resourceId}`,
+        cfg.resources.find((v) => v.id === check2.resourceId)?.capacity ?? 0
+      ]);
+    for (const [key, capacity] of slots)
+      assert2(
+        (this.runningChecks.get(key) ?? 0) < capacity,
+        "CHECK_BUSY",
+        "A check already occupies this configured check/resource slot"
+      );
+    for (const [key] of slots) this.runningChecks.set(key, (this.runningChecks.get(key) ?? 0) + 1);
+    try {
+      return await this.performCheck(input2);
+    } finally {
+      for (const [key] of slots) {
+        const n = (this.runningChecks.get(key) ?? 1) - 1;
+        if (n) this.runningChecks.set(key, n);
+        else this.runningChecks.delete(key);
+      }
+    }
+  }
+  async performCheck(raw) {
+    const input2 = runCheckSchema.parse(raw), cfg = this.config();
+    const check2 = cfg.checks.find((c) => c.id === input2.checkId), repo = cfg.repositories.find((r) => r.id === check2?.repoId);
+    assert2(
+      check2?.executable && repo,
+      "CHECK_NOT_CONFIGURED",
+      "Configure a trusted executable and fixed arguments before running checks. Gate prose is never executed."
+    );
+    const actor = this.store.agents().find((a) => a.token === input2.token && a.taskId === input2.taskId && a.state === "working");
+    assert2(actor, "STALE_LEASE", "Active task ownership is required");
+    if (check2.resourceId)
+      assert2(
+        actor.resources?.includes(check2.resourceId),
+        "RESOURCE_REQUIRED",
+        "Claim the check resource before running"
+      );
+    const root2 = fs8.realpathSync.native(path6.resolve(this.store.root, repo.path));
+    const git2 = (args) => gitRead(root2, args);
+    const commit = await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]);
+    assert2(
+      !await git2(["status", "--porcelain", "--untracked-files=no"]),
+      "DIRTY_INTEGRATION",
+      "Commit tracked changes before integrated checks"
+    );
+    const artifact = path6.resolve(root2, check2.artifact), relative = path6.relative(root2, artifact).replaceAll("\\", "/");
+    assert2(
+      relative.startsWith(".nexo/local/checks/") && !relative.split("/").includes(".."),
+      "ARTIFACT_SCOPE",
+      "Trusted check results must be written under .nexo/local/checks/"
+    );
+    const folder = path6.dirname(artifact);
+    for (let p = folder; p !== path6.dirname(p); p = path6.dirname(p))
+      if (fs8.existsSync(p))
+        assert2(
+          !fs8.lstatSync(p).isSymbolicLink(),
+          "SYMLINK_DENIED",
+          "Check artifact ancestors cannot be symlinks"
+        );
+    fs8.mkdirSync(folder, { recursive: true });
+    assert2(
+      fs8.realpathSync.native(folder) === folder && (!fs8.existsSync(artifact) || !fs8.lstatSync(artifact).isSymbolicLink()),
+      "SYMLINK_DENIED",
+      "Check artifacts cannot traverse symlinks"
+    );
+    const runId = crypto4.randomUUID(), startedAt = Date.now();
+    const code = await new Promise((resolve, reject) => {
+      const child = spawn2(check2.executable, check2.args, {
+        cwd: root2,
+        windowsHide: true,
+        stdio: "ignore",
+        shell: false
+      });
+      const timeout = setTimeout(() => {
+        child.kill();
+      }, check2.timeoutSeconds * 1e3);
+      const renew = setInterval(() => {
+        try {
+          this.store.heartbeat(input2.token, `Verifying ${check2.id}`);
+        } catch {
+          child.kill();
+        }
+      }, 15e3);
+      child.once("error", (error62) => {
+        clearTimeout(timeout);
+        clearInterval(renew);
+        reject(error62);
+      });
+      child.once("exit", (value) => {
+        clearTimeout(timeout);
+        clearInterval(renew);
+        resolve(value);
+      });
+    });
+    const stillOwned = this.store.agents().some((a) => a.token === input2.token && a.state === "working");
+    const same = commit === await git2(["rev-parse", "--verify", `${repo.integratedRef}^{commit}`]) && !await git2(["status", "--porcelain", "--untracked-files=no"]);
+    const status = !stillOwned || !same ? "STALE" : code === 0 ? "PASS" : "FAIL";
+    const record2 = {
+      schema: 1,
+      repoId: repo.id,
+      commit,
+      checkId: check2.id,
+      runId,
+      status,
+      startedAt,
+      finishedAt: Date.now(),
+      exitCode: code,
+      adapterFingerprint: digest(JSON.stringify(check2))
+    };
+    const bytes = JSON.stringify(record2, null, 2) + "\n";
+    atomicWrite(artifact, bytes);
+    const fingerprint = digest(bytes);
+    this.store.db.prepare("INSERT INTO check_runs VALUES(?,?)").run(runId, fingerprint);
+    return {
+      label: `Trusted check ${check2.id}`,
+      repoId: repo.id,
+      commit,
+      checkId: check2.id,
+      runId,
+      status,
+      fingerprint,
+      scope: "integrated",
+      artifact: relative
+    };
+  }
+  async prepareCommands(raw) {
+    const commands = raw.map((v) => commandSchema.parse(v)).filter(
+      (c) => !this.store.db.prepare("SELECT id FROM events WHERE command_id=?").get(c.commandId)
+    );
+    if (!commands.length) return;
+    const policy = digest(JSON.stringify(this.config()));
+    const deliveries = new Map(this.store.all("delivery").map((e) => [e.id, e.data]));
+    const tasks = new Map(this.store.all("task").map((e) => [e.id, e.data]));
+    for (const c of commands) {
+      if (c.kind === "delivery") deliveries.set(c.id, { ...deliveries.get(c.id), ...c.data });
+      if (c.kind === "task") tasks.set(c.id, { ...tasks.get(c.id), ...c.data });
+    }
+    const evidence = /* @__PURE__ */ new Map();
+    for (const c of commands) {
+      const candidates = c.kind === "task" ? [tasks.get(c.id)] : c.kind === "delivery" && c.op === "accept" ? [...tasks.values()].filter((t) => t.deliveryId === c.id) : [];
+      for (const t of candidates) {
+        const d = deliveries.get(t?.deliveryId);
+        if (!d || d.workflow?.find((s) => s.id === t.stageId)?.phase !== "done" || t.workType === "research")
+          continue;
+        for (const key of [
+          ...new Set((d.workflow ?? []).flatMap((s) => s.checks ?? []))
+        ]) {
+          const e = t.evidence?.find((v) => v.checkId === key);
+          assert2(e, "CHECK_REQUIRED", `Missing evidence for ${key}`);
+          evidence.set(this.evidenceKey(e), e);
+        }
+      }
+    }
+    for (const e of evidence.values()) await this.verifyEvidence(e);
+    assert2(
+      policy === digest(JSON.stringify(this.config())),
+      "CHECK_POLICY_CHANGED",
+      "Check policy changed during verification; retry"
+    );
+    for (const c of commands)
+      this.prepared.set(c.commandId, {
+        hash: digest(JSON.stringify(c)),
+        at: Date.now(),
+        policy,
+        evidence: new Set(evidence.keys())
+      });
+    for (const [key, v] of this.prepared) if (v.at < Date.now() - 3e4) this.prepared.delete(key);
+  }
+  verifyCompletion(t, raw) {
+    if (t.data.workType === "research") {
+      assert2(
+        t.data.evidence.some((e) => e.scope === "research"),
+        "RESEARCH_EVIDENCE_REQUIRED",
+        "Research tasks require explicitly labeled research evidence"
+      );
+      return;
+    }
+    const delivery = this.store.get(t.data.deliveryId);
+    const required2 = [
+      ...new Set(delivery.data.workflow.flatMap((s) => s.checks ?? []))
+    ];
+    for (const key of required2) {
+      const evidence = t.data.evidence.find((e) => e.checkId === key);
+      assert2(evidence, "CHECK_REQUIRED", `Missing evidence for ${key}`);
+      const command = commandSchema.parse(raw), prepared = this.prepared.get(command.commandId);
+      assert2(
+        prepared && prepared.hash === digest(JSON.stringify(command)) && prepared.at > Date.now() - 3e4 && prepared.policy === digest(JSON.stringify(this.config())) && prepared.evidence.has(this.evidenceKey(evidence)),
+        "CHECK_PREFLIGHT_REQUIRED",
+        "Verify this exact command and policy asynchronously before completion"
+      );
+    }
+  }
+  batch(raw) {
+    const b = batchSchema.parse(raw), fingerprint = digest(JSON.stringify(b.commands));
+    const previous = this.store.db.prepare("SELECT * FROM import_jobs WHERE id=?").get(b.jobId);
+    if (previous) {
+      assert2(
+        previous.fingerprint === fingerprint,
+        "IDEMPOTENCY_MISMATCH",
+        "Import job ID reused with different commands"
+      );
+      return { ...JSON.parse(String(previous.result)), duplicate: true };
+    }
+    const result = this.store.executeBatch(b.commands, b.preview);
+    const summary = {
+      jobId: b.jobId,
+      preview: b.preview,
+      fingerprint,
+      count: result.length,
+      entities: result.map((v) => ({ id: v.entity.id, version: v.entity.version })),
+      nextStep: b.preview ? "Review the preview and resubmit the same commands with preview=false." : "Continue the next bounded batch with a different jobId."
+    };
+    if (!b.preview)
+      this.store.db.prepare("INSERT INTO import_jobs VALUES(?,?,?)").run(b.jobId, fingerprint, JSON.stringify(summary));
+    return summary;
+  }
+  reconcile(adapterId) {
+    const adapter = this.config().adapters.find((v) => v.id === adapterId);
+    assert2(adapter, "ADAPTER_MISSING", "Configure this manifest adapter explicitly");
+    const file2 = path6.resolve(this.store.root, adapter.path), relative = path6.relative(this.store.root, file2);
+    assert2(
+      !relative.startsWith("..") && !path6.isAbsolute(relative) && fs8.realpathSync.native(file2) === file2 && fs8.statSync(file2).size <= 10485760,
+      "ADAPTER_SCOPE",
+      "Manifest must be a bounded file inside this project without symlinks"
+    );
+    const bytes = fs8.readFileSync(file2), raw = JSON.parse(bytes.toString("utf8"));
+    const tasks = external_exports.array(
+      external_exports.object({ id: external_exports.string().min(1).max(200), status: external_exports.string().max(100) }).passthrough()
+    ).max(1e4).parse(Array.isArray(raw) ? raw : raw.tasks);
+    assert2(
+      new Set(tasks.map((t) => t.id)).size === tasks.length,
+      "DUPLICATE_SOURCE_ID",
+      "Manifest has duplicate task IDs"
+    );
+    const records = this.store.all("task").filter((t) => t.data.source?.adapter === adapterId);
+    const differences = tasks.flatMap((source) => {
+      const matches = records.filter((t2) => t2.data.source.id === source.id);
+      const t = matches[0];
+      const target = adapter.stageMap[source.status];
+      return !t || matches.length > 1 || !target || t.data.stageId !== target ? [
+        {
+          sourceId: source.id,
+          sourceStatus: source.status,
+          taskId: t?.id,
+          expectedVersion: t?.version,
+          targetStage: target ?? null,
+          reason: !t ? "missing-card" : matches.length > 1 ? "ambiguous-source" : !target ? "unmapped-status" : "stage-mismatch"
+        }
+      ] : [];
+    });
+    return {
+      adapterId,
+      fingerprint: digest(bytes),
+      authority: "Manifest defines source checks; Nexo owns coordination. This report never writes either source.",
+      differences,
+      missingFromManifest: records.filter((t) => !tasks.some((v) => v.id === t.data.source.id)).map((t) => t.id),
+      nextStep: "Review differences. Apply explicitly approved versioned commands through batch preview; no automatic overwrites."
+    };
+  }
+  usage(raw) {
+    const sample = usageSchema.parse(raw);
+    assert2(
+      this.config().telemetry,
+      "TELEMETRY_DISABLED",
+      "Opt in with telemetry=true in coordination.json"
+    );
+    assert2(
+      this.store.db.prepare("SELECT id FROM executions WHERE id=?").get(sample.executionId),
+      "EXECUTION_MISSING",
+      "Unknown execution"
+    );
+    const value = JSON.stringify(sample), prior = this.store.db.prepare("SELECT data FROM usage_samples WHERE id=?").get(sample.id);
+    assert2(
+      !prior || prior.data === value,
+      "IDEMPOTENCY_MISMATCH",
+      "Usage ID reused with different content"
+    );
+    this.store.db.prepare("INSERT OR IGNORE INTO usage_samples VALUES(?,?)").run(sample.id, value);
+    return { recorded: true, duplicate: !!prior, localOnly: true };
+  }
+  observe(key, bytes, latency) {
+    this.store.db.prepare(
+      "INSERT INTO coordination_metrics VALUES(?,1,?,?) ON CONFLICT(key) DO UPDATE SET count=count+1,bytes=bytes+excluded.bytes,latency_ms=latency_ms+excluded.latency_ms"
+    ).run(key.slice(0, 120), bytes, latency);
+  }
+  clearTelemetry() {
+    this.store.transaction(() => {
+      this.store.db.exec("DELETE FROM usage_samples; DELETE FROM coordination_metrics;");
+    });
+    return { cleared: true, localOnly: true };
+  }
+  diagnostics() {
+    const s = this.store, cfg = this.config();
+    const workspaces = s.db.prepare("SELECT data FROM workspaces").all().map((r) => JSON.parse(String(r.data)));
+    const usage = cfg.telemetry ? s.db.prepare("SELECT data FROM usage_samples").all().map((r) => JSON.parse(String(r.data))) : [];
+    const totals = usage.reduce(
+      (a, v) => {
+        for (const key of ["input", "cacheRead", "cacheWrite", "output"]) a[key] += v[key];
+        a.samples++;
+        a.estimates += Number(v.source === "estimate");
+        return a;
+      },
+      { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, samples: 0, estimates: 0 }
+    );
+    const bySource = ["provider", "estimate"].map((source) => ({
+      source,
+      ...usage.filter((v) => v.source === source).reduce(
+        (a, v) => {
+          for (const key of ["input", "cacheRead", "cacheWrite", "output"]) a[key] += v[key];
+          return a;
+        },
+        { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 }
+      )
+    }));
+    const groups = /* @__PURE__ */ new Map();
+    for (const sample of usage) {
+      const e = this.executions().find((v) => v.id === sample.executionId);
+      const key = [
+        e?.deliveryId,
+        sample.executionId,
+        e?.model ?? "unknown",
+        sample.category,
+        sample.source
+      ].join(":");
+      const g = groups.get(key) ?? {
+        deliveryId: e?.deliveryId,
+        executionId: sample.executionId,
+        model: e?.model,
+        effort: e?.effort,
+        category: sample.category,
+        source: sample.source,
+        input: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        output: 0,
+        responseBytes: 0,
+        latencyMs: 0,
+        samples: 0
+      };
+      for (const field of [
+        "input",
+        "cacheRead",
+        "cacheWrite",
+        "output",
+        "responseBytes",
+        "latencyMs"
+      ])
+        g[field] += sample[field] ?? 0;
+      g.samples++;
+      groups.set(key, g);
+    }
+    const tasks = s.all("task"), checks = tasks.flatMap(
+      (t) => this.checks(t).map((check2) => ({ taskId: t.id, ...check2 }))
+    );
+    return {
+      canonicalRoot: s.root,
+      projectId: s.config.id,
+      snapshot: s.snapshots.state(),
+      conflicts: s.conflicts().length,
+      workspaces: workspaces.map((w) => ({ ...w, missing: !fs8.existsSync(w.path) })),
+      staleAssignments: s.agents().filter((a) => a.state !== "working").map((a) => this.publicAgent(a)),
+      resources: this.resourceStatus(cfg.resources.map((r) => r.id)),
+      checks,
+      waiting: tasks.filter((t) => t.data.waiting).map((t) => ({ id: t.id, ...this.readiness(t) })),
+      acceptance: s.all("delivery").map((d) => {
+        const children = tasks.filter((t) => t.data.deliveryId === d.id);
+        const pending = children.filter((t) => this.phase(t) !== "done").length;
+        return {
+          id: d.id,
+          pending,
+          ready: children.length > 0 && pending === 0 && !checks.some((c) => children.some((t) => t.id === c.taskId) && c.status !== "PASS")
+        };
+      }),
+      telemetry: {
+        enabled: cfg.telemetry,
+        localOnly: true,
+        totals,
+        bySource,
+        groups: [...groups.values()],
+        billing: "No cost inferred. Provider usage and estimates remain labeled separately."
+      },
+      coordinationMetrics: cfg.telemetry ? s.db.prepare("SELECT * FROM coordination_metrics ORDER BY key").all() : [],
+      modelGuidance: "Use focused context and explicit checkpoints first. Choose models per task complexity; no automatic model downgrade."
+    };
+  }
+  deduplicateHook(key) {
+    const hash3 = digest(key);
+    const now = Date.now();
+    this.store.db.prepare("DELETE FROM hook_seen WHERE at<?").run(now - 36e5);
+    return Number(
+      this.store.db.prepare("INSERT OR IGNORE INTO hook_seen VALUES(?,?)").run(hash3, now).changes
+    ) === 0;
+  }
+};
+
+// src/store.ts
+var schema = `PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS entities(kind TEXT NOT NULL,id TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS entity_kind ON entities(kind);
+CREATE INDEX IF NOT EXISTS entity_parent ON entities(json_extract(data,'$.parentId')) WHERE kind='task';
+CREATE INDEX IF NOT EXISTS entity_delivery ON entities(json_extract(data,'$.deliveryId')) WHERE kind='task';
+CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,command_id TEXT NOT NULL,event TEXT NOT NULL,exported INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS event_command ON events(command_id);
+CREATE INDEX IF NOT EXISTS event_outbox ON events(exported) WHERE exported=0;
+CREATE TABLE IF NOT EXISTS conflicts(event_id TEXT PRIMARY KEY,reason TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS resolutions(event_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS agents(agent_id TEXT PRIMARY KEY,task_id TEXT NOT NULL,token TEXT UNIQUE NOT NULL,fence INTEGER NOT NULL,data TEXT NOT NULL,expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS agent_task ON agents(task_id,expires_at);
+CREATE TABLE IF NOT EXISTS fences(task_id TEXT PRIMARY KEY,value INTEGER NOT NULL);
+CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(id UNINDEXED,title,description,tokenize='unicode61');`;
+var hash2 = (e) => crypto5.createHash("sha256").update(JSON.stringify(e)).digest("hex");
+var parse3 = (r) => ({
+  kind: r.kind,
+  id: r.id,
+  version: r.version,
+  data: JSON.parse(r.data),
+  updatedAt: r.updated_at
+});
+var schemaFor = (kind) => kind === "delivery" ? deliverySchema : kind === "task" ? taskSchema : teamSchema;
+var Store = class {
+  constructor(root2, options = {}) {
+    this.root = root2;
+    this.config = loadConfig(root2);
+    this.dir = localDir(root2);
+    this.eventsDir = this.config.history ? path7.join(root2, ".nexo", "events") : safeEventsDir(root2);
+    this.releaseWriter = acquireWriter(root2);
+    try {
+      this.db = new DatabaseSync3(path7.join(this.dir, "state.sqlite"), { timeout: 5e3 });
+      this.db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
+      this.db.exec(schema);
+      this.db.exec(coordinationTables);
+      this.coordination = new Coordination(this);
+      const version2 = this.db.prepare("SELECT value FROM meta WHERE key=?").get("schema");
+      assert2(
+        !version2 || version2.value === "1",
+        "SCHEMA_VERSION",
+        "Unsupported database version. Update Nexo."
+      );
+      this.db.prepare("INSERT OR IGNORE INTO meta VALUES(?,?)").run("schema", "1");
+      this.snapshots = new Snapshots(
+        this.artifact,
+        () => this.stageSnapshot(),
+        () => this.guardHistory(),
+        () => this.published()
+      );
+      if (!this.meta("generation")) this.put("generation", crypto5.randomUUID());
+      assert2(
+        !this.meta("projectId") || this.meta("projectId") === this.config.id,
+        "PROJECT_CHANGED",
+        "Local database belongs to a different project"
+      );
+      this.put("projectId", this.config.id);
+      assert2(
+        this.config.history || !this.meta("sqliteHistory"),
+        "HISTORY_FORMAT",
+        "Restore the SQLite history configuration or use a separate checkout for legacy branches."
+      );
+      if (this.config.history) {
+        this.restoreHistory(options.mergeCurrent, options.importing);
+        this.put("sqliteHistory", "1");
+      } else this.sync();
+      if (!this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")) {
+        const events = this.events(), frontier = new Set(events.map((e) => e.id));
+        for (const e of events) for (const p of e.parents) frontier.delete(p);
+        this.db.prepare("INSERT INTO meta VALUES(?,?)").run("frontier", JSON.stringify([...frontier].sort()));
+      }
+    } catch (e) {
+      try {
+        this.db?.close();
+      } finally {
+        this.releaseWriter();
+      }
+      throw e;
+    }
+  }
+  root;
+  db;
+  config;
+  dir;
+  eventsDir;
+  revision = 0;
+  durableRevision = 0;
+  changeFloor = 0;
+  changeLog = /* @__PURE__ */ new Map();
+  versions = /* @__PURE__ */ new Map();
+  transactionDepth = 0;
+  batching = false;
+  coordination;
+  onChange = (_durable) => {
+  };
+  snapshots;
+  releaseWriter;
+  closed = false;
+  directoryStamp = "";
+  files = /* @__PURE__ */ new Map();
+  publishedStamp = "";
+  stagedGeneration = "";
+  stagedIdentity = "";
+  // rename may already have completed on disk while its JS callback is queued.
+  // A rename can change ctime, but preserves the file ID, size and mtime.
+  fileIdentity(file2) {
+    const stat = fs9.lstatSync(file2, { bigint: true });
+    assert2(
+      stat.isFile() && !stat.isSymbolicLink(),
+      "INVALID_HISTORY",
+      "Expected a regular snapshot"
+    );
+    return [stat.dev, stat.ino, stat.size, stat.mtimeNs].join(":");
+  }
+  get artifact() {
+    return this.config.history === "sqlite-branch-v1" ? path7.join(this.dir, "project.sqlite") : path7.join(this.root, ".nexo", "project.sqlite");
+  }
+  meta(key) {
+    return this.db.prepare("SELECT value FROM meta WHERE key=?").get(key)?.value;
+  }
+  put(key, value) {
+    this.db.prepare("INSERT OR REPLACE INTO meta VALUES(?,?)").run(key, value);
+  }
+  guardHistory() {
+    const config2 = loadConfig(this.root);
+    assert2(
+      config2.id === this.config.id && config2.history === this.config.history,
+      "PROJECT_CHANGED",
+      "Project configuration changed. Restart the coordinator."
+    );
+    if (!this.config.history) return;
+    const current = fs9.existsSync(this.artifact) ? stamp(this.artifact) : "";
+    assert2(
+      current === this.publishedStamp || current !== "" && this.snapshots.busy && this.stagedIdentity !== "" && this.fileIdentity(this.artifact) === this.stagedIdentity,
+      "HISTORY_CHANGED",
+      "The versioned database changed outside Nexo. Stop and reconcile before resuming."
+    );
+  }
+  published() {
+    assert2(
+      this.fileIdentity(this.artifact) === this.stagedIdentity,
+      "HISTORY_CHANGED",
+      "Snapshot was replaced during publication"
+    );
+    this.stagedIdentity = "";
+    this.publishedStamp = stamp(this.artifact);
+    this.put("published", this.stagedGeneration);
+  }
+  restoreHistory(reconcile = false, importing = false) {
+    const published = this.meta("published"), generation = this.meta("generation");
+    if (!fs9.existsSync(this.artifact)) {
+      assert2(
+        this.config.history !== "sqlite-branch-v1" || importing,
+        "CHECKPOINT_REQUIRED",
+        "Run sync pull to restore the Nexo state branch before starting this checkout."
+      );
+      assert2(
+        !published,
+        "MISSING_HISTORY",
+        "Restore the missing project.sqlite before continuing."
+      );
+      return;
+    }
+    const history = readHistory(this.artifact, this.config.id);
+    this.publishedStamp = history.stamp;
+    if (history.generation === generation) {
+      this.put("published", history.generation);
+      this.snapshots.restored();
+      return;
+    }
+    if (history.generation === published) return;
+    assert2(
+      reconcile || !this.db.prepare("SELECT 1 FROM events LIMIT 1").get() || generation === published,
+      "HISTORY_DIVERGED",
+      "Local changes are pending. Restore the previous snapshot or merge histories offline."
+    );
+    if (reconcile) return;
+    this.transaction(() => {
+      this.replay(history.events);
+      this.db.exec("DELETE FROM resolutions");
+      for (const id2 of history.resolutions)
+        this.db.prepare("INSERT INTO resolutions VALUES(?)").run(id2);
+      this.put("generation", history.generation);
+      this.put("published", history.generation);
+    });
+    this.snapshots.restored();
+  }
+  close() {
+    if (!this.closed) {
+      this.snapshots.stop();
+      this.db.close();
+      this.closed = true;
+      this.releaseWriter();
+    }
+  }
+  get(id2) {
+    const r = this.db.prepare("SELECT * FROM entities WHERE id=?").get(id2);
+    return r ? parse3(r) : void 0;
+  }
+  deliveryTasks(id2) {
+    return this.db.prepare(
+      "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.deliveryId')=? ORDER BY id"
+    ).all(id2).map(parse3);
+  }
+  childrenOf(id2) {
+    return this.db.prepare(
+      "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.parentId')=? ORDER BY id"
+    ).all(id2).map(parse3);
+  }
+  all(kind) {
+    return (kind ? this.db.prepare("SELECT * FROM entities WHERE kind=? ORDER BY id").all(kind) : this.db.prepare("SELECT * FROM entities ORDER BY id").all()).map(parse3);
+  }
+  events() {
+    return this.db.prepare("SELECT event FROM events ORDER BY id").all().map((r) => JSON.parse(r.event));
+  }
+  conflicts() {
+    return this.db.prepare("SELECT * FROM conflicts WHERE event_id NOT IN (SELECT event_id FROM resolutions)").all();
+  }
+  transaction(fn) {
+    const depth = this.transactionDepth;
+    const nested = depth > 0;
+    const name = `nexo_${depth + 1}`;
+    this.db.exec(nested ? `SAVEPOINT ${name}` : "BEGIN IMMEDIATE");
+    this.transactionDepth = depth + 1;
+    try {
+      const value = fn();
+      this.db.exec(nested ? `RELEASE ${name}` : "COMMIT");
+      return value;
+    } catch (e) {
+      this.db.exec(nested ? `ROLLBACK TO ${name}` : "ROLLBACK");
+      if (nested) this.db.exec(`RELEASE ${name}`);
+      throw e;
+    } finally {
+      this.transactionDepth = depth;
+    }
+  }
+  changed(durable = true, touched) {
+    if (this.batching) return;
+    this.revision++;
+    if (durable) {
+      this.durableRevision++;
+      const current = touched ?? this.all();
+      const ids = new Set(current.map((e) => e.id));
+      if (!touched && [...this.versions.keys()].some((key) => !ids.has(key))) {
+        this.changeFloor = this.durableRevision;
+        this.changeLog.clear();
+        this.versions.clear();
+      }
+      for (const e of current) {
+        const stamp2 = crypto5.createHash("sha256").update(JSON.stringify([e.version, e.updatedAt, e.data])).digest("hex");
+        if (this.versions.get(e.id) !== stamp2) this.changeLog.set(e.id, this.durableRevision);
+        this.versions.set(e.id, stamp2);
+      }
+      if (this.changeLog.size > 1e4) {
+        this.changeFloor = this.durableRevision;
+        this.changeLog.clear();
+      }
+      this.snapshots.markDirty();
+    }
+    this.onChange(durable);
+  }
+  validate(command) {
+    const current = this.get(command.id);
+    assert2(
+      command.op === "create" ? !current : current,
+      "NOT_FOUND",
+      command.op === "create" ? "ID already exists" : "Entity not found"
+    );
+    assert2(
+      (current?.version ?? 0) === command.expectedVersion,
+      "VERSION_CONFLICT",
+      "Version changed. Read state and replan."
+    );
+    assert2(
+      !current || current.kind === command.kind,
+      "KIND_MISMATCH",
+      "Entity kind does not match"
+    );
+    const input2 = { ...current?.data ?? {}, ...command.data, id: command.id };
+    const data = schemaFor(command.kind).parse(input2);
+    if (current && command.kind !== "delivery") {
+      assert2(
+        data.deliveryId === current.data.deliveryId,
+        "IMMUTABLE_SCOPE",
+        "Do not move cards or teams between deliveries"
+      );
+    }
+    if (command.kind === "delivery") {
+      assert2(
+        current?.data.status !== "accepted",
+        "ACCEPTED_DELIVERY",
+        "Accepted deliveries are immutable. Create a new delivery."
+      );
+      assert2(
+        command.op === "accept" || data.status !== "accepted",
+        "ACCEPT_REQUIRED",
+        "Use accept to accept the delivery"
+      );
+      if (data.revisionOf) {
+        const previous = this.get(data.revisionOf);
+        assert2(
+          previous?.kind === "delivery",
+          "INVALID_REVISION",
+          "Previous delivery does not exist"
+        );
+      }
+      const tasks = current ? this.deliveryTasks(data.id) : [];
+      for (const t of tasks)
+        assert2(
+          data.workflow.some((s) => s.id === t.data.stageId),
+          "STAGE_IN_USE",
+          "A stage in use cannot be removed"
+        );
+      if (current) {
+        for (const t of tasks) {
+          const old = current.data.workflow.find((s) => s.id === t.data.stageId);
+          const next = data.workflow.find((s) => s.id === t.data.stageId);
+          assert2(
+            old?.phase === next?.phase,
+            "STAGE_IN_USE",
+            "Do not change the meaning of a stage in use; create another stage"
+          );
+        }
+      }
+      if (command.op === "accept") {
+        assert2(
+          tasks.length && tasks.every(
+            (t) => data.workflow.find((s) => s.id === t.data.stageId)?.phase === "done"
+          ),
+          "INCOMPLETE_DELIVERY",
+          "All cards must be completed"
+        );
+        assert2(data.result?.trim(), "RESULT_REQUIRED", "Record the delivery result");
+        assert2(
+          !this.agents().some((a) => tasks.some((t) => t.id === a.taskId) && a.state === "working"),
+          "ACTIVE_AGENTS",
+          "Release the agents before accepting"
+        );
+        data.status = "accepted";
+      }
+    } else {
+      const delivery = this.get(data.deliveryId);
+      assert2(delivery?.kind === "delivery", "INVALID_DELIVERY", "Delivery not found");
+      assert2(
+        delivery.data.status !== "accepted",
+        "ACCEPTED_DELIVERY",
+        "Accepted deliveries are immutable"
+      );
+      assert2(command.op !== "accept", "INVALID_OPERATION", "Use update for cards and teams");
+      if (command.kind === "task") {
+        assert2(
+          delivery.data.workflow.some((s) => s.id === data.stageId),
+          "INVALID_STAGE",
+          "Stage does not exist in the delivery"
+        );
+        if (data.teamId) {
+          const team = this.get(data.teamId);
+          assert2(
+            team?.kind === "team" && team.data.deliveryId === data.deliveryId,
+            "INVALID_TEAM",
+            "Team does not belong to the delivery"
+          );
+        }
+        if (data.parentId) {
+          const parent = this.get(data.parentId);
+          assert2(
+            parent?.kind === "task" && parent.data.deliveryId === data.deliveryId,
+            "INVALID_PARENT",
+            "Parent card does not belong to the delivery"
+          );
+          assert2(
+            this.get(parent.data.deliveryId)?.data.workflow.find(
+              (s) => s.id === parent.data.stageId
+            )?.phase !== "done",
+            "PARENT_DONE",
+            "Reopen the parent before changing its composition"
+          );
+        }
+        assert2(
+          new Set(data.dependencies).size === data.dependencies.length,
+          "DUPLICATE_DEPENDENCY",
+          "Duplicate dependencies"
+        );
+        for (const dep of data.dependencies)
+          assert2(this.get(dep)?.kind === "task", "INVALID_DEPENDENCY", "Dependency does not exist");
+        const tasks = /* @__PURE__ */ new Map([[data.id, data]]);
+        const taskData = (id2) => {
+          if (!tasks.has(id2)) tasks.set(id2, this.get(id2)?.data);
+          return tasks.get(id2);
+        };
+        const childData = (id2) => {
+          const list = this.db.prepare(
+            "SELECT * FROM entities WHERE kind='task' AND json_extract(data,'$.parentId')=?"
+          ).all(id2).map(parse3).filter((t) => t.id !== data.id).map((t) => t.data);
+          if (data.parentId === id2) list.push(data);
+          return list;
+        };
+        const graphChanged = current ? current.data.parentId !== data.parentId || JSON.stringify(current.data.dependencies) !== JSON.stringify(data.dependencies) : !!data.parentId;
+        if (graphChanged) {
+          assertAcyclic(
+            data.id,
+            (node2) => taskData(node2)?.parentId ? [taskData(node2).parentId] : [],
+            "Cycle in hierarchy or dependencies"
+          );
+          assertAcyclic(
+            data.id,
+            (node2) => taskData(node2)?.dependencies ?? [],
+            "Cycle in hierarchy or dependencies"
+          );
+          assertAcyclic(
+            data.id,
+            (node2) => [
+              ...taskData(node2)?.dependencies ?? [],
+              ...childData(node2).map((t) => t.id)
+            ],
+            "Dependency blocks its own hierarchy"
+          );
+        }
+        const isDone = (t) => {
+          const d = this.get(t.deliveryId);
+          return d?.data.workflow.find((s) => s.id === t.stageId)?.phase === "done";
+        };
+        const phase = delivery.data.workflow.find((s) => s.id === data.stageId).phase;
+        if (phase === "done" || phase === "active") {
+          assert2(
+            !data.blocker,
+            "BLOCKED",
+            "Resolve the blocker before starting or completing work"
+          );
+          assert2(
+            data.dependencies.every((dep) => isDone(taskData(dep))),
+            "DEPENDENCIES_PENDING",
+            "Dependencies must be completed"
+          );
+        }
+        if (phase === "done") {
+          assert2(!data.waiting, "WAITING", "Resolve the waiting reason before completion");
+          assert2(
+            childData(data.id).every(isDone),
+            "CHILDREN_PENDING",
+            "Subtasks must be completed"
+          );
+          assert2(
+            data.result.trim() && data.evidence.length,
+            "EVIDENCE_REQUIRED",
+            "Completion requires a result and evidence"
+          );
+          const gates = delivery.data.workflow.filter((s) => s.gate);
+          if (gates.length && data.workType !== "research")
+            assert2(
+              data.evidence.some((e) => e.commit),
+              "COMMIT_REQUIRED",
+              "A gated delivery requires evidence linked to the validated commit"
+            );
+        }
+        if (current && isDone(current.data) && phase !== "done") {
+          assert2(
+            !this.all("task").map((t) => t.id === data.id ? data : t.data).some(
+              (t) => isDone(t) && (t.dependencies.includes(data.id) || t.id === data.parentId)
+            ),
+            "COMPLETED_DEPENDENT",
+            "Reopen completed dependents before this card"
+          );
+        }
+      }
+    }
+    return {
+      kind: command.kind,
+      id: data.id,
+      version: (current?.version ?? 0) + 1,
+      data,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+  }
+  apply(event) {
+    const entity = this.validate(event.command);
+    entity.updatedAt = event.at;
+    this.db.prepare(
+      "INSERT INTO entities VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET version=excluded.version,data=excluded.data,updated_at=excluded.updated_at"
+    ).run(entity.kind, entity.id, entity.version, JSON.stringify(entity.data), event.at);
+    const rowid = this.db.prepare("SELECT rowid FROM entities WHERE id=?").get(entity.id).rowid;
+    this.db.prepare("DELETE FROM search WHERE rowid=?").run(rowid);
+    this.db.prepare("INSERT INTO search(rowid,id,title,description) VALUES(?,?,?,?)").run(rowid, entity.id, entity.data.title, entity.data.description);
+    return entity;
+  }
+  execute(raw) {
+    const command = commandSchema.parse(raw);
+    if (!this.batching) this.sync(false);
+    assert2(
+      !this.conflicts().length,
+      "MERGE_CONFLICT",
+      "Divergent events require resolution. Run doctor."
+    );
+    const duplicate = this.db.prepare("SELECT event FROM events WHERE command_id=?").get(command.commandId);
+    if (duplicate) {
+      const original = JSON.parse(duplicate.event);
+      const { leaseToken: _, ...clean } = command;
+      assert2(
+        JSON.stringify(original.command) === JSON.stringify(clean),
+        "IDEMPOTENCY_MISMATCH",
+        "commandId reused with different content"
+      );
+      if (!this.batching) this.exportEvents();
+      return { entity: this.get(command.id), eventId: original.id, duplicate: true };
+    }
+    if (command.kind === "task" && Array.isArray(command.data.evidence)) {
+      const fields = /* @__PURE__ */ new Set([
+        "label",
+        "url",
+        "commit",
+        "repoId",
+        "checkId",
+        "runId",
+        "fingerprint",
+        "status",
+        "scope",
+        "artifact"
+      ]);
+      for (const evidence of command.data.evidence)
+        if (evidence && typeof evidence === "object")
+          assert2(
+            Object.keys(evidence).every((key) => fields.has(key)),
+            "INVALID_EVIDENCE_FIELDS",
+            "Evidence contains unsupported fields; keep lease credentials only in runtime context",
+            400
+          );
+    }
+    const result = this.transaction(() => {
+      const claims = this.agents().filter(
+        (a) => a.taskId === command.id && a.role === "executor" && a.state === "working"
+      );
+      if (command.kind === "task" && claims.length)
+        assert2(
+          command.leaseToken === claims[0].token,
+          "LEASE_REQUIRED",
+          "An active card requires its current lease"
+        );
+      if (command.leaseToken)
+        assert2(
+          this.agents().some(
+            (a) => a.token === command.leaseToken && a.taskId === command.id && a.state === "working"
+          ),
+          "STALE_LEASE",
+          "Lease expired or replaced"
+        );
+      if (command.kind === "task") {
+        const current = this.get(command.id);
+        const d = current ? this.get(current.data.deliveryId) : void 0;
+        if (d?.data.workflow.find((s) => s.id === command.data.stageId)?.phase === "done")
+          assert2(
+            !this.agents().some(
+              (a) => a.taskId === command.id && a.state === "working" && a.token !== command.leaseToken
+            ),
+            "ACTIVE_COLLABORATORS",
+            "Wait for collaborators to release the card"
+          );
+      }
+      if (command.kind === "task" && this.db.prepare("SELECT value FROM fences WHERE task_id=?").get(command.id)) {
+        const task = this.get(command.id);
+        const delivery = task ? this.get(task.data.deliveryId) : void 0;
+        if (delivery?.data.workflow.find((s) => s.id === command.data.stageId)?.phase === "done")
+          assert2(
+            command.leaseToken,
+            "LEASE_REQUIRED",
+            "A previously claimed card requires a valid lease for completion"
+          );
+      }
+      const { leaseToken: _, ...clean } = command;
+      if (command.kind === "task") {
+        const next = this.validate(command);
+        if (this.coordination.phase(next) === "done")
+          this.coordination.verifyCompletion(next, command);
+      }
+      if (command.kind === "delivery" && command.op === "accept")
+        for (const task of this.deliveryTasks(command.id))
+          this.coordination.verifyCompletion(task, command);
+      const parents = JSON.parse(
+        String(
+          this.db.prepare("SELECT value FROM meta WHERE key=?").get("frontier")?.value ?? "[]"
+        )
+      );
+      const body = {
+        schema: 1,
+        projectId: this.config.id,
+        id: crypto5.randomUUID(),
+        parents,
+        at: (/* @__PURE__ */ new Date()).toISOString(),
+        command: clean
+      };
+      const event = { ...body, hash: hash2(body) };
+      const entity = this.apply(event);
+      this.put("generation", crypto5.randomUUID());
+      this.db.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,?)").run(event.id, command.commandId, JSON.stringify(event), this.config.history ? 1 : 0);
+      this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([event.id]));
+      if (command.kind === "task") {
+        const d = this.get(entity.data.deliveryId);
+        if (d?.data.workflow.find((s) => s.id === entity.data.stageId)?.phase === "done")
+          for (const a of this.agents().filter((a2) => a2.taskId === command.id)) {
+            this.coordination.finish(a, "completed");
+            this.db.prepare("DELETE FROM agents WHERE token=?").run(a.token);
+          }
+      }
+      return { entity, eventId: event.id, duplicate: false };
+    });
+    this.changed(true, [result.entity]);
+    if (!this.batching) this.exportEvents();
+    return result;
+  }
+  executeBatch(commands, preview = true) {
+    this.sync(false);
+    assert2(!this.batching, "BATCH_ACTIVE", "Nested batches are not supported");
+    const rollback = new Error("preview");
+    let results = [];
+    this.batching = true;
+    try {
+      this.transaction(() => {
+        results = commands.map((command) => this.execute(command));
+        if (preview) throw rollback;
+      });
+    } catch (error62) {
+      if (error62 !== rollback) throw error62;
+    } finally {
+      this.batching = false;
+    }
+    if (!preview) {
+      this.changed(
+        true,
+        results.map((r) => r.entity)
+      );
+      this.exportEvents();
+    }
+    return results;
+  }
+  exportEvents() {
+    if (this.config.history) return;
+    const pending = this.db.prepare("SELECT event FROM events WHERE exported=0 ORDER BY rowid").all().map((row) => JSON.parse(String(row.event)));
+    if (!pending.length) return;
+    for (const event of pending) {
+      const file2 = path7.join(this.eventsDir, event.id + ".json");
+      if (!fs9.existsSync(file2)) atomicWrite(file2, JSON.stringify(event, null, 2) + "\n");
+      else
+        assert2(
+          looseEvent(file2, this.config.id).hash === event.hash,
+          "EVENT_CHANGED",
+          "Outbox disagrees with history"
+        );
+      this.files.set(path7.basename(file2), stamp(file2));
+    }
+    this.db.exec("UPDATE events SET exported=1 WHERE exported=0");
+    this.directoryStamp = String(fs9.statSync(this.eventsDir).mtimeMs);
+  }
+  requireIdle() {
+    assert2(
+      !this.agents().some((a) => a.state === "working"),
+      "ACTIVE_LEASES",
+      "Finish active assignments first"
+    );
+  }
+  async migrateHistory() {
+    this.requireIdle();
+    this.sync();
+    this.readResolutions();
+    assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve history conflicts first");
+    await this.snapshot();
+    const saved = readHistory(this.artifact, this.config.id);
+    const events = this.events();
+    assert2(
+      saved.events.size === events.length && events.every((e) => e.hash === saved.events.get(e.id)?.hash),
+      "INVALID_HISTORY",
+      "Migration verification failed"
+    );
+    const leftovers = fs9.existsSync(this.eventsDir) && fs9.readdirSync(this.eventsDir).some((name) => loose.test(name));
+    let backup;
+    if (!this.config.history || leftovers || fs9.existsSync(path7.join(this.root, ".nexo", "resolutions.json"))) {
+      backup = fs9.mkdtempSync(path7.join(this.dir, "migration-"));
+      const copy = path7.join(backup, ".nexo", "project.sqlite");
+      atomicWrite(copy, fs9.readFileSync(this.artifact));
+      const verified = readHistory(copy, this.config.id);
+      assert2(
+        verified.generation === saved.generation && verified.events.size === events.length && events.every((e) => verified.events.get(e.id)?.hash === e.hash) && JSON.stringify(verified.resolutions) === JSON.stringify(saved.resolutions) && stamp(this.artifact) === saved.stamp,
+        "INVALID_HISTORY",
+        "Recovery copy verification failed"
+      );
+      atomicWrite(
+        path7.join(backup, ".nexo", "project.json"),
+        JSON.stringify({ ...this.config, history: "sqlite-v1" }, null, 2) + "\n"
+      );
+      loadConfig(backup);
+    }
+    if (!this.config.history) {
+      this.config = { ...this.config, history: "sqlite-v1" };
+      atomicWrite(
+        path7.join(this.root, ".nexo", "project.json"),
+        JSON.stringify(this.config, null, 2) + "\n"
+      );
+    }
+    this.put("sqliteHistory", "1");
+    let removed = 0;
+    if (fs9.existsSync(this.eventsDir)) {
+      safeEventsDir(this.root);
+      for (const name of fs9.readdirSync(this.eventsDir).filter((n) => loose.test(n))) {
+        const file3 = path7.join(this.eventsDir, name);
+        const e = looseEvent(file3, this.config.id);
+        assert2(
+          saved.events.get(e.id)?.hash === e.hash,
+          "EVENT_CHANGED",
+          "History changed during migration"
+        );
+        fs9.unlinkSync(file3);
+        removed++;
+      }
+    }
+    const file2 = path7.join(this.root, ".nexo", "resolutions.json");
+    if (fs9.existsSync(file2)) {
+      stamp(file2);
+      const ids = JSON.parse(fs9.readFileSync(file2, "utf8"));
+      if (Array.isArray(ids) && JSON.stringify(ids.sort()) === JSON.stringify(saved.resolutions))
+        fs9.unlinkSync(file2);
+    }
+    return { events: events.length, removed, history: this.config.history, backup };
+  }
+  async mergeHistory(file2) {
+    this.requireIdle();
+    assert2(this.config.history, "HISTORY_FORMAT", "Migrate to SQLite history first");
+    this.guardHistory();
+    const other = readHistory(file2, this.config.id);
+    const known = new Map(this.events().map((e) => [e.id, e]));
+    for (const [id2, e] of other.events) {
+      assert2(
+        !known.has(id2) || known.get(id2).hash === e.hash,
+        "EVENT_CHANGED",
+        "An immutable event was changed"
+      );
+      known.set(id2, e);
+    }
+    this.transaction(() => {
+      this.replay(known);
+      for (const id2 of other.resolutions)
+        this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+    });
+    this.changed();
+    await this.snapshot();
+    return { events: known.size, conflicts: this.conflicts() };
+  }
+  historyChanged(name) {
+    if (!name) return true;
+    if (!loose.test(name)) return false;
+    try {
+      return this.files.get(name) !== stamp(path7.join(this.eventsDir, name));
+    } catch {
+      return true;
+    }
+  }
+  sync(force = true) {
+    if (this.config.history) {
+      this.guardHistory();
+      return false;
+    }
+    this.exportEvents();
+    const directoryStamp = String(fs9.statSync(this.eventsDir).mtimeMs);
+    if (!force && directoryStamp === this.directoryStamp) return false;
+    const names = fs9.readdirSync(this.eventsDir).filter((n) => loose.test(n));
+    const files = new Map(names.map((name) => [name, stamp(path7.join(this.eventsDir, name))]));
+    if (this.directoryStamp && files.size === this.files.size && names.every((n) => files.get(n) === this.files.get(n))) {
+      this.directoryStamp = directoryStamp;
+      return false;
+    }
+    const existing = new Map(this.events().map((e) => [e.id, e]));
+    const known = /* @__PURE__ */ new Map();
+    let dirty = false;
+    for (const name of names) {
+      const event = looseEvent(path7.join(this.eventsDir, name), this.config.id);
+      const prior = existing.get(event.id);
+      assert2(
+        !prior || prior.hash === event.hash,
+        "EVENT_CHANGED",
+        "An immutable event was changed"
+      );
+      if (!prior) dirty = true;
+      known.set(event.id, event);
+    }
+    if (known.size !== existing.size) dirty = true;
+    if (dirty) {
+      this.replay(known);
+      this.changed();
+    }
+    this.files = files;
+    this.directoryStamp = directoryStamp;
+    return dirty;
+  }
+  replay(known) {
+    const children = /* @__PURE__ */ new Map(), missing = /* @__PURE__ */ new Map();
+    const ordered = [];
+    let ready = [];
+    for (const event of known.values()) {
+      if (!event.parents.length) ready.push(event);
+      missing.set(event.id, event.parents.length);
+      for (const parent of event.parents) {
+        if (!children.has(parent)) children.set(parent, []);
+        children.get(parent).push(event);
+      }
+    }
+    while (ready.length) {
+      const next = [];
+      for (const event of ready.sort((a, b) => a.id.localeCompare(b.id))) {
+        ordered.push(event);
+        for (const child of children.get(event.id) ?? []) {
+          const count = missing.get(child.id) - 1;
+          missing.set(child.id, count);
+          if (!count) next.push(child);
+        }
+      }
+      ready = next;
+    }
+    assert2(
+      ordered.length === known.size,
+      "MISSING_EVENTS",
+      "Missing parent events or a cycle. Restore the files before continuing."
+    );
+    this.transaction(() => {
+      this.db.exec(
+        "DELETE FROM agents;DELETE FROM entities;DELETE FROM search;DELETE FROM events;DELETE FROM conflicts;"
+      );
+      this.put("generation", crypto5.randomUUID());
+      const failed = /* @__PURE__ */ new Set(), commands = /* @__PURE__ */ new Map();
+      for (const event of ordered) {
+        try {
+          assert2(
+            !event.parents.some((id2) => failed.has(id2)),
+            "CAUSAL_CONFLICT",
+            "Event depends on a conflicting change"
+          );
+          const serialized = JSON.stringify(event.command), previous = commands.get(event.command.commandId);
+          assert2(
+            previous === void 0 || previous === serialized,
+            "IDEMPOTENCY_MISMATCH",
+            "commandId repeated with different content"
+          );
+          if (previous === void 0) {
+            this.apply(event);
+            commands.set(event.command.commandId, serialized);
+          }
+        } catch (e) {
+          failed.add(event.id);
+          this.db.prepare("INSERT INTO conflicts VALUES(?,?)").run(event.id, e instanceof Error ? e.message : String(e));
+        }
+        this.db.prepare("INSERT INTO events(id,command_id,event,exported) VALUES(?,?,?,1)").run(event.id, event.command.commandId, JSON.stringify(event));
+      }
+      this.db.exec("DELETE FROM agents;");
+      const frontier = new Set(ordered.map((e) => e.id));
+      for (const e of ordered) for (const p of e.parents) frontier.delete(p);
+      this.db.prepare("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("frontier", JSON.stringify([...frontier].sort()));
+    });
+  }
+  resolve(eventIds) {
+    const file2 = path7.join(this.root, ".nexo", "resolutions.json");
+    const previous = !this.config.history && fs9.existsSync(file2) ? JSON.parse(fs9.readFileSync(file2, "utf8")) : [];
+    const valid = new Set(
+      this.db.prepare("SELECT event_id FROM conflicts").all().map((r) => r.event_id)
+    );
+    assert2(
+      eventIds.every((id2) => valid.has(id2)),
+      "INVALID_RESOLUTION",
+      "Event is not in conflict"
+    );
+    if (this.config.history) {
+      this.guardHistory();
+      this.transaction(() => {
+        for (const id2 of eventIds)
+          this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+        this.put("generation", crypto5.randomUUID());
+      });
+      this.changed();
+      return;
+    }
+    atomicWrite(
+      file2,
+      JSON.stringify([.../* @__PURE__ */ new Set([...previous, ...eventIds])].sort(), null, 2) + "\n"
+    );
+    this.readResolutions();
+  }
+  readResolutions() {
+    if (this.config.history) return;
+    const file2 = path7.join(this.root, ".nexo", "resolutions.json");
+    if (fs9.existsSync(file2)) {
+      const ids = JSON.parse(fs9.readFileSync(file2, "utf8"));
+      assert2(
+        Array.isArray(ids) && ids.every((id2) => typeof id2 === "string" && /^[0-9a-f-]{36}$/.test(id2)),
+        "INVALID_RESOLUTION",
+        "Invalid resolutions"
+      );
+      const previous = this.db.prepare("SELECT event_id FROM resolutions ORDER BY event_id").all().map((r) => r.event_id);
+      const next = [...new Set(ids)].sort();
+      if (JSON.stringify(previous) === JSON.stringify(next)) return;
+      this.transaction(() => {
+        this.db.exec("DELETE FROM resolutions");
+        for (const id2 of ids)
+          this.db.prepare("INSERT OR IGNORE INTO resolutions VALUES(?)").run(id2);
+      });
+      this.changed();
+    }
+  }
+  checkpointGeneration() {
+    return String(this.meta("published") ?? "");
+  }
+  snapshot() {
+    return this.snapshots.flush();
+  }
+  async stageSnapshot() {
+    this.stagedIdentity = "";
+    this.guardHistory();
+    this.exportEvents();
+    const temp = path7.join(this.dir, "snapshot-v2-" + crypto5.randomUUID() + ".sqlite");
+    try {
+      await new Promise((resolve, reject) => {
+        const worker = new Worker(new URL("./snapshot-worker.mjs", import.meta.url), {
+          execArgv: [],
+          workerData: {
+            file: path7.join(this.dir, "state.sqlite"),
+            temp,
+            schema,
+            project: this.config.id
+          }
+        });
+        worker.once("message", (value) => {
+          this.stagedGeneration = value;
+        });
+        worker.once("error", reject);
+        worker.once(
+          "exit",
+          (code) => code === 0 ? resolve() : reject(new Error("Snapshot worker exited with code " + code))
+        );
+      });
+      this.stagedIdentity = this.fileIdentity(temp);
+      return temp;
+    } catch (error62) {
+      await fs9.promises.rm(temp, { force: true }).catch(() => {
+      });
+      throw error62;
+    }
+  }
+  agents() {
+    const now = Date.now();
+    return this.db.prepare("SELECT data,token,fence,expires_at FROM agents ORDER BY agent_id").all().map((r) => ({
+      ...JSON.parse(r.data),
+      token: r.token,
+      fence: r.fence,
+      expiresAt: r.expires_at,
+      state: Number(r.expires_at) > now ? "working" : "lost_contact"
+    }));
+  }
+  quick(raw) {
+    const input2 = quickSchema.parse(raw);
+    assert2(
+      this.coordination.config().quickWork,
+      "TRACKING_REQUIRED",
+      "This project requires a tracked task"
+    );
+    const claim2 = claimSchema.parse({ ...input2, taskId: "quick" });
+    claim2.taskId = "@quick:" + claim2.agentId;
+    return this.acquire(claim2, true);
+  }
+  claim(raw) {
+    return this.acquire(claimSchema.parse(raw), false);
+  }
+  acquire(claim2, quick) {
+    claim2.scopes = [...new Set(claim2.scopes.map(normalizeScope))].sort();
+    if (quick)
+      assert2(
+        claim2.scopes.every(
+          (s) => s !== "." && s.length > 0 && !s.split("/").some((p) => !p || p === ".")
+        ),
+        "INVALID_SCOPE",
+        "Quick work requires explicit narrow paths"
+      );
+    this.sync(false);
+    assert2(!this.conflicts().length, "MERGE_CONFLICT", "Resolve conflicts before starting work");
+    const existing = this.agents().find(
+      (a) => a.agentId === claim2.agentId && a.state === "working"
+    );
+    if (existing) {
+      const resources = [
+        .../* @__PURE__ */ new Set([...this.get(claim2.taskId)?.data.resources ?? [], ...claim2.resources])
+      ].sort();
+      const same = existing.taskId === claim2.taskId && existing.sessionId === claim2.sessionId && existing.role === claim2.role && existing.teamId === claim2.teamId && existing.workspaceId === claim2.workspaceId && JSON.stringify([...existing.scopes].sort()) === JSON.stringify(claim2.scopes) && JSON.stringify([...existing.resources ?? []].sort()) === JSON.stringify(resources) && (!claim2.executionId || claim2.executionId === existing.executionId);
+      if (same) return { ...existing, duplicate: true };
+      throw new NexoError(
+        "AGENT_ACTIVE",
+        "Agent owns another execution or scope; recover its assignment, checkpoint and release before switching.",
+        409,
+        {
+          taskId: existing.taskId,
+          executionId: existing.executionId,
+          expiresAt: existing.expiresAt,
+          fence: existing.fence
+        }
+      );
+    }
+    const agent = this.transaction(() => {
+      const task = this.get(claim2.taskId);
+      if (!quick) {
+        assert2(task?.kind === "task", "INVALID_TASK", "Card not found");
+        const delivery = this.get(task.data.deliveryId);
+        assert2(delivery.data.status !== "accepted", "ACCEPTED_DELIVERY", "Accepted delivery");
+        assert2(!task.data.blocker, "BLOCKED", "Card blocked");
+        assert2(
+          task.data.dependencies.every((id2) => {
+            const d = this.get(id2);
+            return this.get(d.data.deliveryId)?.data.workflow.find((s) => s.id === d.data.stageId)?.phase === "done";
+          }),
+          "DEPENDENCIES_PENDING",
+          "Pending dependencies"
+        );
+        assert2(
+          delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase !== "done",
+          "ALREADY_DONE",
+          "Card completed"
+        );
+        assert2(
+          !this.agents().some((a) => a.agentId === claim2.agentId && a.state === "working"),
+          "AGENT_ACTIVE",
+          "Agent already registered; use heartbeat"
+        );
+      }
+      const active = this.agents().filter((a) => a.state === "working");
+      this.coordination.validateClaim(claim2, quick);
+      assert2(active.length < this.config.maxAgents, "CAPACITY", "Project capacity reached");
+      if (claim2.teamId && task) {
+        const team = this.get(claim2.teamId);
+        assert2(
+          team?.kind === "team" && team.data.deliveryId === task.data.deliveryId,
+          "INVALID_TEAM",
+          "Invalid team"
+        );
+        assert2(
+          !task.data.teamId || task.data.teamId === claim2.teamId,
+          "INVALID_TEAM",
+          "Team is not responsible for this card"
+        );
+        assert2(
+          active.filter((a) => a.teamId === claim2.teamId).length < team.data.maxAgents,
+          "CAPACITY",
+          "Team capacity reached"
+        );
+        const teams = new Set(
+          active.filter((a) => this.get(a.taskId)?.data.deliveryId === task.data.deliveryId).map((a) => a.teamId).filter(Boolean)
+        );
+        teams.add(claim2.teamId);
+        assert2(
+          teams.size <= this.config.maxTeamsPerDelivery,
+          "CAPACITY",
+          "Parallel team limit reached"
+        );
+      }
+      assert2(
+        claim2.role !== "executor" || !active.some((a) => a.taskId === claim2.taskId && a.role === "executor"),
+        "TASK_CLAIMED",
+        "Another executor already owns this card"
+      );
+      const scopes = claim2.scopes.map(normalizeScope);
+      claim2.scopes = scopes;
+      if (claim2.role !== "reviewer")
+        for (const a of active.filter(
+          (a2) => a2.role !== "reviewer" && (a2.workspaceId ? this.coordination.workspace(a2.workspaceId)?.path : this.root) === (claim2.workspaceId ? this.coordination.workspace(claim2.workspaceId)?.path : this.root)
+        ))
+          assert2(
+            !scopes.some((s) => a.scopes.some((t) => overlap(s, t))),
+            "SCOPE_CONFLICT",
+            "Write scope owned by " + a.name
+          );
+      const fence = Number(
+        this.db.prepare("SELECT value FROM fences WHERE task_id=?").get(claim2.taskId)?.value ?? 0
+      ) + 1;
+      this.db.prepare(
+        "INSERT INTO fences VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET value=excluded.value"
+      ).run(claim2.taskId, fence);
+      const agent2 = {
+        ...claim2,
+        executionId: claim2.executionId ?? crypto5.randomUUID(),
+        token: crypto5.randomBytes(32).toString("base64url"),
+        fence,
+        startedAt: Date.now(),
+        expiresAt: Date.now() + claim2.ttlSeconds * 1e3,
+        state: "working"
+      };
+      const previous = this.agents().find((a) => a.agentId === agent2.agentId);
+      if (previous) this.coordination.finish(previous);
+      this.db.prepare("INSERT OR REPLACE INTO agents VALUES(?,?,?,?,?,?)").run(
+        agent2.agentId,
+        agent2.taskId,
+        agent2.token,
+        fence,
+        JSON.stringify(agent2),
+        agent2.expiresAt
+      );
+      if (!quick) this.coordination.begin(agent2);
+      return agent2;
+    });
+    if (quick) {
+      this.changed(false);
+      return agent;
+    }
+    try {
+      const task = this.get(claim2.taskId), delivery = this.get(task.data.deliveryId);
+      if (delivery.data.workflow.find((s) => s.id === task.data.stageId)?.phase === "queued") {
+        const active = (claim2.role === "reviewer" ? delivery.data.workflow.find((s) => s.phase === "review") : void 0) ?? delivery.data.workflow.find((s) => s.phase === "active");
+        if (active)
+          this.execute({
+            commandId: crypto5.randomUUID(),
+            actor: claim2.agentId,
+            op: "update",
+            kind: "task",
+            id: task.id,
+            expectedVersion: task.version,
+            data: { stageId: active.id },
+            leaseToken: agent.token
+          });
+      }
+      if (delivery.data.status === "planned")
+        this.execute({
+          commandId: crypto5.randomUUID(),
+          actor: claim2.agentId,
+          op: "update",
+          kind: "delivery",
+          id: delivery.id,
+          expectedVersion: delivery.version,
+          data: { status: "active" }
+        });
+    } catch (e) {
+      this.release(agent.token);
+      throw e;
+    }
+    this.changed(false);
+    return agent;
+  }
+  heartbeat(token, activity) {
+    return this.transaction(() => {
+      const agent = this.agents().find((a) => a.token === token);
+      assert2(agent?.state === "working", "STALE_LEASE", "Lease expired or replaced");
+      if (activity) agent.activity = activity.slice(0, 500);
+      agent.expiresAt = Date.now() + agent.ttlSeconds * 1e3;
+      this.db.prepare("UPDATE agents SET data=?,expires_at=? WHERE token=?").run(JSON.stringify(agent), agent.expiresAt, token);
+      this.changed(false);
+      return agent;
+    });
+  }
+  release(token) {
+    const agent = this.agents().find((a) => a.token === token);
+    if (agent) this.coordination.finish(agent);
+    this.db.prepare("DELETE FROM agents WHERE token=?").run(token);
+    this.changed(false);
+    return { released: true };
+  }
+  releaseSession(sessionId) {
+    for (const a of this.agents()) if (a.sessionId === sessionId) this.release(a.token);
+  }
+  state() {
+    this.readResolutions();
+    return {
+      schemaVersion: 1,
+      project: this.config,
+      revision: this.revision,
+      entities: this.all(),
+      agents: this.agents().map(({ token, ...a }) => a),
+      conflicts: this.conflicts(),
+      eventCount: Number(this.db.prepare("SELECT COUNT(*) n FROM events").get()?.n ?? 0)
+    };
+  }
+  search(query) {
+    assert2(query.length <= 200, "INVALID_SEARCH", "Search query is too long", 400);
+    const words = query.match(/[\p{L}\p{N}_-]+/gu) ?? [];
+    if (!words.length) return [];
+    const q = words.map((w) => '"' + w + '"*').join(" AND ");
+    return this.db.prepare("SELECT id FROM search WHERE search MATCH ? ORDER BY rank LIMIT 50").all(q).map((r) => this.get(r.id));
+  }
+};
+function normalizeScope(scope) {
+  const s = scope.replaceAll("\\", "/").replace(/\/$/, "");
+  assert2(
+    s === "." || s.length > 0 && !s.split("/").some((p) => p === "." || !p) && !s.startsWith("/") && !s.includes(":") && !s.split("/").includes("..") && !s.includes("*"),
+    "INVALID_SCOPE",
+    "Use explicit relative paths without .. or globs",
+    400
+  );
+  return s;
+}
+function overlap(a, b) {
+  if (process.platform === "win32") {
+    a = a.toLowerCase();
+    b = b.toLowerCase();
+  }
+  return a === "." || b === "." || a === b || a.startsWith(b + "/") || b.startsWith(a + "/");
+}
+function assertAcyclic(start, next, message) {
+  const states = /* @__PURE__ */ new Map(), stack = [[start, false]];
+  while (stack.length) {
+    const [node2, leave] = stack.pop();
+    if (leave) {
+      states.set(node2, 2);
+      continue;
+    }
+    assert2(states.get(node2) !== 1, "CYCLE", message);
+    if (states.get(node2) === 2) continue;
+    states.set(node2, 1);
+    stack.push([node2, true]);
+    for (const child of next(node2)) stack.push([child, false]);
+  }
+}
+
+// src/checkpoints.ts
+var branch = "refs/heads/nexo/state";
+var oid = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+var digest2 = (v) => crypto6.createHash("sha256").update(v).digest("hex");
+var interval = 3e5;
+function git(root2, args, input2) {
+  return new Promise((resolve, reject) => {
+    const child = execFile2(
+      "git",
+      ["-C", root2, "--no-replace-objects", ...args],
+      {
+        windowsHide: true,
+        timeout: 45e3,
+        maxBuffer: 96 * 1024 * 1024,
+        encoding: "buffer",
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "Never" }
+      },
+      (error62, out) => error62 ? reject(
+        new NexoError(
+          "GIT_SYNC_FAILED",
+          "Git " + args[0] + " failed. Check origin, credentials and connectivity. Local work is safe."
+        )
+      ) : resolve(out)
+    );
+    child.stdin?.on("error", () => {
+    });
+    child.stdin?.end(input2);
+  });
+}
+async function text2(root2, args, input2) {
+  return (await git(root2, args, input2)).toString().trim();
+}
+async function origin(root2) {
+  const url2 = await text2(root2, ["remote", "get-url", "--push", "--all", "origin"]);
+  const fetch2 = await text2(root2, ["remote", "get-url", "origin"]);
+  assert2(
+    url2 && url2 === fetch2 && !/[\r\n]/.test(url2) && !url2.startsWith("-"),
+    "REMOTE_CONFIG",
+    "Use one matching fetch and push URL for origin."
+  );
+  return digest2(url2);
+}
+async function remoteTip(root2) {
+  const line = await text2(root2, ["ls-remote", "--refs", "origin", branch]);
+  if (!line) return "";
+  const id2 = line.split("	")[0];
+  assert2(
+    oid.test(id2) && line === id2 + "	" + branch,
+    "REMOTE_REF",
+    "Unexpected state branch response"
+  );
+  return id2;
+}
+function bindingFile(store) {
+  const dir = gitDirectory(store.root);
+  assert2(dir, "GIT_REQUIRED", "Open a Git checkout to use state checkpoints");
+  return path8.join(dir, "nexo-sync-" + store.config.id + ".json");
+}
+function binding(store) {
+  const file2 = bindingFile(store);
+  if (!fs10.existsSync(file2)) return;
+  stamp(file2);
+  const b = JSON.parse(fs10.readFileSync(file2, "utf8"));
+  assert2(
+    b.project === store.config.id && oid.test(b.tip) && typeof b.remote === "string" && typeof b.automatic === "boolean",
+    "SYNC_BINDING",
+    "Invalid private sync settings"
+  );
+  return b;
+}
+function save(store, b) {
+  atomicWrite(bindingFile(store), JSON.stringify(b));
+}
+function sameRemote(previous, remote) {
+  assert2(
+    !previous || previous.remote === remote,
+    "REMOTE_CHANGED",
+    "Origin changed. Review it and disable sync before changing publisher."
+  );
+}
+async function fetchFile(store, tip) {
+  const root2 = store.root;
+  assert2(tip, "NO_CHECKPOINT", "No nexo/state checkpoint exists on origin.");
+  await git(root2, [
+    "fetch",
+    "--no-tags",
+    "--no-recurse-submodules",
+    "--no-write-fetch-head",
+    "origin",
+    branch
+  ]);
+  const tree = await text2(root2, ["ls-tree", tip]);
+  const blob = tree.match(/^100644 blob ([0-9a-f]+)\tproject\.sqlite$/)?.[1];
+  assert2(
+    blob && oid.test(blob),
+    "INVALID_CHECKPOINT",
+    "Expected a dedicated branch containing only project.sqlite"
+  );
+  const size = Number(await text2(root2, ["cat-file", "-s", blob]));
+  assert2(size > 0 && size <= 96 * 1024 * 1024, "SYNC_SIZE", "Checkpoint exceeds 96 MiB");
+  const file2 = path8.join(store.dir, "incoming-" + crypto6.randomUUID() + ".sqlite");
+  try {
+    const data = await git(root2, ["cat-file", "blob", blob]);
+    assert2(data.length === size, "INVALID_CHECKPOINT", "Incomplete checkpoint");
+    atomicWrite(file2, data);
+    readHistory(file2, store.config.id);
+    return file2;
+  } catch (error62) {
+    fs10.rmSync(file2, { force: true });
+    throw error62;
+  }
+}
+async function publish(store, prior, automatic) {
+  assert2(
+    !store.conflicts().length,
+    "MERGE_CONFLICT",
+    "Resolve history conflicts before publishing"
+  );
+  const root2 = store.root, remote = await origin(root2);
+  sameRemote(prior, remote);
+  const tip = await remoteTip(root2);
+  assert2(
+    tip === (prior?.tip ?? ""),
+    "REMOTE_DIVERGED",
+    "Remote history changed. Stop the coordinator and run sync pull before publishing."
+  );
+  store.snapshots.markDirty();
+  await store.snapshot();
+  store.sync(false);
+  const generation = store.checkpointGeneration();
+  if (prior && prior.published === generation) return { ...prior, automatic };
+  const file2 = store.artifact;
+  const before = stamp(file2);
+  assert2(fs10.statSync(file2).size <= 96 * 1024 * 1024, "SYNC_SIZE", "Checkpoint exceeds 96 MiB");
+  const blob = await text2(root2, ["hash-object", "-w", "--no-filters", "--", file2]);
+  store.sync(false);
+  assert2(
+    before === stamp(file2) && oid.test(blob),
+    "SNAPSHOT_CHANGED",
+    "A newer snapshot is available. Retry publishing."
+  );
+  const tree = await text2(root2, ["mktree"], "100644 blob " + blob + "	project.sqlite\n");
+  const commit = await text2(root2, [
+    "commit-tree",
+    tree,
+    ...tip ? ["-p", tip] : [],
+    "-m",
+    "Nexo project checkpoint"
+  ]);
+  assert2(
+    oid.test(commit) && remote === await origin(root2),
+    "REMOTE_CHANGED",
+    "Origin changed during publication"
+  );
+  await git(root2, [
+    "-c",
+    "push.followTags=false",
+    "-c",
+    "remote.origin.mirror=false",
+    "push",
+    "--recurse-submodules=no",
+    "--force-with-lease=" + branch + ":" + tip,
+    "origin",
+    commit + ":" + branch
+  ]);
+  return { project: store.config.id, remote, tip: commit, published: generation, automatic };
+}
+async function syncCommand(root2, action) {
+  assert2(
+    ["enable", "push", "pull", "disable"].includes(action),
+    "SYNC_ACTION",
+    "Use sync enable, push, pull, status or disable."
+  );
+  const store = new Store(root2, { importing: action === "pull" });
+  try {
+    store.requireIdle();
+    assert2(store.config.history, "HISTORY_FORMAT", "Run migrate-history first.");
+    const prior = binding(store);
+    const dedicated = store.config.history === "sqlite-branch-v1";
+    if (action === "disable") {
+      fs10.rmSync(bindingFile(store), { force: true });
+      return { automatic: false, storage: store.config.history };
+    }
+    if (action === "pull") {
+      const remote = await origin(root2);
+      sameRemote(prior, remote);
+      const tip = await remoteTip(root2);
+      const file2 = await fetchFile(store, tip);
+      try {
+        const result = await store.mergeHistory(file2);
+        const remoteHistory = readHistory(file2, store.config.id);
+        const local = readHistory(store.artifact, store.config.id);
+        const equal = local.events.size === remoteHistory.events.size && JSON.stringify(local.resolutions) === JSON.stringify(remoteHistory.resolutions);
+        save(store, {
+          project: store.config.id,
+          remote,
+          tip,
+          automatic: prior?.automatic ?? false,
+          published: equal ? store.checkpointGeneration() : ""
+        });
+        return { ...result, tip, automatic: prior?.automatic ?? false };
+      } finally {
+        fs10.rmSync(file2, { force: true });
+      }
+    }
+    assert2(
+      action === "enable" || dedicated,
+      "SYNC_DISABLED",
+      "Enable dedicated checkpoint storage first."
+    );
+    const next = await publish(store, prior, action === "enable" || !!prior?.automatic);
+    save(store, next);
+    if (!dedicated) {
+      const file2 = store.artifact;
+      const target = path8.join(store.dir, "project.sqlite");
+      assert2(
+        !fs10.existsSync(target),
+        "CHECKPOINT_EXISTS",
+        "A local checkpoint already exists. Preserve it before enabling branch storage."
+      );
+      const before = stamp(file2);
+      atomicWrite(target, fs10.readFileSync(file2));
+      const copy = readHistory(target, store.config.id);
+      assert2(
+        copy.generation === next.published && before === stamp(file2),
+        "SNAPSHOT_CHANGED",
+        "Snapshot changed while enabling sync"
+      );
+      store.sync(false);
+      atomicWrite(
+        path8.join(root2, ".nexo", "project.json"),
+        JSON.stringify({ ...store.config, history: "sqlite-branch-v1" }, null, 2) + "\n"
+      );
+      if (before === stamp(file2)) fs10.unlinkSync(file2);
+    }
+    return { branch: "nexo/state", tip: next.tip, automatic: next.automatic };
+  } finally {
+    store.close();
+  }
+}
+var Checkpoints = class {
+  constructor(store) {
+    this.store = store;
+    if (store.config.history !== "sqlite-branch-v1") return;
+    try {
+      this.last = binding(store);
+      if (this.last?.automatic) this.state = "ready";
+    } catch {
+      this.state = "paused";
+      this.failure = "SYNC_BINDING";
+    }
+  }
+  store;
+  job;
+  timer;
+  state = "disabled";
+  failure;
+  closed = false;
+  last;
+  status() {
+    return {
+      storage: this.store.config.history ?? "legacy",
+      state: this.state,
+      tip: this.last?.tip,
+      error: this.failure,
+      pending: !!this.last && (this.store.snapshots.state().dirty || this.last.published !== this.store.checkpointGeneration())
+    };
+  }
+  start() {
+    if (this.state !== "ready") return;
+    this.timer = setInterval(() => void this.tick(), interval);
+    this.timer.unref();
+  }
+  tick() {
+    if (this.closed || !this.last?.automatic || this.state === "paused" || !this.status().pending)
+      return;
+    if (this.job) return this.job;
+    this.state = "publishing";
+    this.job = publish(this.store, this.last, true).then((next) => {
+      save(this.store, next);
+      this.last = next;
+      this.state = "ready";
+      this.failure = void 0;
+    }).catch((error62) => {
+      this.failure = error62.code ?? "GIT_SYNC_FAILED";
+      this.state = ["GIT_SYNC_FAILED", "SNAPSHOT_PENDING", "SNAPSHOT_CHANGED"].includes(
+        this.failure
+      ) ? "retrying" : "paused";
+    }).finally(() => {
+      this.job = void 0;
+    });
+    return this.job;
+  }
+  async stop() {
+    this.closed = true;
+    clearInterval(this.timer);
+    await this.job;
+  }
+};
+
+// src/maintenance.ts
+var operations = [
+  "stop",
+  "migrate",
+  "status",
+  "enable",
+  "disable",
+  "push",
+  "pull"
+];
+async function stopIdle(root2, live) {
+  if (compareVersions(live.runtimeVersion, "1.1.0-rc.4") < 0) {
+    const summary = await sendRequest(live, "query", { view: "summary", limit: 1 });
+    assert2(summary.agents === 0, "ACTIVE_LEASES", "Finish active assignments before maintenance.");
+  }
+  await sendRequest(live, "snapshot", {});
+  await sendRequest(live, "shutdown", {});
+  const deadline = Date.now() + 3e4;
+  for (; ; ) {
+    if (!readRegistry(root2)) {
+      const unlock = tryLock(root2, "writer");
+      if (unlock) {
+        unlock();
+        return;
+      }
+    }
+    assert2(
+      Date.now() < deadline,
+      "DRAIN_TIMEOUT",
+      "The board is still shutting down. Check /nexo:version before retrying."
+    );
+    await delay3(75);
+  }
+}
+async function maintain(root2, action) {
+  assert2(operations.includes(action), "INVALID_ACTION", "Unknown maintenance operation");
+  const release = await acquireStartup(root2);
+  try {
+    const config2 = loadConfig(root2);
+    const registered = readRegistry(root2);
+    const live = registered && await probeRegistry(registered);
+    if (action === "status") {
+      if (live) return sendRequest(live, "checkpoints");
+      if (config2.history !== "sqlite-branch-v1")
+        return { storage: config2.history ?? "legacy", state: "disabled", pending: false };
+      const store2 = new Store(root2);
+      try {
+        return new Checkpoints(store2).status();
+      } finally {
+        store2.close();
+      }
+    }
+    if (action !== "migrate" && action !== "stop") {
+      assert2(config2.history, "HISTORY_FORMAT", "Run /nexo:migrate first.");
+      assert2(
+        action !== "push" || config2.history === "sqlite-branch-v1",
+        "SYNC_DISABLED",
+        "Enable sync before pushing."
+      );
+    }
+    if (action === "migrate" && config2.history) {
+      const events = path9.join(root2, ".nexo", "events");
+      if (!fs11.existsSync(events) || !fs11.readdirSync(events).some((name) => loose.test(name))) {
+        if (!fs11.existsSync(path9.join(root2, ".nexo", "resolutions.json")))
+          return { history: config2.history, alreadyMigrated: true, removed: 0 };
+      }
+    }
+    if (live) await stopIdle(root2, live);
+    if (action === "stop") {
+      if (!live) {
+        const unlock = tryLock(root2, "writer");
+        assert2(
+          unlock,
+          "WRITER_BUSY",
+          "Coordinator is unavailable but a writer still owns the project."
+        );
+        unlock();
+      }
+      return { ok: true, stopped: !!live, server: "offline" };
+    }
+    if (action !== "migrate") return await syncCommand(root2, action);
+    const store = new Store(root2);
+    try {
+      return await store.migrateHistory();
+    } finally {
+      store.close();
+    }
+  } finally {
+    release();
+  }
+}
 
 // src/mcp.ts
 var server = new McpServer({ name: "nexo", version: VERSION }, { maxToolInputElements: 2e4 });
@@ -37647,6 +40629,16 @@ server.registerTool(
     annotations: { readOnlyHint: true }
   },
   wrap(async (a) => request("query", { view: "search", ...a }, root()))
+);
+server.registerTool(
+  "maintenance",
+  {
+    title: "Nexo maintenance",
+    description: "Only for explicit user maintenance requests. status checks Git checkpoint state. stop shuts down an idle board. migrate verifies a local backup before removing legacy events. enable and push publish project history to origin/nexo/state. pull imports and merges history. disable revokes local automatic publishing. Mutations stop an idle board.",
+    inputSchema: { action: external_exports.enum(operations) },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
+  },
+  wrap(async ({ action }) => maintain(root(), action))
 );
 server.registerTool(
   "snapshot",

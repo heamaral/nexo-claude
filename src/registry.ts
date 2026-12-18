@@ -43,6 +43,7 @@ export async function probeRegistry(r: Registry): Promise<Registry | undefined> 
   try {
     const response = await fetch(`http://127.0.0.1:${r.port}/api/health`, {
       headers: { Connection: 'close' },
+      redirect: 'error',
       signal: AbortSignal.timeout(1000),
     });
     const health = (await response.json()) as any;

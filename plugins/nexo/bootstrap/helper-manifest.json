@@ -1,47 +1,47 @@
 {
-  "applicationVersion": "1.1.0-rc.3",
+  "applicationVersion": "1.1.0-rc.4",
   "artifacts": {
     "windows-amd64": {
       "payloadName": "nexo-windows-amd64.exe.gz",
       "payloadDigest": "77775d60d9654228b72ee66cac0060eaad36d714427e66925315a35a67eaeb3d",
       "helperDigest": "36118e8922a5d4422d06dfebc7ab5d03ffb08a35355a2e0069c20f480c40b496",
       "helperSize": "7711744",
-      "applicationVersion": "1.1.0-rc.3"
+      "applicationVersion": "1.1.0-rc.4"
     },
     "windows-arm64": {
       "payloadName": "nexo-windows-arm64.exe.gz",
       "payloadDigest": "23be90a07de80a52283b4f35b6a4245a4ba25cc944853cbacda0f0b1241990d9",
       "helperDigest": "d922ac80f236b53353389e656beb6e7205f893cad9f32ba47093b82daafbec52",
       "helperSize": "6998528",
-      "applicationVersion": "1.1.0-rc.3"
+      "applicationVersion": "1.1.0-rc.4"
     },
     "linux-amd64": {
       "payloadName": "nexo-linux-amd64.gz",
       "payloadDigest": "8cde6cec8583d4d5db0f11265df8babcc3f83fb96eb26c07c19982f861a4f022",
       "helperDigest": "964a8163b91a96032756cd9438c904984f214117e58e516b0f0db778972b1931",
       "helperSize": "7491708",
-      "applicationVersion": "1.1.0-rc.3"
+      "applicationVersion": "1.1.0-rc.4"
     },
     "linux-arm64": {
       "payloadName": "nexo-linux-arm64.gz",
       "payloadDigest": "72107e868b9f4bd106cc4c1004a5ac974bbfe0a65d6fc4ffc061582099939ae6",
       "helperDigest": "3e1241536ccdfcfb98706e01b29262902d78adfc5c47483718e41bc5fd26eef2",
       "helperSize": "6946940",
-      "applicationVersion": "1.1.0-rc.3"
+      "applicationVersion": "1.1.0-rc.4"
     },
     "darwin-amd64": {
       "payloadName": "nexo-darwin-amd64.gz",
       "payloadDigest": "a8ebd6fc51d9a8c6a99d4d6530bc18f02270ad466ba9ad7df294bb0a02d05074",
       "helperDigest": "c4bb255107129e49dc6fa9986d4ab536cde2eb5e7a21823d184507400498a2fc",
       "helperSize": "7640608",
-      "applicationVersion": "1.1.0-rc.3"
+      "applicationVersion": "1.1.0-rc.4"
     },
     "darwin-arm64": {
       "payloadName": "nexo-darwin-arm64.gz",
       "payloadDigest": "cde54b9ea114ef6713d971b844e5f9fe8db893f7a0c1a678db225ac9da074632",
       "helperDigest": "283fe2789e1e6b484759733e4a08457d00fab05d69251aff0f859019f748dbd2",
       "helperSize": "7064226",
-      "applicationVersion": "1.1.0-rc.3"
+      "applicationVersion": "1.1.0-rc.4"
     }
   }
 }

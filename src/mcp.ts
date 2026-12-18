@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { findProject, initialize } from './project.js';
 import { board, ensureServer, request } from './client.js';
 import { claimSchema, commandSchema, quickSchema } from './model.js';
+import { maintain, operations } from './maintenance.js';
 import { VERSION } from './version.js';
 import {
   querySchema,
@@ -236,6 +237,17 @@ server.registerTool(
     annotations: { readOnlyHint: true },
   },
   wrap(async (a) => request('query', { view: 'search', ...a }, root())),
+);
+server.registerTool(
+  'maintenance',
+  {
+    title: 'Nexo maintenance',
+    description:
+      'Only for explicit user maintenance requests. status checks Git checkpoint state. stop shuts down an idle board. migrate verifies a local backup before removing legacy events. enable and push publish project history to origin/nexo/state. pull imports and merges history. disable revokes local automatic publishing. Mutations stop an idle board.',
+    inputSchema: { action: z.enum(operations) },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  },
+  wrap(async ({ action }) => maintain(root(), action)),
 );
 server.registerTool(
   'snapshot',

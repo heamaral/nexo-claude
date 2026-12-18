@@ -307,6 +307,14 @@ export async function startServer(
           403,
         );
         if (url.pathname === '/api/shutdown') {
+          if (req.headers['x-nexo-require-idle'] === '1') {
+            store.requireIdle();
+            assert(
+              !store.snapshots.state().dirty,
+              'SNAPSHOT_PENDING',
+              'New work arrived during shutdown. Retry when idle.',
+            );
+          }
           send(res, 200, { ok: true });
           void close().catch((e) => console.error('Nexo shutdown:', String(e)));
           return;

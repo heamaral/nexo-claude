@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0-rc.4 - 2026-12-18
+
+- Add /nexo:help, /nexo:migrate, /nexo:sync, /nexo:snapshot and /nexo:stop.
+- Save and verify a portable local recovery copy before migrating legacy history. Refuse maintenance while assignments are active. Stopping an offline board no longer starts it.
+- Default /nexo:sync to local status. Use an explicit action to manage Git checkpoints.
+
 ## 1.1.0-rc.3 - 2026-12-17
 
 - Add /nexo:version and the native version command to show the loaded plugin version and verified board server version or offline. The probe does not start the board, initialize a project or fetch updates.

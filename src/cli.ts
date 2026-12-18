@@ -6,7 +6,9 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { findProject, initialize, loadConfig } from './project.js';
-import { ensureServer, request, board } from './client.js';
+import { readRegistry, probeRegistry } from './registry.js';
+import { ensureServer, request, board, sendRequest } from './client.js';
+import { maintain } from './maintenance.js';
 import { startServer } from './server.js';
 
 async function main() {
@@ -46,20 +48,7 @@ async function main() {
     const root = findProject(cwd);
     const mode = args[0] ?? 'status';
     if (mode === 'status') {
-      const { readRegistry, probeRegistry } = await import('./registry.js');
-      const registry = readRegistry(root);
-      if (registry && (await probeRegistry(registry))) {
-        console.log(JSON.stringify(await request('checkpoints', undefined, root)));
-      } else {
-        const { Store } = await import('./store.js');
-        const { Checkpoints } = await import('./checkpoints.js');
-        const store = new Store(root);
-        try {
-          console.log(JSON.stringify(new Checkpoints(store).status()));
-        } finally {
-          store.close();
-        }
-      }
+      console.log(JSON.stringify(await maintain(root, 'status')));
     } else {
       const { syncCommand } = await import('./checkpoints.js');
       console.log(JSON.stringify(await syncCommand(root, mode)));
@@ -101,7 +90,7 @@ async function main() {
     return;
   }
   if (action === 'stop') {
-    console.log(JSON.stringify(await request('shutdown', {}, findProject(cwd))));
+    console.log(JSON.stringify(await maintain(findProject(cwd), 'stop')));
     return;
   }
   if (action === 'run') {
@@ -259,21 +248,25 @@ async function main() {
       );
       return;
     }
+    // End-of-turn bookkeeping must never reopen an intentionally stopped board.
+    if (event === 'Stop' || event === 'SubagentStop') return;
     try {
-      await request(
-        'hook',
-        {
-          sessionId,
-          agentId,
-          event,
-          toolName: input.tool_name,
-          filePath: input.tool_input?.file_path,
-          workspace: process.env.NEXO_WORKSPACE ?? input.cwd,
-          toolUseId: input.tool_use_id,
-          stopHookActive: input.stop_hook_active,
-        },
-        root,
-      );
+      const body = {
+        sessionId,
+        agentId,
+        event,
+        toolName: input.tool_name,
+        filePath: input.tool_input?.file_path,
+        workspace: process.env.NEXO_WORKSPACE ?? input.cwd,
+        toolUseId: input.tool_use_id,
+        stopHookActive: input.stop_hook_active,
+      };
+      if (event === 'PreToolUse') await request('hook', body, root);
+      else {
+        const registry = readRegistry(root);
+        const live = registry && (await probeRegistry(registry));
+        if (live) await sendRequest(live, 'hook', body);
+      }
     } catch (error) {
       if (event === 'PreToolUse') throw error;
       // Bookkeeping cannot retroactively veto a completed tool or block shutdown.
@@ -282,7 +275,7 @@ async function main() {
     return;
   }
   console.log(
-    'Nexo · init | board [--no-open] | doctor | sync enable|push|pull|status|disable | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project.',
+    'Nexo · version | stop | init | board [--no-open] | doctor | sync enable|push|pull|status|disable | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project.',
   );
 }
 main().catch((e) => {

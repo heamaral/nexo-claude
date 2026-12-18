@@ -83,6 +83,10 @@ Then, from a project directory:
 /board
 ```
 
+Use /nexo:help for the command list. /nexo:snapshot saves the current generation and /nexo:stop flushes and stops an idle board. /nexo:sync defaults to local status. See [dedicated Git checkpoints](docs/ARCHITECTURE.md#dedicated-git-checkpoints) before enabling remote publication.
+
+For legacy projects, upgrade all writers, finish active assignments and run /nexo:migrate. The command stops an idle board and verifies a portable recovery copy under .nexo/local/migration-*/.nexo/ before removing verified JSON events. Review the manifest, snapshot and deletions together.
+
 Use /nexo:version to compare the loaded plugin with the live board server. An absent or unverified server appears as offline. The check only reads local metadata and probes loopback. It works before project initialization.
 
 `/nexo:board` always provides the namespaced command. Initialization creates `/board` as a project alias without overwriting an existing command. This is a **Claude Code plugin**, not a general Claude Desktop chat extension.

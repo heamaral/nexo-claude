@@ -22155,6 +22155,24 @@ var Store = class {
       "INVALID_HISTORY",
       "Migration verification failed"
     );
+    const leftovers = fs7.existsSync(this.eventsDir) && fs7.readdirSync(this.eventsDir).some((name) => loose.test(name));
+    let backup;
+    if (!this.config.history || leftovers || fs7.existsSync(path5.join(this.root, ".nexo", "resolutions.json"))) {
+      backup = fs7.mkdtempSync(path5.join(this.dir, "migration-"));
+      const copy = path5.join(backup, ".nexo", "project.sqlite");
+      atomicWrite(copy, fs7.readFileSync(this.artifact));
+      const verified = readHistory(copy, this.config.id);
+      assert2(
+        verified.generation === saved.generation && verified.events.size === events.length && events.every((e) => verified.events.get(e.id)?.hash === e.hash) && JSON.stringify(verified.resolutions) === JSON.stringify(saved.resolutions) && stamp(this.artifact) === saved.stamp,
+        "INVALID_HISTORY",
+        "Recovery copy verification failed"
+      );
+      atomicWrite(
+        path5.join(backup, ".nexo", "project.json"),
+        JSON.stringify({ ...this.config, history: "sqlite-v1" }, null, 2) + "\n"
+      );
+      loadConfig(backup);
+    }
     if (!this.config.history) {
       this.config = { ...this.config, history: "sqlite-v1" };
       atomicWrite(
@@ -22185,7 +22203,7 @@ var Store = class {
       if (Array.isArray(ids) && JSON.stringify(ids.sort()) === JSON.stringify(saved.resolutions))
         fs7.unlinkSync(file2);
     }
-    return { events: events.length, removed, history: this.config.history };
+    return { events: events.length, removed, history: this.config.history, backup };
   }
   async mergeHistory(file2) {
     this.requireIdle();
