@@ -77,6 +77,13 @@ test('maintenance through MCP protects active leases, restores the verified back
     assert.equal((await call('migrate')).alreadyMigrated, true);
     assert.equal((await call('status')).storage, 'sqlite-v1');
     service = await startServer(f.root);
+    // Stretch the interval between registry removal and writer release. The MCP
+    // client runs in a separate process and must wait for both.
+    const closeStore = service.store.close.bind(service.store);
+    service.store.close = () => {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+      closeStore();
+    };
     assert.equal((await call('stop')).stopped, true);
     for (const event of ['Stop', 'SessionEnd']) {
       const hook = spawnSync(

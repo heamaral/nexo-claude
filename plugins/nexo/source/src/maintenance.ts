@@ -31,7 +31,16 @@ async function stopIdle(root: string, live: Registry) {
   await sendRequest(live, 'snapshot', {});
   await sendRequest(live, 'shutdown', {});
   const deadline = Date.now() + 30000;
-  while (readRegistry(root)?.instance === live.instance) {
+  // Shutdown removes the registry before closing SQLite and releasing the writer.
+  // Keep the startup lock through both steps, including when talking to old servers.
+  for (;;) {
+    if (!readRegistry(root)) {
+      const unlock = tryLock(root, 'writer');
+      if (unlock) {
+        unlock();
+        return;
+      }
+    }
     assert(
       Date.now() < deadline,
       'DRAIN_TIMEOUT',
@@ -76,13 +85,15 @@ export async function maintain(root: string, action: Operation) {
     }
     if (live) await stopIdle(root, live);
     if (action === 'stop') {
-      const unlock = tryLock(root, 'writer');
-      assert(
-        unlock,
-        'WRITER_BUSY',
-        'Coordinator is unavailable but a writer still owns the project.',
-      );
-      unlock();
+      if (!live) {
+        const unlock = tryLock(root, 'writer');
+        assert(
+          unlock,
+          'WRITER_BUSY',
+          'Coordinator is unavailable but a writer still owns the project.',
+        );
+        unlock();
+      }
       return { ok: true, stopped: !!live, server: 'offline' };
     }
     if (action !== 'migrate') return await syncCommand(root, action);

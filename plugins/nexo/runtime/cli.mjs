@@ -24331,7 +24331,14 @@ async function stopIdle(root, live) {
   await sendRequest(live, "snapshot", {});
   await sendRequest(live, "shutdown", {});
   const deadline = Date.now() + 3e4;
-  while (readRegistry(root)?.instance === live.instance) {
+  for (; ; ) {
+    if (!readRegistry(root)) {
+      const unlock = tryLock(root, "writer");
+      if (unlock) {
+        unlock();
+        return;
+      }
+    }
     assert2(
       Date.now() < deadline,
       "DRAIN_TIMEOUT",
@@ -24375,13 +24382,15 @@ async function maintain(root, action) {
     }
     if (live) await stopIdle(root, live);
     if (action === "stop") {
-      const unlock = tryLock(root, "writer");
-      assert2(
-        unlock,
-        "WRITER_BUSY",
-        "Coordinator is unavailable but a writer still owns the project."
-      );
-      unlock();
+      if (!live) {
+        const unlock = tryLock(root, "writer");
+        assert2(
+          unlock,
+          "WRITER_BUSY",
+          "Coordinator is unavailable but a writer still owns the project."
+        );
+        unlock();
+      }
       return { ok: true, stopped: !!live, server: "offline" };
     }
     if (action !== "migrate") return await syncCommand(root, action);
