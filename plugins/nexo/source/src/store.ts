@@ -764,6 +764,35 @@ export class Store {
       'INVALID_HISTORY',
       'Migration verification failed',
     );
+    // Keep a portable recovery copy before switching formats or resuming cleanup.
+    const leftovers =
+      fs.existsSync(this.eventsDir) &&
+      fs.readdirSync(this.eventsDir).some((name) => loose.test(name));
+    let backup: string | undefined;
+    if (
+      !this.config.history ||
+      leftovers ||
+      fs.existsSync(path.join(this.root, '.nexo', 'resolutions.json'))
+    ) {
+      backup = fs.mkdtempSync(path.join(this.dir, 'migration-'));
+      const copy = path.join(backup, '.nexo', 'project.sqlite');
+      atomicWrite(copy, fs.readFileSync(this.artifact));
+      const verified = readHistory(copy, this.config.id);
+      assert(
+        verified.generation === saved.generation &&
+          verified.events.size === events.length &&
+          events.every((e) => verified.events.get(e.id)?.hash === e.hash) &&
+          JSON.stringify(verified.resolutions) === JSON.stringify(saved.resolutions) &&
+          stamp(this.artifact) === saved.stamp,
+        'INVALID_HISTORY',
+        'Recovery copy verification failed',
+      );
+      atomicWrite(
+        path.join(backup, '.nexo', 'project.json'),
+        JSON.stringify({ ...this.config, history: 'sqlite-v1' }, null, 2) + '\n',
+      );
+      loadConfig(backup);
+    }
     if (!this.config.history) {
       this.config = { ...this.config, history: 'sqlite-v1' as const };
       atomicWrite(
@@ -794,7 +823,7 @@ export class Store {
       if (Array.isArray(ids) && JSON.stringify(ids.sort()) === JSON.stringify(saved.resolutions))
         fs.unlinkSync(file);
     }
-    return { events: events.length, removed, history: this.config.history };
+    return { events: events.length, removed, history: this.config.history, backup };
   }
   async mergeHistory(file: string) {
     this.requireIdle();

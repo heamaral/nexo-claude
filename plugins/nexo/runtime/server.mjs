@@ -22905,6 +22905,24 @@ var Store = class {
       "INVALID_HISTORY",
       "Migration verification failed"
     );
+    const leftovers = fs7.existsSync(this.eventsDir) && fs7.readdirSync(this.eventsDir).some((name) => loose.test(name));
+    let backup;
+    if (!this.config.history || leftovers || fs7.existsSync(path5.join(this.root, ".nexo", "resolutions.json"))) {
+      backup = fs7.mkdtempSync(path5.join(this.dir, "migration-"));
+      const copy = path5.join(backup, ".nexo", "project.sqlite");
+      atomicWrite(copy, fs7.readFileSync(this.artifact));
+      const verified = readHistory(copy, this.config.id);
+      assert2(
+        verified.generation === saved.generation && verified.events.size === events.length && events.every((e) => verified.events.get(e.id)?.hash === e.hash) && JSON.stringify(verified.resolutions) === JSON.stringify(saved.resolutions) && stamp(this.artifact) === saved.stamp,
+        "INVALID_HISTORY",
+        "Recovery copy verification failed"
+      );
+      atomicWrite(
+        path5.join(backup, ".nexo", "project.json"),
+        JSON.stringify({ ...this.config, history: "sqlite-v1" }, null, 2) + "\n"
+      );
+      loadConfig(backup);
+    }
     if (!this.config.history) {
       this.config = { ...this.config, history: "sqlite-v1" };
       atomicWrite(
@@ -22935,7 +22953,7 @@ var Store = class {
       if (Array.isArray(ids) && JSON.stringify(ids.sort()) === JSON.stringify(saved.resolutions))
         fs7.unlinkSync(file2);
     }
-    return { events: events.length, removed, history: this.config.history };
+    return { events: events.length, removed, history: this.config.history, backup };
   }
   async mergeHistory(file2) {
     this.requireIdle();
@@ -23628,7 +23646,7 @@ import crypto6 from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 // src/version.ts
-var VERSION = "1.1.0-rc.3";
+var VERSION = "1.1.0-rc.4";
 
 // src/server.ts
 init_model();
@@ -23660,6 +23678,7 @@ async function probeRegistry(r) {
   try {
     const response = await fetch(`http://127.0.0.1:${r.port}/api/health`, {
       headers: { Connection: "close" },
+      redirect: "error",
       signal: AbortSignal.timeout(1e3)
     });
     const health = await response.json();
@@ -23942,6 +23961,14 @@ data: {}
           403
         );
         if (url2.pathname === "/api/shutdown") {
+          if (req.headers["x-nexo-require-idle"] === "1") {
+            store.requireIdle();
+            assert2(
+              !store.snapshots.state().dirty,
+              "SNAPSHOT_PENDING",
+              "New work arrived during shutdown. Retry when idle."
+            );
+          }
           send(res, 200, { ok: true });
           void close().catch((e) => console.error("Nexo shutdown:", String(e)));
           return;

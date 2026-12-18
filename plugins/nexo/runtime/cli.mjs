@@ -237,10 +237,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema2) {
   return mergeDefs(schema2._zod.def);
 }
-function getElementAtPath(obj, path11) {
-  if (!path11)
+function getElementAtPath(obj, path12) {
+  if (!path12)
     return obj;
-  return path11.reduce((acc, key) => acc?.[key], obj);
+  return path12.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -499,11 +499,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path11, issues) {
+function prefixIssues(path12, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path11);
+    iss.path.unshift(path12);
     return iss;
   });
 }
@@ -1036,16 +1036,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path11 = []) => {
+  const processError = (error63, path12 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path11, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path12, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path12, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path12, ...issue2.path]);
       } else {
-        const fullpath = [...path11, ...issue2.path];
+        const fullpath = [...path12, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1084,17 +1084,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path11 = []) => {
+  const processError = (error63, path12 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path11, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path12, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path12, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path12, ...issue2.path]);
       } else {
-        const fullpath = [...path11, ...issue2.path];
+        const fullpath = [...path12, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1133,8 +1133,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path11 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path11) {
+  const path12 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path12) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -19166,13 +19166,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path11 = ref.slice(1).split("/").filter(Boolean);
-  if (path11.length === 0) {
+  const path12 = ref.slice(1).split("/").filter(Boolean);
+  if (path12.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path11[0] === defsKey) {
-    const key = path11[1] === void 0 ? void 0 : decodeJSONPointerSegment(path11[1]);
+  if (path12[0] === defsKey) {
+    const key = path12[1] === void 0 ? void 0 : decodeJSONPointerSegment(path12[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -20816,15 +20816,15 @@ var init_project = __esm({
 });
 
 // src/locks.ts
-import fs3 from "node:fs";
-import path3 from "node:path";
+import fs4 from "node:fs";
+import path4 from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import crypto2 from "node:crypto";
 import { setTimeout as delay2 } from "node:timers/promises";
 function tryLock(root, name) {
-  const file2 = path3.join(localDir(root), name + ".sqlite");
-  if (fs3.existsSync(file2))
-    assert2(!fs3.lstatSync(file2).isSymbolicLink(), "UNSAFE_PATH", "Lock cannot be a symlink");
+  const file2 = path4.join(localDir(root), name + ".sqlite");
+  if (fs4.existsSync(file2))
+    assert2(!fs4.lstatSync(file2).isSymbolicLink(), "UNSAFE_PATH", "Lock cannot be a symlink");
   const db = new DatabaseSync(file2, { timeout: 0 });
   try {
     db.exec("BEGIN IMMEDIATE");
@@ -20867,30 +20867,30 @@ async function acquireStartup(root) {
       );
     await delay2(100);
   }
-  const dir = path3.join(localDir(root), "startup.lock");
-  const file2 = path3.join(dir, "owner.json");
+  const dir = path4.join(localDir(root), "startup.lock");
+  const file2 = path4.join(dir, "owner.json");
   const instance = crypto2.randomUUID();
   let timer;
   let owned = false;
   try {
     for (; ; ) {
       try {
-        fs3.mkdirSync(dir);
+        fs4.mkdirSync(dir);
         owned = true;
         break;
       } catch (e) {
         if (e.code !== "EEXIST") throw e;
       }
       assert2(
-        !fs3.lstatSync(dir).isSymbolicLink(),
+        !fs4.lstatSync(dir).isSymbolicLink(),
         "UNSAFE_PATH",
         "Startup guard cannot be a symlink"
       );
       try {
-        const owner = JSON.parse(fs3.readFileSync(file2, "utf8"));
+        const owner = JSON.parse(fs4.readFileSync(file2, "utf8"));
         if (owner.protocol === 2 && owner.root === root) {
-          fs3.rmSync(file2);
-          fs3.rmdirSync(dir);
+          fs4.rmSync(file2);
+          fs4.rmdirSync(dir);
           continue;
         }
       } catch (e) {
@@ -20904,14 +20904,14 @@ async function acquireStartup(root) {
         );
       await delay2(100);
     }
-    fs3.writeFileSync(file2, JSON.stringify({ protocol: 2, root, instance, pid: process.pid }), {
+    fs4.writeFileSync(file2, JSON.stringify({ protocol: 2, root, instance, pid: process.pid }), {
       flag: "wx",
       mode: 384
     });
     timer = setInterval(() => {
       try {
         const now = /* @__PURE__ */ new Date();
-        fs3.utimesSync(dir, now, now);
+        fs4.utimesSync(dir, now, now);
       } catch {
       }
     }, 5e3);
@@ -20919,9 +20919,9 @@ async function acquireStartup(root) {
     return () => {
       clearInterval(timer);
       try {
-        if (JSON.parse(fs3.readFileSync(file2, "utf8")).instance === instance) {
-          fs3.rmSync(file2);
-          fs3.rmdirSync(dir);
+        if (JSON.parse(fs4.readFileSync(file2, "utf8")).instance === instance) {
+          fs4.rmSync(file2);
+          fs4.rmdirSync(dir);
         }
       } catch {
       }
@@ -20930,8 +20930,8 @@ async function acquireStartup(root) {
   } catch (e) {
     if (owned) {
       try {
-        fs3.rmSync(file2, { force: true });
-        fs3.rmdirSync(dir);
+        fs4.rmSync(file2, { force: true });
+        fs4.rmdirSync(dir);
       } catch {
       }
     }
@@ -20944,60 +20944,6 @@ var init_locks = __esm({
     "use strict";
     init_model();
     init_project();
-  }
-});
-
-// src/registry.ts
-var registry_exports = {};
-__export(registry_exports, {
-  probeRegistry: () => probeRegistry,
-  processAlive: () => processAlive,
-  readRegistry: () => readRegistry
-});
-import fs4 from "node:fs";
-import path4 from "node:path";
-function readRegistry(root) {
-  let raw;
-  try {
-    raw = fs4.readFileSync(path4.join(localDir(root), "server.json"), "utf8");
-  } catch (e) {
-    if (e.code === "ENOENT") return;
-    throw e;
-  }
-  const r = JSON.parse(raw);
-  assert2(
-    r.root === root && r.version === 1 && Number.isInteger(r.pid) && r.pid > 0 && Number.isInteger(r.port) && r.port > 0 && r.port <= 65535 && typeof r.instance === "string" && typeof r.token === "string",
-    "REGISTRY_INVALID",
-    "Nexo registry identity is invalid; no second writer was started.",
-    503
-  );
-  return r;
-}
-async function probeRegistry(r) {
-  try {
-    const response = await fetch(`http://127.0.0.1:${r.port}/api/health`, {
-      headers: { Connection: "close" },
-      signal: AbortSignal.timeout(1e3)
-    });
-    const health = await response.json();
-    if (response.ok && health.instance === r.instance && typeof health.version === "string")
-      return { ...r, runtimeVersion: health.version, draining: health.draining === true };
-  } catch {
-  }
-}
-function processAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return e.code !== "ESRCH";
-  }
-}
-var init_registry = __esm({
-  "src/registry.ts"() {
-    "use strict";
-    init_project();
-    init_model();
   }
 });
 
@@ -23192,6 +23138,24 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(id UNINDEXED,title,descript
           "INVALID_HISTORY",
           "Migration verification failed"
         );
+        const leftovers = fs9.existsSync(this.eventsDir) && fs9.readdirSync(this.eventsDir).some((name) => loose.test(name));
+        let backup;
+        if (!this.config.history || leftovers || fs9.existsSync(path7.join(this.root, ".nexo", "resolutions.json"))) {
+          backup = fs9.mkdtempSync(path7.join(this.dir, "migration-"));
+          const copy = path7.join(backup, ".nexo", "project.sqlite");
+          atomicWrite(copy, fs9.readFileSync(this.artifact));
+          const verified = readHistory(copy, this.config.id);
+          assert2(
+            verified.generation === saved.generation && verified.events.size === events.length && events.every((e) => verified.events.get(e.id)?.hash === e.hash) && JSON.stringify(verified.resolutions) === JSON.stringify(saved.resolutions) && stamp(this.artifact) === saved.stamp,
+            "INVALID_HISTORY",
+            "Recovery copy verification failed"
+          );
+          atomicWrite(
+            path7.join(backup, ".nexo", "project.json"),
+            JSON.stringify({ ...this.config, history: "sqlite-v1" }, null, 2) + "\n"
+          );
+          loadConfig(backup);
+        }
         if (!this.config.history) {
           this.config = { ...this.config, history: "sqlite-v1" };
           atomicWrite(
@@ -23222,7 +23186,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(id UNINDEXED,title,descript
           if (Array.isArray(ids) && JSON.stringify(ids.sort()) === JSON.stringify(saved.resolutions))
             fs9.unlinkSync(file2);
         }
-        return { events: events.length, removed, history: this.config.history };
+        return { events: events.length, removed, history: this.config.history, backup };
       }
       async mergeHistory(file2) {
         this.requireIdle();
@@ -24002,7 +23966,7 @@ var init_checkpoints = __esm({
 });
 
 // src/cli.ts
-import fs12 from "node:fs";
+import fs13 from "node:fs";
 
 // src/hooks.ts
 async function readHookInput(input2) {
@@ -24124,10 +24088,54 @@ async function readHookInput(input2) {
 
 // src/cli.ts
 init_project();
-import path10 from "node:path";
+import path11 from "node:path";
 import crypto8 from "node:crypto";
 import { spawn as spawn3 } from "node:child_process";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
+
+// src/registry.ts
+init_project();
+init_model();
+import fs3 from "node:fs";
+import path3 from "node:path";
+function readRegistry(root) {
+  let raw;
+  try {
+    raw = fs3.readFileSync(path3.join(localDir(root), "server.json"), "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return;
+    throw e;
+  }
+  const r = JSON.parse(raw);
+  assert2(
+    r.root === root && r.version === 1 && Number.isInteger(r.pid) && r.pid > 0 && Number.isInteger(r.port) && r.port > 0 && r.port <= 65535 && typeof r.instance === "string" && typeof r.token === "string",
+    "REGISTRY_INVALID",
+    "Nexo registry identity is invalid; no second writer was started.",
+    503
+  );
+  return r;
+}
+async function probeRegistry(r) {
+  try {
+    const response = await fetch(`http://127.0.0.1:${r.port}/api/health`, {
+      headers: { Connection: "close" },
+      redirect: "error",
+      signal: AbortSignal.timeout(1e3)
+    });
+    const health = await response.json();
+    if (response.ok && health.instance === r.instance && typeof health.version === "string")
+      return { ...r, runtimeVersion: health.version, draining: health.draining === true };
+  } catch {
+  }
+}
+function processAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== "ESRCH";
+  }
+}
 
 // src/client.ts
 init_project();
@@ -24137,7 +24145,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // src/version.ts
-var VERSION = "1.1.0-rc.3";
+var VERSION = "1.1.0-rc.4";
 function compareVersions(a, b) {
   const parse4 = (s) => {
     const match = /^(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?(?:\+[\w.-]+)?$/.exec(s);
@@ -24165,7 +24173,6 @@ function compareVersions(a, b) {
 
 // src/client.ts
 init_locks();
-init_registry();
 var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function ensureServer(root = findProject()) {
   root = fs5.realpathSync.native(root);
@@ -24250,16 +24257,24 @@ async function ensureServer(root = findProject()) {
 }
 async function request(route, body, root, retried = false) {
   const r = await ensureServer(root);
+  return sendRequest(r, route, body, !retried ? () => request(route, body, root, true) : void 0);
+}
+async function sendRequest(r, route, body, retry) {
   const response = await fetch(`http://127.0.0.1:${r.port}/api/${route}`, {
+    redirect: "error",
     method: body === void 0 ? "GET" : "POST",
-    headers: { Authorization: `Bearer ${r.token}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${r.token}`,
+      "Content-Type": "application/json",
+      ...route === "shutdown" ? { "X-Nexo-Require-Idle": "1", Connection: "close" } : {}
+    },
     ...body === void 0 ? {} : { body: JSON.stringify(body) },
     signal: AbortSignal.timeout(route === "run-check" ? 65e4 : 2e4)
   });
   const result = await response.json();
-  if (!response.ok && result.error === "SERVER_DRAINING" && !retried) {
+  if (!response.ok && result.error === "SERVER_DRAINING" && retry) {
     await wait(100);
-    return request(route, body, root, true);
+    return retry();
   }
   if (!response.ok)
     throw new Error(
@@ -24289,19 +24304,110 @@ async function board(root, open2 = true) {
   return { url: url2, expiresInSeconds: 60 };
 }
 
+// src/maintenance.ts
+init_history();
+import fs11 from "node:fs";
+import path9 from "node:path";
+import { setTimeout as delay3 } from "node:timers/promises";
+init_checkpoints();
+init_locks();
+init_model();
+init_project();
+init_store();
+var operations = [
+  "stop",
+  "migrate",
+  "status",
+  "enable",
+  "disable",
+  "push",
+  "pull"
+];
+async function stopIdle(root, live) {
+  if (compareVersions(live.runtimeVersion, "1.1.0-rc.4") < 0) {
+    const summary = await sendRequest(live, "query", { view: "summary", limit: 1 });
+    assert2(summary.agents === 0, "ACTIVE_LEASES", "Finish active assignments before maintenance.");
+  }
+  await sendRequest(live, "snapshot", {});
+  await sendRequest(live, "shutdown", {});
+  const deadline = Date.now() + 3e4;
+  while (readRegistry(root)?.instance === live.instance) {
+    assert2(
+      Date.now() < deadline,
+      "DRAIN_TIMEOUT",
+      "The board is still shutting down. Check /nexo:version before retrying."
+    );
+    await delay3(75);
+  }
+}
+async function maintain(root, action) {
+  assert2(operations.includes(action), "INVALID_ACTION", "Unknown maintenance operation");
+  const release = await acquireStartup(root);
+  try {
+    const config2 = loadConfig(root);
+    const registered = readRegistry(root);
+    const live = registered && await probeRegistry(registered);
+    if (action === "status") {
+      if (live) return sendRequest(live, "checkpoints");
+      if (config2.history !== "sqlite-branch-v1")
+        return { storage: config2.history ?? "legacy", state: "disabled", pending: false };
+      const store2 = new Store(root);
+      try {
+        return new Checkpoints(store2).status();
+      } finally {
+        store2.close();
+      }
+    }
+    if (action !== "migrate" && action !== "stop") {
+      assert2(config2.history, "HISTORY_FORMAT", "Run /nexo:migrate first.");
+      assert2(
+        action !== "push" || config2.history === "sqlite-branch-v1",
+        "SYNC_DISABLED",
+        "Enable sync before pushing."
+      );
+    }
+    if (action === "migrate" && config2.history) {
+      const events = path9.join(root, ".nexo", "events");
+      if (!fs11.existsSync(events) || !fs11.readdirSync(events).some((name) => loose.test(name))) {
+        if (!fs11.existsSync(path9.join(root, ".nexo", "resolutions.json")))
+          return { history: config2.history, alreadyMigrated: true, removed: 0 };
+      }
+    }
+    if (live) await stopIdle(root, live);
+    if (action === "stop") {
+      const unlock = tryLock(root, "writer");
+      assert2(
+        unlock,
+        "WRITER_BUSY",
+        "Coordinator is unavailable but a writer still owns the project."
+      );
+      unlock();
+      return { ok: true, stopped: !!live, server: "offline" };
+    }
+    if (action !== "migrate") return await syncCommand(root, action);
+    const store = new Store(root);
+    try {
+      return await store.migrateHistory();
+    } finally {
+      store.close();
+    }
+  } finally {
+    release();
+  }
+}
+
 // src/server.ts
 init_checkpoints();
 init_store();
 import http from "node:http";
-import fs11 from "node:fs";
-import path9 from "node:path";
+import fs12 from "node:fs";
+import path10 from "node:path";
 import crypto7 from "node:crypto";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 init_model();
 init_project();
-init_registry();
 async function startServer(root, options = {}) {
-  root = fs11.realpathSync.native(root);
+  root = fs12.realpathSync.native(root);
   if (options.registry !== false) {
     const prior = readRegistry(root);
     if (prior)
@@ -24314,7 +24420,7 @@ async function startServer(root, options = {}) {
   }
   const store = new Store(root), token = options.token ?? crypto7.randomBytes(32).toString("base64url"), instance = crypto7.randomUUID();
   const checkpoints = new Checkpoints(store);
-  const assets = options.assets ?? path9.join(path9.dirname(fileURLToPath2(import.meta.url)), "web");
+  const assets = options.assets ?? path10.join(path10.dirname(fileURLToPath2(import.meta.url)), "web");
   const streamExpiry = /* @__PURE__ */ new WeakMap();
   const clients = /* @__PURE__ */ new Set(), tickets = /* @__PURE__ */ new Map();
   store.db.exec(
@@ -24564,6 +24670,14 @@ data: {}
           403
         );
         if (url2.pathname === "/api/shutdown") {
+          if (req.headers["x-nexo-require-idle"] === "1") {
+            store.requireIdle();
+            assert2(
+              !store.snapshots.state().dirty,
+              "SNAPSHOT_PENDING",
+              "New work arrived during shutdown. Retry when idle."
+            );
+          }
           send(res, 200, { ok: true });
           void close().catch((e) => console.error("Nexo shutdown:", String(e)));
           return;
@@ -24712,16 +24826,16 @@ data: {}
             if (a && body.event === "PreToolUse" && ["Write", "Edit", "MultiEdit"].includes(body.toolName)) {
               assert2(a.role !== "reviewer", "READ_ONLY_CLAIM", "Reviewers have no write scope");
               assert2(typeof body.filePath === "string", "PATH_REQUIRED", "File path required", 400);
-              const workspace = typeof body.workspace === "string" ? fs11.realpathSync.native(body.workspace) : root;
+              const workspace = typeof body.workspace === "string" ? fs12.realpathSync.native(body.workspace) : root;
               const registered = a.workspaceId ? store.coordination.workspace(a.workspaceId)?.path : root;
               assert2(
                 workspace === registered,
                 "WORKSPACE_MISMATCH",
                 "Register the effective worktree and include workspaceId in the claim"
               );
-              const absolute = path9.resolve(workspace, body.filePath), relative = path9.relative(workspace, absolute).replaceAll("\\", "/");
+              const absolute = path10.resolve(workspace, body.filePath), relative = path10.relative(workspace, absolute).replaceAll("\\", "/");
               assert2(
-                relative && !relative.startsWith("../") && !path9.isAbsolute(relative) || store.coordination.allowedExternal(a, absolute),
+                relative && !relative.startsWith("../") && !path10.isAbsolute(relative) || store.coordination.allowedExternal(a, absolute),
                 "SCOPE_DENIED",
                 "File is outside the workspace"
               );
@@ -24732,21 +24846,21 @@ data: {}
                 "SCOPE_DENIED",
                 "File is outside the registered scope"
               );
-              let parent = path9.dirname(absolute);
+              let parent = path10.dirname(absolute);
               while (parent !== workspace) {
-                if (fs11.existsSync(parent))
+                if (fs12.existsSync(parent))
                   assert2(
-                    !fs11.lstatSync(parent).isSymbolicLink(),
+                    !fs12.lstatSync(parent).isSymbolicLink(),
                     "SYMLINK_DENIED",
                     "Do not write through symlinks"
                   );
-                const up = path9.dirname(parent);
+                const up = path10.dirname(parent);
                 if (up === parent) break;
                 parent = up;
               }
-              if (fs11.existsSync(absolute))
+              if (fs12.existsSync(absolute))
                 assert2(
-                  !fs11.lstatSync(absolute).isSymbolicLink(),
+                  !fs12.lstatSync(absolute).isSymbolicLink(),
                   "SYMLINK_DENIED",
                   "Do not write through symlinks"
                 );
@@ -24783,7 +24897,7 @@ data: {}
       };
       const entry = files[url2.pathname];
       assert2(entry, "NOT_FOUND", "File not found", 404);
-      const content = fs11.readFileSync(path9.join(assets, entry[0]));
+      const content = fs12.readFileSync(path10.join(assets, entry[0]));
       res.writeHead(200, { "Content-Type": entry[1] });
       res.end(req.method === "HEAD" ? void 0 : content);
     } catch (e) {
@@ -24832,7 +24946,7 @@ data: {}
       root
     };
     if (options.registry !== false)
-      atomicWrite(path9.join(localDir(root), "server.json"), JSON.stringify(registry3));
+      atomicWrite(path10.join(localDir(root), "server.json"), JSON.stringify(registry3));
   } catch (e) {
     await new Promise((resolve) => server.close(() => resolve()));
     store.close();
@@ -24873,7 +24987,7 @@ data: {}
   let watcher;
   try {
     if (!store.config.history)
-      watcher = fs11.watch(store.eventsDir, (_, name) => {
+      watcher = fs12.watch(store.eventsDir, (_, name) => {
         if (!store.historyChanged(name)) return;
         clearTimeout(reconcile);
         reconcile = setTimeout(synchronize, 150);
@@ -24881,7 +24995,7 @@ data: {}
   } catch (e) {
     await new Promise((resolve) => server.close(() => resolve()));
     if (options.registry !== false)
-      fs11.rmSync(path9.join(localDir(root), "server.json"), { force: true });
+      fs12.rmSync(path10.join(localDir(root), "server.json"), { force: true });
     store.close();
     throw e;
   }
@@ -24929,10 +25043,10 @@ data: {}
           String(e)
         );
       }
-      const file2 = path9.join(localDir(root), "server.json");
+      const file2 = path10.join(localDir(root), "server.json");
       try {
-        if (options.registry !== false && JSON.parse(fs11.readFileSync(file2, "utf8")).instance === instance)
-          fs11.rmSync(file2);
+        if (options.registry !== false && JSON.parse(fs12.readFileSync(file2, "utf8")).instance === instance)
+          fs12.rmSync(file2);
       } catch {
       }
       store.close();
@@ -24989,20 +25103,7 @@ async function main() {
     const root = findProject(cwd);
     const mode = args[0] ?? "status";
     if (mode === "status") {
-      const { readRegistry: readRegistry2, probeRegistry: probeRegistry2 } = await Promise.resolve().then(() => (init_registry(), registry_exports));
-      const registry2 = readRegistry2(root);
-      if (registry2 && await probeRegistry2(registry2)) {
-        console.log(JSON.stringify(await request("checkpoints", void 0, root)));
-      } else {
-        const { Store: Store2 } = await Promise.resolve().then(() => (init_store(), store_exports));
-        const { Checkpoints: Checkpoints2 } = await Promise.resolve().then(() => (init_checkpoints(), checkpoints_exports));
-        const store = new Store2(root);
-        try {
-          console.log(JSON.stringify(new Checkpoints2(store).status()));
-        } finally {
-          store.close();
-        }
-      }
+      console.log(JSON.stringify(await maintain(root, "status")));
     } else {
       const { syncCommand: syncCommand2 } = await Promise.resolve().then(() => (init_checkpoints(), checkpoints_exports));
       console.log(JSON.stringify(await syncCommand2(root, mode)));
@@ -25014,9 +25115,9 @@ async function main() {
     const root = findProject(cwd);
     const merging = action === "merge-history";
     if (merging && !flag("--from")) throw new Error("Supply --from <snapshot.sqlite>");
-    const from = path10.resolve(flag("--from") ?? "");
+    const from = path11.resolve(flag("--from") ?? "");
     const store = new Store2(root, {
-      mergeCurrent: merging && from === path10.join(
+      mergeCurrent: merging && from === path11.join(
         root,
         ".nexo",
         loadConfig(root).history === "sqlite-branch-v1" ? "local" : "",
@@ -25039,16 +25140,16 @@ async function main() {
     return;
   }
   if (action === "stop") {
-    console.log(JSON.stringify(await request("shutdown", {}, findProject(cwd))));
+    console.log(JSON.stringify(await maintain(findProject(cwd), "stop")));
     return;
   }
   if (action === "run") {
-    const root = findProject(cwd), workspace = fs12.realpathSync(flag("--workspace") ?? root), taskId = flag("--task"), promptFile = flag("--prompt-file");
+    const root = findProject(cwd), workspace = fs13.realpathSync(flag("--workspace") ?? root), taskId = flag("--task"), promptFile = flag("--prompt-file");
     if (!taskId || !promptFile)
       throw new Error(
         "run requires --task <id> --prompt-file <file> --scope <relative-path> [--workspace <worktree>]"
       );
-    const prompt = fs12.readFileSync(promptFile, "utf8");
+    const prompt = fs13.readFileSync(promptFile, "utf8");
     if (prompt.length > 1e5) throw new Error("Prompt exceeds 100 KiB");
     const scopes = (flag("--scope") ?? "").split(",").filter(Boolean);
     if (!scopes.length) throw new Error("Provide explicit write scopes with --scope");
@@ -25083,7 +25184,7 @@ async function main() {
       },
       root
     );
-    const runtime = path10.dirname(fileURLToPath3(import.meta.url)), plugin = path10.dirname(runtime);
+    const runtime = path11.dirname(fileURLToPath3(import.meta.url)), plugin = path11.dirname(runtime);
     const child = spawn3(
       process.env.NEXO_CLAUDE_BIN ?? "claude",
       [
@@ -25147,15 +25248,15 @@ ${prompt}`
           checks: {
             loopback: true,
             exclusiveWriter: true,
-            sqliteSnapshot: fs12.existsSync(
-              path10.join(
+            sqliteSnapshot: fs13.existsSync(
+              path11.join(
                 root,
                 ".nexo",
                 config2.history === "sqlite-branch-v1" ? "local" : "",
                 "project.sqlite"
               )
             ),
-            projectAlias: fs12.existsSync(path10.join(root, ".claude", "commands", "board.md"))
+            projectAlias: fs13.existsSync(path11.join(root, ".claude", "commands", "board.md"))
           }
         },
         null,
@@ -25189,21 +25290,24 @@ ${prompt}`
       );
       return;
     }
+    if (event === "Stop" || event === "SubagentStop") return;
     try {
-      await request(
-        "hook",
-        {
-          sessionId,
-          agentId,
-          event,
-          toolName: input2.tool_name,
-          filePath: input2.tool_input?.file_path,
-          workspace: process.env.NEXO_WORKSPACE ?? input2.cwd,
-          toolUseId: input2.tool_use_id,
-          stopHookActive: input2.stop_hook_active
-        },
-        root
-      );
+      const body = {
+        sessionId,
+        agentId,
+        event,
+        toolName: input2.tool_name,
+        filePath: input2.tool_input?.file_path,
+        workspace: process.env.NEXO_WORKSPACE ?? input2.cwd,
+        toolUseId: input2.tool_use_id,
+        stopHookActive: input2.stop_hook_active
+      };
+      if (event === "PreToolUse") await request("hook", body, root);
+      else {
+        const registry2 = readRegistry(root);
+        const live = registry2 && await probeRegistry(registry2);
+        if (live) await sendRequest(live, "hook", body);
+      }
     } catch (error62) {
       if (event === "PreToolUse") throw error62;
       console.error("Nexo bookkeeping deferred; inspect diagnostics if repeated.");
@@ -25211,7 +25315,7 @@ ${prompt}`
     return;
   }
   console.log(
-    "Nexo \xB7 init | board [--no-open] | doctor | sync enable|push|pull|status|disable | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project."
+    "Nexo \xB7 version | stop | init | board [--no-open] | doctor | sync enable|push|pull|status|disable | migrate-history | merge-history --from <sqlite> | snapshot | resolve <event-id>\nUse --project <directory> to select the project."
   );
 }
 main().catch((e) => {

@@ -27,7 +27,9 @@ New projects use `history: "sqlite-v1"` in `.nexo/project.json`. Track the manif
 
 ### Upgrade a legacy checkout
 
-Upgrade all writers first. Finish active leases, run `snapshot`, back up or commit the legacy history and stop the coordinator. Run the installed `bootstrap/nexo` launcher (`nexo.exe` on Windows) with the following arguments from the project root.
+In Claude Code use /nexo:migrate after upgrading all writers and finishing active assignments. It stops an idle board. Both migration entry points verify a recovery copy before switching formats. To restore, copy project.json and project.sqlite from the reported backup's .nexo/ into the .nexo/ of an isolated clean checkout with no local database and verify its history. Keep an independent backup on another device.
+
+For manual maintenance, upgrade all writers first. Finish active leases, run `snapshot`, back up or commit the legacy history and stop the coordinator. Run the installed `bootstrap/nexo` launcher (`nexo.exe` on Windows) with the following arguments from the project root.
 
 ```text
 stop

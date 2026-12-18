@@ -99,18 +99,32 @@ export async function request(
   retried = false,
 ): Promise<any> {
   const r = await ensureServer(root);
+  return sendRequest(r, route, body, !retried ? () => request(route, body, root, true) : undefined);
+}
+
+export async function sendRequest(
+  r: Registry,
+  route: string,
+  body?: unknown,
+  retry?: () => Promise<any>,
+) {
   const response = await fetch(`http://127.0.0.1:${r.port}/api/${route}`, {
+    redirect: 'error',
     method: body === undefined ? 'GET' : 'POST',
-    headers: { Authorization: `Bearer ${r.token}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${r.token}`,
+      'Content-Type': 'application/json',
+      ...(route === 'shutdown' ? { 'X-Nexo-Require-Idle': '1', Connection: 'close' } : {}),
+    },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(route === 'run-check' ? 650_000 : 20_000),
   });
   const result = (await response.json()) as any;
   // Only retry an explicit rejection before execution. A network failure after
   // acceptance is ambiguous, particularly for claims, and is never replayed here.
-  if (!response.ok && result.error === 'SERVER_DRAINING' && !retried) {
+  if (!response.ok && result.error === 'SERVER_DRAINING' && retry) {
     await wait(100);
-    return request(route, body, root, true);
+    return retry();
   }
   if (!response.ok)
     throw new Error(
