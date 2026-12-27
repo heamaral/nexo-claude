@@ -4,7 +4,7 @@
 
 Nexo is a local Claude Code plugin with a live browser board for deliveries, hierarchical tasks, dependencies, teams and active agents. Plans and history belong to your project. Agent ownership is coordinated through expiring leases in SQLite.
 
-[Install](#get-started) · [How it works](#from-a-delivery-to-the-agents-working-on-it) · [Concurrency and recovery](docs/CONCURRENCY.md) · [Focused coordination](docs/COORDINATION.md) · [Validation](docs/VALIDATION.md) · [MIT license](LICENSE)
+[Install](#get-started) · [How it works](#from-a-delivery-to-the-agents-working-on-it) · [Concurrency and recovery](docs/CONCURRENCY.md) · [Focused coordination](docs/COORDINATION.md) · [Validation](docs/VALIDATION.md) · [Code signing policy](#code-signing-policy) · [MIT license](LICENSE)
 
 ![Example delivery dependency graph in dark mode](docs/screenshots/en/graph-dark.png)
 
@@ -65,6 +65,10 @@ The intended benefit is less manual reconstruction of status from separate conve
 
 ## Get started
 
+**Windows security notice for 1.1.0-rc.4**
+
+We submitted the affected Windows components to Microsoft for review after Defender reported a detection. Keep quarantined files isolated and leave Windows security protections enabled.
+
 Requirements: **Claude Code 2.1.316 or later**, Git, and Windows, macOS or glibc Linux (x64 or ARM64). **No Node installation or configuration is required.** Nexo automatically prepares its private, verified Node runtime on first use. Internet access is needed for that first download; subsequent starts reuse the verified cache offline. The browser assets are bundled.
 
 In Claude Code:
@@ -108,6 +112,16 @@ Use the installation's actual scope if it is `project` or `local`. Run `/reload-
 
 Nexo manages its own runtime without changing global Node, PATH or project dependencies. Earlier `node_path` settings are no longer required. See [managed runtime and offline setup](docs/RUNTIME.md) for platforms, proxies, diagnostics and the optional expert override.
 
+### Uninstall
+
+For a user installation, close the affected Claude Code sessions and run the following command in a terminal. Use the original scope (`project` or `local`) for a project installation.
+
+```sh
+claude plugin uninstall nexo@nexo-marketplace --scope user
+```
+
+If you also want to remove the marketplace, run `claude plugin marketplace remove nexo-marketplace --scope user` with the matching scope. Restart Claude Code. Uninstalling the plugin leaves project history in `.nexo/` and any published Git history in place. Back up project data before cleanup. Review the generated `.claude/commands/board.md` and `.claude/rules/nexo.md` files before removing them so you preserve any local changes.
+
 ## Coordination backed by state
 
 Questions and status checks need no new records. Reuse open cards for related work. For a single minor edit or shell inspection, `quick` reserves narrow scopes without creating a task. Set `quickWork` to `false` in `.nexo/coordination.json` for projects requiring a card for every write or shell invocation.
@@ -145,6 +159,20 @@ New projects keep immutable events and conflict acknowledgments in `project.sqli
 For projects with several code branches, [optional Git checkpoints](docs/ARCHITECTURE.md#dedicated-git-checkpoints) keep the database on `origin/nexo/state`. Publishing requires explicit activation on each coordinator. Code branches retain project identity and rules. Choose one publisher and review the remote audience first.
 
 The board service binds to `127.0.0.1`. The browser is an authenticated, read-only view; updates flow through MCP. Nexo does not require a hosted Nexo service. Claude itself remains subject to the services and settings you use.
+
+## Code signing policy
+
+**Windows releases through 1.1.0-rc.4 are unsigned.** We are evaluating the SignPath Foundation program for future releases. No Nexo release has been signed by the Foundation.
+
+[Henrique Barcellos (@heamaral)](https://github.com/heamaral) maintains Nexo with support from Q9 Tecnologia. He is the author and committer, reviews contributions from other developers and is responsible for approving signing requests. There is currently one maintainer.
+
+For future releases under the program, we will require multi-factor authentication for GitHub and SignPath, review of external contributions, a verifiable build from the public repository using GitHub Actions and manual approval for each signing request. The scope covers only the Windows dispatcher, platform launchers and helpers built from [Nexo's Go source](bootstrap/). Third-party software, including Node.js and Claude Code, is outside this scope.
+
+If approved, releases signed through the program will carry this attribution.
+
+> Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
+
+See [Nexo's privacy policy](PRIVACY.md) for local storage, the first Node.js download and optional Git publication. The relevant service policies are [Anthropic](https://www.anthropic.com/legal/privacy), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and the [OpenJS Foundation](https://openjsf.org/privacy). Report concerns through the [security policy](SECURITY.md).
 
 ## Release status and validation
 
